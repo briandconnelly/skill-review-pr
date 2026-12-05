@@ -128,6 +128,46 @@ adapter_normalize "$S/empty.jsonl" 0 "$S/empty.json"
 jq -e '.status == "error" and .result == ""' "$S/empty.json" >/dev/null \
   || { echo "FAIL: missing final message did not become an error"; FAIL=1; }
 
+# Many messages: only the last completed agent_message is the result.
+{
+  for i in $(seq 1 500); do printf '{"type":"item.completed","item":{"type":"agent_message","text":"msg %s"}}\n' "$i"; done
+  printf '%s\n' '{"type":"item.completed","item":{"type":"command_execution","text":"ignored"}}'
+} > "$S/many.jsonl"
+adapter_normalize "$S/many.jsonl" 0 "$S/many.json"
+jq -e '.status == "completed" and .result == "msg 500" and .errors == []' "$S/many.json" >/dev/null \
+  || { echo "FAIL: last of many messages was not selected: $(head -c 300 "$S/many.json")"; FAIL=1; }
+
+# More errors than the cap: bounded list, long entries truncated, status still error.
+{
+  printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"final"}}'
+  long="$(head -c 40000 /dev/zero | tr '\0' x)"
+  printf '{"type":"error","message":"%s"}\n' "$long"
+  for i in $(seq 1 100); do printf '{"type":"error","message":"err %s"}\n' "$i"; done
+} > "$S/manyerr.jsonl"
+adapter_normalize "$S/manyerr.jsonl" 0 "$S/manyerr.json"
+jq -e '.status == "error" and .result == "final" and (.errors | length) <= 21
+  and (.errors | all(type == "string" and length <= 16400))
+  and .errors[1] == "err 1" and (.errors | map(select(test("err 100"))) | length) == 0' "$S/manyerr.json" >/dev/null \
+  || { echo "FAIL: errors were not bounded: $(head -c 600 "$S/manyerr.json")"; FAIL=1; }
+jq -e '.errors[-1] | test("81 more")' "$S/manyerr.json" >/dev/null \
+  || { echo "FAIL: dropped-error count missing: $(jq -c '.errors[-1]' "$S/manyerr.json")"; FAIL=1; }
+
+# Malformed JSON anywhere (including the last line) stays fatal.
+{
+  printf '%s\n' '{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}'
+  printf '%s\n' '{"type":"turn.compl'
+} > "$S/bad.jsonl"
+rc=0
+adapter_normalize "$S/bad.jsonl" 0 "$S/bad.json" 2>/dev/null || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL: malformed trailing JSONL line did not fail normalization"; FAIL=1; }
+
+# CO10: budget and turn limits are not enforced, and the adapter says so on the runner stderr file.
+mkdir -p "$S/notice"
+adapter_build_command p high 9 17 "$S/notice"
+grep -qF 'REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the codex runner' "$S/notice/runner.stderr" \
+  || { echo "FAIL: codex adapter did not record the unenforced-limits notice"; FAIL=1; }
+[ "$(wc -l < "$S/notice/runner.stderr" | tr -d ' ')" = 1 ] || { echo "FAIL: notice is not a single line"; FAIL=1; }
+
 cat > "$FAKEBIN/codex" <<'EOF'
 #!/usr/bin/env bash
 exit 1

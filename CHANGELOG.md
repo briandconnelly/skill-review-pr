@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The `codex` runner now says that it ignores `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS`: the notice appears in `stderr_tail`, and the relay footer states that budget and turn limits are not enforced.
 - Checkout now stops at startup when GitHub CLI is older than 2.72.0 or jq is older than 1.6, instead of failing later in the run.
   The README lists every prerequisite, and `SKILL.md` declares them in its `compatibility` field.
 - The skill now warns that the `codex` runner cannot stop a hostile pull request from making the reviewer read files outside the checkout, and recommends the `claude` runner for untrusted authors.
@@ -15,6 +16,7 @@
 - A failed write while building the reviewer policy listing or manifest now stops the checkout instead of leaving a partial list.
 - A runner that finished on its own just as the timeout fired is no longer reported as timed out, which discarded a valid review.
   The timeout now counts only when the watchdog's TERM reached a running runner.
+- The `codex` runner now reads its output as a stream and keeps only the last message and at most 20 errors, so a long or noisy run can no longer exhaust memory during normalization.
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
 - The result validator no longer rejects a report that merely mentions `DIFF-UNAVAILABLE`, such as a file path in `## Changes`; only a line that opens with the sentinel counts.
 
