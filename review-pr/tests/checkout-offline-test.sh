@@ -29,6 +29,7 @@ BIN="$S/bin"; mkdir -p "$BIN"
 cat > "$BIN/gh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
+[ "\$1" != --version ] || { echo "gh version 2.72.0 (2025-04-29)"; exit 0; }
 case "\$1 \$2" in
   "auth status") exit 0;;
   "repo clone") dest="\$4"; shift 5; git clone -q "\$@" "file://$U" "\$dest"; exit;;

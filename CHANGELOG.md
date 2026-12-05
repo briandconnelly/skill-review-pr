@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Checkout now stops at startup when GitHub CLI is older than 2.72.0 or jq is older than 1.6, instead of failing later in the run.
+  The README lists every prerequisite, and `SKILL.md` declares them in its `compatibility` field.
 - The skill now warns that the `codex` runner cannot stop a hostile pull request from making the reviewer read files outside the checkout, and recommends the `claude` runner for untrusted authors.
 
 ### Fixed

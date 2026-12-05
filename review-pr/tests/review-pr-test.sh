@@ -93,6 +93,7 @@ printf '%s %s %s\n' "$PARENT_SHA" "$CHILD_SHA" parent > "$FAKE_PRS/15"
 cat > "$FAKEBIN/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+[ "$1" != --version ] || { echo "gh version 2.72.0 (2025-04-29)"; exit 0; }
 printf '%s\n' "$*" >> "$FAKE_GH_LOG"
 if [ "$1 $2" = "auth status" ]; then exit 0; fi
 if [ "$1 $2" = "repo clone" ]; then dest="$4"; shift 4; [ "${1:-}" != -- ] || shift; exec git clone "$@" "file://$FAKE_ORIGIN" "$dest"; fi
