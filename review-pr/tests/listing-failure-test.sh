@@ -5,6 +5,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
 FAIL=0
 SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd -P)/scripts"
 S="$(mktemp -d)"; trap 'rm -rf "$S"' EXIT
+export TMPDIR="$S/tmp"; mkdir -p "$TMPDIR"                             # private, so leftovers are attributable
 REAL_GIT="$(command -v git)"
 
 # A git shim that fails `ls-tree -z` (the NUL listings) when an argument equals FAIL_LSTREE_ARG, and passes everything
@@ -42,6 +43,7 @@ expect_fail() { # expect_fail NAME FAIL_LSTREE_ARG CMD...
   git -C "$R" checkout -q --force "$HEAD"
   FAIL_LSTREE_ARG="$arg" PATH="$S/bin:$PATH" "$@" > "$S/out" 2> "$S/err" || rc=$?
   if [ "$rc" = 0 ]; then echo "FAIL [$name]: exited 0 despite the injected ls-tree failure"; FAIL=1; fi
+  grep -qF 'injected ls-tree failure' "$S/err" || { echo "FAIL [$name]: failed without reaching the injected failure"; FAIL=1; }
 }
 
 # The shim must be able to fail: without injection the same commands succeed.
@@ -60,8 +62,8 @@ for runner in claude codex; do
     "$SRC" "$runner" "$R" "$BASE"
 done
 
-# No listing file is left behind by a failure.
-leftover="$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'review-pr-list.*' -newer "$S/bin/git" 2>/dev/null | head -1)"
+# No temporary file or directory is left behind by a failure.
+leftover="$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -name 'review-pr-*' | head -1)"
 [ -z "$leftover" ] || { echo "FAIL [cleanup]: left $leftover"; FAIL=1; }
 
 [ "$FAIL" = 0 ] && echo "listing-failure-test: ok"

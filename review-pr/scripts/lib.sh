@@ -264,7 +264,7 @@ policy_index() {
         if [ "$p" = "${targets[$i]}" ]; then p="${links[$i]}"; else p="${links[$i]}/${p#"${targets[$i]}"/}"; fi
         printf '%s\t%s\0' "${entry%%$'\t'*}" "$p"
       done
-    } < "$listing"
+    } < "$listing" || { rm -f "$listing"; die 1 "cannot read the listing of ${targets[$i]}"; }
   done
 }
 
@@ -280,7 +280,8 @@ restored_policy_paths() {
   local listing
   listing="$(nul_capture policy_index "$1" "$2")" || exit "$?"
   # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
-  { rm -f "$listing"; while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done; } < "$listing"
+  { rm -f "$listing"; while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done; } < "$listing" \
+    || { rm -f "$listing"; die 1 "cannot read the restored policy listing"; }
 }
 
 # nul_paths_json -> JSON array of the NUL-separated paths on stdin, in input order.
