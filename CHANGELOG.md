@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The skill now warns that the `codex` runner cannot stop a hostile pull request from making the reviewer read files outside the checkout, and recommends the `claude` runner for untrusted authors.
+
 ### Fixed
 
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
