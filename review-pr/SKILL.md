@@ -26,6 +26,9 @@ Shared confinement requirements are defined in [the runner adapter contract](ref
 
 The selected runner reference's `Child controls` section documents how that adapter implements those requirements and any filesystem-read limitations.
 
+The `codex` runner cannot confine the child's file reads, so a hostile pull request can make it read and send out any file the reviewing user can read (CO8 in [references/runners/codex.md](references/runners/codex.md)).
+When `REVIEW_PR_RUNNER=codex` and the pull request's author is not trusted, warn the user before running the review.
+
 Read [references/runner-contract.md](references/runner-contract.md) only when adding or diagnosing an adapter.
 
 Read the selected runner reference under `references/runners/` when validating a level, explaining prerequisites or controls, or verifying an adapter.
