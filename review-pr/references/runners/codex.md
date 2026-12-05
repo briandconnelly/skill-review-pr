@@ -20,6 +20,9 @@ The generic security and result requirements have their only normative definitio
 - CO6: The child runs through `codex exec` with JSONL output, ephemeral sessions, ignored user configuration, ignored execution rules, strict configuration parsing, and the read-only sandbox.
 - CO7: Approval is disabled, project instruction auto-discovery is disabled, the native skill catalog is withheld from the child's instructions (`skills.include_instructions=false`), and the adapter disables multi-agent, app, browser, computer-use, image-generation, hook, plugin, skill-search, and goal features.
 - CO8: The Codex shell remains available for read-only evidence inspection, and its filesystem reads are not technically confined to the checkout and private evidence directory.
+  The read-only sandbox bounds writes, not reads: text in a hostile pull request can steer the child into reading any file the reviewing user can read, such as credentials or other repositories, and that content is sent to OpenAI and can appear in the review.
+  Codex permission profiles can confine shell reads, but they are a beta feature and the adapter does not use them yet; see [issue #20](https://github.com/briandconnelly/skill-review-pr/issues/20).
+  Prefer the `claude` runner for pull requests from untrusted authors.
 - CO9: An optional review level maps to `model_reasoning_effort`.
 - CO10: Codex CLI does not expose stable budget or turn-limit flags, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter.
 - CO13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
