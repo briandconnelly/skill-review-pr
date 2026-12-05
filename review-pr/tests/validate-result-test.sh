@@ -317,6 +317,7 @@ check not-reviewed-mentions-sentinel true false <<<"${VALID/"## Not reviewed
 check not-reviewed-sentinel-extra-space false false <<<"${VALID/"## Not reviewed
 (none)"/"## Not reviewed
 -  DIFF-UNAVAILABLE: x"}"
+check finding-in-sentinel-named-file true false <<<"${VALID/"app/parse.py:20 — tests"/"DIFF-UNAVAILABLE:20 — tests"}"
 check changes-sentinel false false <<<"${VALID/"Adds is_valid_port to app/parse.py."/DIFF-UNAVAILABLE: x}"
 check empty false false <<<''
 

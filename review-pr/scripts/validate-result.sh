@@ -71,7 +71,7 @@ END {
   }
   check_section("Not reviewed", 0)
   # A line that opens with the sentinel token, bulleted or not; a mention inside prose is not one.
-  SENT="(^|\n)[[:space:]]*(-[[:space:]]+)?DIFF-UNAVAILABLE:"
+  SENT="(^|\n)[[:space:]]*(-[[:space:]]+)?DIFF-UNAVAILABLE:([[:space:]]|$)"
   for (k in body) {
     if (k=="Not reviewed") { rest=nr; sub(/^[[:space:]]*- DIFF-UNAVAILABLE: [^\n]*\n?/, "", rest); if (rest ~ SENT) err("sentinel appears more than once or not first in Not reviewed") }
     else if (body[k] ~ SENT) err("sentinel outside Not reviewed: " k)
