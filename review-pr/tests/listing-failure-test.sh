@@ -58,6 +58,7 @@ expect_fail link-target shared/CLAUDE.md "$SRC/isolate-policy.sh" claude "$R" "$
 
 # restored_policy_paths outside policy_selection_json, through each adapter's context paths.
 for runner in claude codex; do
+  # shellcheck disable=SC2016 # The inner script expands its own positional arguments.
   expect_fail "context-$runner" "$BASE" bash -c '. "$1/lib.sh"; load_adapter "$2"; adapter_context_paths "$3" "$4"' _ \
     "$SRC" "$runner" "$R" "$BASE"
 done
