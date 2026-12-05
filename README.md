@@ -4,10 +4,20 @@ An agent skill that reviews a GitHub pull request from any directory through a t
 
 See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
 
+## Requirements
+
+- Bash, Git 2.41 or newer, and `cmp`
+- [GitHub CLI](https://cli.github.com/) 2.72.0 or newer, authenticated to github.com
+- [jq](https://jqlang.org/) 1.6 or newer
+- A supported runner: Claude Code or Codex CLI, at the versions listed under Prerequisites in [`review-pr/references/runners/`](review-pr/references/runners/)
+
+The scripts check these versions at startup and stop with exit code 3 if one is missing or too old.
+
 ## Installation
 
+
 ```bash
-# GitHub CLI v2.90+
+# GitHub CLI 2.90.0+ (for `gh skill install`)
 gh skill install briandconnelly/skill-review-pr --agent claude-code --scope user
 
 # Vercel Labs skills CLI

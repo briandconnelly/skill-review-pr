@@ -1,6 +1,7 @@
 ---
 name: review-pr
 description: Use when asked to review a GitHub pull request from any directory through a tested runner adapter, with pinned evidence, a fixed four-lens contract, and no posted comments or applied fixes.
+compatibility: Requires Bash, Git 2.41+, GitHub CLI 2.72.0+ authenticated to github.com, jq 1.6+, cmp, and a supported review runner listed in references/runners/. Needs network access to github.com.
 ---
 
 # Review PR

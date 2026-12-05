@@ -6,7 +6,7 @@ HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 # shellcheck disable=SC1091
 . "$HERE/lib.sh"
 
-need_cmd jq
+require_jq
 [ -n "${REVIEW_PR_SCRATCH:-}" ] || die 2 "REVIEW_PR_SCRATCH must be set"
 
 IN="$(cat)"

@@ -54,6 +54,27 @@ semver_at_least() { # semver_at_least HAVE WANT
 
 valid_semver() { [[ "$1" =~ ^[0-9]+([.][0-9]+){2}$ ]]; }
 
+# require_jq: utf8bytelength (run-child.sh) needs jq 1.6. A prerelease or suffixed version is rejected
+# rather than coerced, so `jq-1.6rc1` cannot pass as 1.6.
+require_jq() {
+  need_cmd jq
+  local version want=1.6
+  version="$(jq --version 2>/dev/null)" || die 3 "cannot run 'jq --version'"
+  version="${version#jq-}"
+  [[ "$version" =~ ^[0-9]+[.][0-9]+([.][0-9]+)?$ ]] || die 3 "cannot parse jq version: ${version:-empty}"
+  semver_at_least "$version" "$want" || die 3 "jq $want or newer is required, found $version"
+}
+
+# require_gh: the closingIssuesReferences field of `gh pr view --json` needs GitHub CLI 2.72.0.
+require_gh() {
+  need_cmd gh
+  local version want=2.72.0
+  version="$(gh --version 2>/dev/null | awk 'NR == 1 && $1 == "gh" && $2 == "version" { print $3 }')" \
+    || die 3 "cannot run 'gh --version'"
+  valid_semver "$version" || die 3 "cannot parse GitHub CLI version: ${version:-empty}"
+  semver_at_least "$version" "$want" || die 3 "GitHub CLI $want or newer is required, found $version"
+}
+
 validate_normalized_result() { # validate_normalized_result FILE
   jq -e '
     type == "object" and
