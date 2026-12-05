@@ -216,6 +216,17 @@ policy_link_target() {
   printf '%s\n' "$prefix"
 }
 
+# nul_capture CMD... -> the path of a new temporary file holding CMD's stdout. Dies when CMD fails, so a failed
+# producer cannot pass for an empty list the way it can through a process substitution, whose status is lost.
+# CMD runs in a subshell, so its own `exit` or die is caught here. The caller removes the file, typically by
+# unlinking it once open: `{ rm -f "$f"; while ...; done; } < "$f"`.
+nul_capture() {
+  local f
+  f="$(mktemp "${TMPDIR:-/tmp}/review-pr-list.XXXXXX")" || die 1 "cannot create a temporary file"
+  ( "$@" ) > "$f" || { rm -f "$f"; die 1 "cannot list ${1}"; }
+  printf '%s\n' "$f"
+}
+
 # policy_index DIR TREEISH [LINKS_FILE] -> NUL-separated `git update-index -z --index-info` records of TREEISH's
 # policy, from one walk of TREEISH. Each policy symlink is replaced by its target's blobs placed under the link
 # path, so restored policy is base content wherever the link pointed; LINKS_FILE, when given, receives the
@@ -244,11 +255,16 @@ policy_index() {
   [ "${#links[@]}" -gt 0 ] || return 0
   for i in "${!links[@]}"; do
     [ -z "${3:-}" ] || printf '%s\0%s\0' "${links[$i]}" "${targets[$i]}" >> "$3"
-    while IFS= read -r -d '' entry; do
-      p="${entry#*$'\t'}"
-      if [ "$p" = "${targets[$i]}" ]; then p="${links[$i]}"; else p="${links[$i]}/${p#"${targets[$i]}"/}"; fi
-      printf '%s\t%s\0' "${entry%%$'\t'*}" "$p"
-    done < <(git -C "$1" --literal-pathspecs ls-tree -r -z "$2" -- "${targets[$i]}")
+    listing="$(nul_capture git -C "$1" --literal-pathspecs ls-tree -r -z "$2" -- "${targets[$i]}")" || exit "$?"
+    # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+    {
+      rm -f "$listing"
+      while IFS= read -r -d '' entry; do
+        p="${entry#*$'\t'}"
+        if [ "$p" = "${targets[$i]}" ]; then p="${links[$i]}"; else p="${links[$i]}/${p#"${targets[$i]}"/}"; fi
+        printf '%s\t%s\0' "${entry%%$'\t'*}" "$p"
+      done
+    } < "$listing"
   done
 }
 
@@ -261,7 +277,10 @@ restored_policy_paths() {
     while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done < "$_REVIEW_PR_INDEX_FILE"
     return 0
   fi
-  while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done < <(policy_index "$1" "$2")
+  local listing
+  listing="$(nul_capture policy_index "$1" "$2")" || exit "$?"
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  { rm -f "$listing"; while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done; } < "$listing"
 }
 
 # nul_paths_json -> JSON array of the NUL-separated paths on stdin, in input order.

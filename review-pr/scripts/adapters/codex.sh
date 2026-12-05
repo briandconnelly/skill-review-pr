@@ -19,8 +19,10 @@ adapter_is_policy_path() {
 }
 
 adapter_context_paths() {
-  local paths=() p peer q shadowed
-  while IFS= read -r -d '' p; do paths+=("$p"); done < <(restored_policy_paths "$1" "$2")
+  local paths=() p peer q shadowed listing
+  listing="$(nul_capture restored_policy_paths "$1" "$2")" || exit "$?"
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  { rm -f "$listing"; while IFS= read -r -d '' p; do paths+=("$p"); done; } < "$listing"
   [ "${#paths[@]}" -gt 0 ] || return 0
   for p in "${paths[@]}"; do
     if is_standards_path "$p"; then printf '%s\0' "$p"; continue; fi
