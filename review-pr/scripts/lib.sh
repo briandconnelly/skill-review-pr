@@ -316,8 +316,9 @@ nul_paths_json() {
 policy_selection_json() {
   local work r p entry LC_ALL=C
   work="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-context.XXXXXX")" || die 1 "cannot create a temporary directory"
-  # Both run in this shell, not a process substitution, so a refusal or selector failure stops here.
-  policy_index "$1" "$2" "$work/links" > "$work/records"
+  # Both are status-checked, never a process substitution, so a refusal or selector failure stops here; the
+  # subshell lets policy_index's own exit reach this cleanup instead of leaving the workspace behind.
+  ( policy_index "$1" "$2" "$work/links" ) > "$work/records" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
   local _REVIEW_PR_INDEX_FILE="$work/records" _REVIEW_PR_INDEX_DIR="$1" _REVIEW_PR_INDEX_TREE="$2"
   adapter_context_paths "$1" "$2" > "$work/selected" || { rm -rf "$work"; die 1 "adapter_context_paths failed"; }
   _REVIEW_PR_INDEX_FILE=""

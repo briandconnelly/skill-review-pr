@@ -63,6 +63,11 @@ for runner in claude codex; do
     "$SRC" "$runner" "$R" "$BASE"
 done
 
+# The manifest path: a failed link-target listing inside policy_selection_json, which owns a workspace.
+# shellcheck disable=SC2016 # The inner script expands its own positional arguments.
+expect_fail manifest-link-target shared/CLAUDE.md bash -c '. "$1/lib.sh"; load_adapter claude; context_paths_json "$2" "$3"' _ \
+  "$SRC" "$R" "$BASE"
+
 # No temporary file or directory is left behind by a failure.
 leftover="$(find "$TMPDIR" -mindepth 1 -maxdepth 1 -name 'review-pr-*' | head -1)"
 [ -z "$leftover" ] || { echo "FAIL [cleanup]: left $leftover"; FAIL=1; }
