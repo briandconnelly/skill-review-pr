@@ -19,12 +19,18 @@ adapter_is_policy_path() {
 }
 
 adapter_context_paths() {
-  local p
-  while IFS= read -r -d '' p; do
-    if [[ "$p" =~ (^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md)$|^\.claude/(skills/.*/SKILL\.md|agents/.*\.md)$ ]] || is_standards_path "$p"; then
-      printf '%s\0' "$p"
-    fi
-  done < <(restored_policy_paths "$1" "$2")
+  local p listing
+  # return, not exit: the caller cleans up its workspace on failure.
+  listing="$(nul_capture restored_policy_paths "$1" "$2")" || return 1
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  {
+    rm -f "$listing"
+    while IFS= read -r -d '' p; do
+      if [[ "$p" =~ (^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md)$|^\.claude/(skills/.*/SKILL\.md|agents/.*\.md)$ ]] || is_standards_path "$p"; then
+        printf '%s\0' "$p"
+      fi
+    done
+  } < "$listing" || { rm -f "$listing"; return 1; }
 }
 
 # A selected Claude skill body (CA5): listed in the manifest's skill index rather than read unconditionally.

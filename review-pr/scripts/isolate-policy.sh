@@ -42,7 +42,9 @@ changes="$(
     | nul_paths_json
 )"
 
-while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done < <(policy_paths "$DIR" "$HEAD")
+HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
+# shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+{ rm -f "$HEAD_POLICY"; while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done; } < "$HEAD_POLICY"
 if [ "${#ADAPTER_POLICY_ROOTS[@]}" -gt 0 ]; then
   for p in "${ADAPTER_POLICY_ROOTS[@]}"; do rm -rf "${DIR:?}/$p"; done
 fi
