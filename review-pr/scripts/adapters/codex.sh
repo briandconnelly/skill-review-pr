@@ -27,17 +27,17 @@ adapter_context_paths() {
   { rm -f "$listing"; while IFS= read -r -d '' p; do paths+=("$p"); done; } < "$listing" || { rm -f "$listing"; return 1; }
   [ "${#paths[@]}" -gt 0 ] || return 0
   for p in "${paths[@]}"; do
-    if is_standards_path "$p"; then printf '%s\0' "$p"; continue; fi
+    if is_standards_path "$p"; then printf '%s\0' "$p" || return 1; continue; fi
     case "$p" in
-      .agents/skills/*/SKILL.md) printf '%s\0' "$p" ;;
-      AGENTS.override.md|*/AGENTS.override.md) printf '%s\0' "$p" ;;
+      .agents/skills/*/SKILL.md) printf '%s\0' "$p" || return 1 ;;
+      AGENTS.override.md|*/AGENTS.override.md) printf '%s\0' "$p" || return 1 ;;
       AGENTS.md|*/AGENTS.md)
         peer="${p%AGENTS.md}AGENTS.override.md"
         shadowed=""
         for q in "${paths[@]}"; do
           if [ "$q" = "$peer" ]; then shadowed=1; break; fi
         done
-        [ -n "$shadowed" ] || printf '%s\0' "$p"
+        [ -n "$shadowed" ] || printf '%s\0' "$p" || return 1
         ;;
     esac
   done

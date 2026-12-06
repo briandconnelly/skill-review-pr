@@ -124,6 +124,22 @@ is_standards_path() {
   [[ "$1" =~ ^(\.github/|docs/)?(CONTRIBUTING|CODING_STANDARDS)\.md$ ]]
 }
 
+# refuse_standards_alias DIR TREEISH LABEL -> dies when TREEISH has a symlink or submodule at exactly `docs` or `.github`.
+# is_standards_path matches literal paths, so a standards document reached through such an alias would escape
+# isolation and RC14's reporting. The alias is refused, not resolved: resolving it would restore the whole aliased
+# directory and report every edit under it as policy. Callers run it before anything is removed or restored.
+refuse_standards_alias() {
+  local modes line mode path
+  modes="$(git -C "$1" --literal-pathspecs ls-tree --format='%(objectmode) %(path)' "$2" -- docs .github)" \
+    || die 1 "cannot inspect $3 tree $2 for docs and .github"
+  while IFS= read -r line; do
+    mode="${line%% *}"; path="${line#* }"
+    case "$mode" in
+      120000|160000) die 1 "the $3 tree has a symlink or submodule at $path; a standards document behind it would escape policy isolation (RC14), so this review is refused";;
+    esac
+  done <<<"$modes"
+}
+
 # write_linked_issues META OUTPUT MAX -> writes RC16's issues.json from the closingIssuesReferences in the PR metadata
 # file META, fetching at most MAX issues. A failed fetch is recorded, never fatal: the issues are evidence, not policy,
 # and a review without them is still a review. Issue bodies reach jq as files, never as arguments.
@@ -169,8 +185,9 @@ policy_paths() {
   # The listing is unlinked once open, so a die mid-walk leaves nothing behind.
   # if/fi, not `&&`: under pipefail a non-matching final path would otherwise fail the whole loop.
   # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
-  { rm -f "$listing"; while IFS= read -r -d '' p; do if adapter_is_policy_path "$p"; then printf '%s\0' "$p"; fi; done; } \
-    < "$listing"
+  # A failed record write returns: errexit is off wherever nul_capture runs this, so it must not be left to later commands.
+  { rm -f "$listing"; while IFS= read -r -d '' p; do if adapter_is_policy_path "$p"; then printf '%s\0' "$p" || return 1; fi; done; } \
+    < "$listing" || return 1
 }
 
 # policy_link_selected PATH -> success when a symlink at PATH would be read as reviewer policy.
@@ -268,14 +285,14 @@ policy_index() {
           || die 1 "base reviewer policy symlink must name a file or directory inside the base tree: $p ($target)"
         links+=("$p"); targets+=("$target")
       elif adapter_is_policy_path "$p"; then
-        printf '%s\0' "$entry"
+        printf '%s\0' "$entry" || return 1
       fi
     done
-  } < "$listing"
-  [ -z "${3:-}" ] || : > "$3"
+  } < "$listing" || return 1
+  [ -z "${3:-}" ] || : > "$3" || return 1
   [ "${#links[@]}" -gt 0 ] || return 0
   for i in "${!links[@]}"; do
-    [ -z "${3:-}" ] || printf '%s\0%s\0' "${links[$i]}" "${targets[$i]}" >> "$3"
+    [ -z "${3:-}" ] || printf '%s\0%s\0' "${links[$i]}" "${targets[$i]}" >> "$3" || return 1
     listing="$(nul_capture git -C "$1" --literal-pathspecs ls-tree -r -z "$2" -- "${targets[$i]}")" || exit "$?"
     # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
     {
@@ -283,7 +300,7 @@ policy_index() {
       while IFS= read -r -d '' entry; do
         p="${entry#*$'\t'}"
         if [ "$p" = "${targets[$i]}" ]; then p="${links[$i]}"; else p="${links[$i]}/${p#"${targets[$i]}"/}"; fi
-        printf '%s\t%s\0' "${entry%%$'\t'*}" "$p"
+        printf '%s\t%s\0' "${entry%%$'\t'*}" "$p" || return 1
       done
     } < "$listing" || { rm -f "$listing"; die 1 "cannot read the listing of ${targets[$i]}"; }
   done
@@ -295,13 +312,13 @@ policy_index() {
 restored_policy_paths() {
   local entry
   if [ -n "${_REVIEW_PR_INDEX_FILE:-}" ] && [ "$1" = "$_REVIEW_PR_INDEX_DIR" ] && [ "$2" = "$_REVIEW_PR_INDEX_TREE" ]; then
-    while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done < "$_REVIEW_PR_INDEX_FILE"
+    while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}" || return 1; done < "$_REVIEW_PR_INDEX_FILE" || return 1
     return 0
   fi
   local listing
   listing="$(nul_capture policy_index "$1" "$2")" || exit "$?"
   # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
-  { rm -f "$listing"; while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}"; done; } < "$listing" \
+  { rm -f "$listing"; while IFS= read -r -d '' entry; do printf '%s\0' "${entry#*$'\t'}" || return 1; done; } < "$listing" \
     || { rm -f "$listing"; die 1 "cannot read the restored policy listing"; }
 }
 
@@ -313,7 +330,7 @@ restored_policy_paths() {
 nul_paths_json() {
   local paths json p bad=""
   paths="$(mktemp "${TMPDIR:-/tmp}/review-pr-paths.XXXXXX")" || die 1 "cannot create a temporary file"
-  cat > "$paths"
+  cat > "$paths" || { rm -f "$paths"; die 1 "cannot spool policy paths"; }
   json="$(jq -Rs -c 'split("\u0000") | map(select(length > 0))' < "$paths")" || { rm -f "$paths"; die 1 "jq failed"; }
   if ! printf '%s' "$json" | jq -j '.[] | . + "\u0000"' | cmp -s - "$paths"; then
     while IFS= read -r -d '' p; do
@@ -339,24 +356,31 @@ policy_selection_json() {
   work="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-context.XXXXXX")" || die 1 "cannot create a temporary directory"
   # Both are status-checked, never a process substitution, so a refusal or selector failure stops here; the
   # subshell lets policy_index's own exit reach this cleanup instead of leaving the workspace behind.
+  ( refuse_standards_alias "$1" "$2" base ) || { local rc=$?; rm -rf "$work"; exit "$rc"; }
   ( policy_index "$1" "$2" "$work/links" ) > "$work/records" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
   local _REVIEW_PR_INDEX_FILE="$work/records" _REVIEW_PR_INDEX_DIR="$1" _REVIEW_PR_INDEX_TREE="$2"
   adapter_context_paths "$1" "$2" > "$work/selected" || { rm -rf "$work"; die 1 "adapter_context_paths failed"; }
   _REVIEW_PR_INDEX_FILE=""
-  : > "$work/remove"; : > "$work/skills"; : > "$work/blobs"
+  # Every write is checked: this runs under `||`, where errexit is off.
+  local wfail="cannot write the policy selection"
+  { : > "$work/remove" && : > "$work/skills" && : > "$work/blobs"; } || { rm -rf "$work"; die 1 "$wfail"; }
   if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then
-    for r in "${ADAPTER_ALWAYS_REMOVE[@]}"; do printf '%s\0' "$r" >> "$work/remove"; done
+    for r in "${ADAPTER_ALWAYS_REMOVE[@]}"; do printf '%s\0' "$r" >> "$work/remove" || { rm -rf "$work"; die 1 "$wfail"; }; done
   fi
-  while IFS= read -r -d '' p; do if adapter_is_skill_path "$p"; then printf '%s\0' "$p" >> "$work/skills"; fi; done < "$work/selected"
+  while IFS= read -r -d '' p; do
+    if adapter_is_skill_path "$p"; then printf '%s\0' "$p" >> "$work/skills" || { rm -rf "$work"; die 1 "$wfail"; }; fi
+  done < "$work/selected" || { rm -rf "$work"; die 1 "$wfail"; }
   # Records are `MODE TYPE OID<TAB>PATH`; the pairs file maps each restored path to its base blob.
   while IFS= read -r -d '' entry; do
-    p="${entry#*$'\t'}"; entry="${entry%%$'\t'*}"; printf '%s\0%s\0' "$p" "${entry##* }" >> "$work/blobs"
-  done < "$work/records"
-  nul_paths_json < "$work/selected" > "$work/selected.json"
-  nul_paths_json < "$work/links" > "$work/links.json"
-  nul_paths_json < "$work/remove" > "$work/remove.json"
-  nul_paths_json < "$work/skills" > "$work/skills.json"
-  nul_paths_json < "$work/blobs" > "$work/blobs.json"
+    p="${entry#*$'\t'}"; entry="${entry%%$'\t'*}"
+    printf '%s\0%s\0' "$p" "${entry##* }" >> "$work/blobs" || { rm -rf "$work"; die 1 "$wfail"; }
+  done < "$work/records" || { rm -rf "$work"; die 1 "$wfail"; }
+  # Subshells, so a die inside nul_paths_json reaches this cleanup instead of leaving the workspace behind.
+  ( nul_paths_json < "$work/selected" ) > "$work/selected.json" || { rm -rf "$work"; die 1 "cannot write the selected policy listing"; }
+  ( nul_paths_json < "$work/links" ) > "$work/links.json" || { rm -rf "$work"; die 1 "cannot write the links policy listing"; }
+  ( nul_paths_json < "$work/remove" ) > "$work/remove.json" || { rm -rf "$work"; die 1 "cannot write the remove policy listing"; }
+  ( nul_paths_json < "$work/skills" ) > "$work/skills.json" || { rm -rf "$work"; die 1 "cannot write the skills policy listing"; }
+  ( nul_paths_json < "$work/blobs" ) > "$work/blobs.json" || { rm -rf "$work"; die 1 "cannot write the blobs policy listing"; }
   # A destination equal to its source represents it; otherwise the first alias in byte order does.
   jq -n -c --slurpfile sel "$work/selected.json" --slurpfile links "$work/links.json" --slurpfile rm "$work/remove.json" \
     --slurpfile skills "$work/skills.json" --slurpfile blobs "$work/blobs.json" '
