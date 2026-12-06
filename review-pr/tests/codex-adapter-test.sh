@@ -146,7 +146,7 @@ jq -e '.status == "completed" and .result == "msg 500" and .errors == []' "$S/ma
 } > "$S/manyerr.jsonl"
 adapter_normalize "$S/manyerr.jsonl" 0 "$S/manyerr.json"
 jq -e '.status == "error" and .result == "final" and (.errors | length) <= 21
-  and (.errors | all(type == "string" and length <= 16400))
+  and (.errors | all(type == "string" and length <= 16384))
   and .errors[1] == "err 1" and (.errors | map(select(test("err 100"))) | length) == 0' "$S/manyerr.json" >/dev/null \
   || { echo "FAIL: errors were not bounded: $(head -c 600 "$S/manyerr.json")"; FAIL=1; }
 jq -e '.errors[-1] | test("81 more")' "$S/manyerr.json" >/dev/null \
@@ -161,12 +161,14 @@ rc=0
 adapter_normalize "$S/bad.jsonl" 0 "$S/bad.json" 2>/dev/null || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL: malformed trailing JSONL line did not fail normalization"; FAIL=1; }
 
-# CO10: budget and turn limits are not enforced, and the adapter says so on the runner stderr file.
+# CO10: budget and turn limits are not enforced, and the adapter says so on its own stderr, leaving the runner
+# stderr file to the child.
 mkdir -p "$S/notice"
-adapter_build_command p high 9 17 "$S/notice"
-grep -qF 'REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the codex runner' "$S/notice/runner.stderr" \
-  || { echo "FAIL: codex adapter did not record the unenforced-limits notice"; FAIL=1; }
-[ "$(wc -l < "$S/notice/runner.stderr" | tr -d ' ')" = 1 ] || { echo "FAIL: notice is not a single line"; FAIL=1; }
+adapter_build_command p high 9 17 "$S/notice" 2> "$S/notice/out"
+grep -qF 'REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the codex runner' "$S/notice/out" \
+  || { echo "FAIL: codex adapter did not print the unenforced-limits notice"; FAIL=1; }
+[ "$(wc -l < "$S/notice/out" | tr -d ' ')" = 1 ] || { echo "FAIL: notice is not a single line"; FAIL=1; }
+[ ! -e "$S/notice/runner.stderr" ] || { echo "FAIL: notice written to the runner stderr file"; FAIL=1; }
 
 cat > "$FAKEBIN/codex" <<'EOF'
 #!/usr/bin/env bash

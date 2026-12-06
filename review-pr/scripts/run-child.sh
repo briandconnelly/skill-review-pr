@@ -170,7 +170,7 @@ PROMPT="$(sed -e "s/{{PR_BRANCH}}/pr-$N/g" "$LENS")"
 adapter_build_command "$PROMPT" "$LEVEL" "$BUDGET" "$TURNS" "$DIR"
 
 set -m
-(cd "$CLONE" && exec "${ADAPTER_COMMAND[@]}" < /dev/null > "$NATIVE_TMP" 2>> "$STDERR") &
+(cd "$CLONE" && exec "${ADAPTER_COMMAND[@]}" < /dev/null > "$NATIVE_TMP" 2> "$STDERR") &
 CHILD_PID=$!
 set +m
 

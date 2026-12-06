@@ -50,7 +50,7 @@ adapter_is_skill_path() {
 }
 
 adapter_build_command() {
-  local prompt="$1" level="$2" dir="$5"
+  local prompt="$1" level="$2"
   case "$level" in ''|low|medium|high|xhigh) ;; *) die 2 "LEVEL must be one of low|medium|high|xhigh, got '$level'";; esac
   ADAPTER_COMMAND=(
     codex exec
@@ -72,20 +72,21 @@ adapter_build_command() {
   )
   [ -n "$level" ] && ADAPTER_COMMAND+=(-c "model_reasoning_effort=\"$level\"")
   ADAPTER_COMMAND+=("$prompt")
-  # CO10: the budget ($3) and turn limit ($4) have no Codex flag. run-child.sh opens the stderr file in append
-  # mode, so this line survives into the envelope's stderr_tail.
-  [ -z "$dir" ] || printf '%s\n' 'review-pr: REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the codex runner; spend is bounded only by REVIEW_PR_TIMEOUT' >> "$dir/runner.stderr"
+  # CO10: the budget ($3) and turn limit ($4) have no Codex flag. The notice goes to the command's own stderr, not
+  # the runner stderr file, where later runner output could push it out of stderr_tail; the relay footer is the
+  # durable signal.
+  printf '%s\n' 'review-pr: REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the codex runner; spend is bounded only by REVIEW_PR_TIMEOUT' >&2
   return 0
 }
 
-# Streams the JSONL so memory stays bounded by one line however long the run was: only the last completed
-# agent_message is kept, and at most 20 error texts (each cut to 16384 characters) plus a count of the rest.
+# Streams the JSONL so memory does not grow with the number of records: it is bounded by the largest record plus
+# the last completed agent_message and at most 20 error texts (each at most 16384 characters) plus a count of the rest.
 # Dropped errors still make the status "error". A malformed line stays fatal: jq exits nonzero and writes nothing.
 adapter_normalize() {
   local raw="$1" child_exit="$2" output="$3" version
   version="$(codex --version 2>/dev/null | awk '{print $2}')" || version=""
   jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 --argjson maxlen 16384 '
-    def clip: if length > $maxlen then .[0:$maxlen] + "...[truncated]" else . end;
+    def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
     reduce inputs as $e ({message: null, errors: [], count: 0};
       if $e.type == "item.completed" and $e.item.type == "agent_message" then
         .message = $e.item.text

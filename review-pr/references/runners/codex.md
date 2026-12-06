@@ -25,7 +25,7 @@ The generic security and result requirements have their only normative definitio
   Prefer the `claude` runner for pull requests from untrusted authors.
 - CO9: An optional review level maps to `model_reasoning_effort`.
 - CO10: Codex CLI does not expose stable budget or turn-limit flags, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter; spend is bounded only by `REVIEW_PR_TIMEOUT`.
-  The adapter appends a notice line saying so to the runner stderr file, which reaches the envelope's `stderr_tail`, and the relay footer repeats it.
+  The adapter prints a notice saying so on the command's stderr before the child starts, and the relay footer states it for every `codex` run.
 - CO13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
   Without CO7's catalog switch, Codex gives the child the names and descriptions of the checkout's `.agents/skills/` skills, the reviewer's user-global skills under `$CODEX_HOME/skills/`, and its bundled system skills, despite the skill-search switch and ignored user configuration.
   The switch withholds the catalog only; skill files stay readable under CO8, and `CODEX_HOME` is not relocated because Codex rotates OAuth refresh tokens in the `auth.json` it reads.
@@ -34,7 +34,8 @@ The generic security and result requirements have their only normative definitio
 ## Output mapping
 
 - CO11: The final completed `agent_message` maps to the result text, while `error` and `turn.failed` events map to normalized errors.
-  The output is read as a stream: only the last message is kept, the list holds at most 20 errors of at most 16384 characters each followed by a count of the omitted ones, any error event still makes the status `error`, and a malformed line fails normalization.
+  The output is read as a stream: only the last message is kept, the list holds at most 20 errors of at most 16384 characters each, truncation marker included, followed by a count of the omitted ones, any error event still makes the status `error`, and a malformed line fails normalization.
+  Memory no longer grows with the number of records, but jq still parses each record whole, so it is bounded by the largest record.
   The native output file itself is not size-capped; its growth is bounded by the timeout.
 - CO12: Codex CLI does not expose a stable permission-denial event, so the normalized `denials` field is always empty for this adapter.
 
