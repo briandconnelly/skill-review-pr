@@ -375,11 +375,12 @@ policy_selection_json() {
     p="${entry#*$'\t'}"; entry="${entry%%$'\t'*}"
     printf '%s\0%s\0' "$p" "${entry##* }" >> "$work/blobs" || { rm -rf "$work"; die 1 "$wfail"; }
   done < "$work/records" || { rm -rf "$work"; die 1 "$wfail"; }
-  nul_paths_json < "$work/selected" > "$work/selected.json" || { rm -rf "$work"; die 1 "cannot write the selected policy listing"; }
-  nul_paths_json < "$work/links" > "$work/links.json" || { rm -rf "$work"; die 1 "cannot write the links policy listing"; }
-  nul_paths_json < "$work/remove" > "$work/remove.json" || { rm -rf "$work"; die 1 "cannot write the remove policy listing"; }
-  nul_paths_json < "$work/skills" > "$work/skills.json" || { rm -rf "$work"; die 1 "cannot write the skills policy listing"; }
-  nul_paths_json < "$work/blobs" > "$work/blobs.json" || { rm -rf "$work"; die 1 "cannot write the blobs policy listing"; }
+  # Subshells, so a die inside nul_paths_json reaches this cleanup instead of leaving the workspace behind.
+  ( nul_paths_json < "$work/selected" ) > "$work/selected.json" || { rm -rf "$work"; die 1 "cannot write the selected policy listing"; }
+  ( nul_paths_json < "$work/links" ) > "$work/links.json" || { rm -rf "$work"; die 1 "cannot write the links policy listing"; }
+  ( nul_paths_json < "$work/remove" ) > "$work/remove.json" || { rm -rf "$work"; die 1 "cannot write the remove policy listing"; }
+  ( nul_paths_json < "$work/skills" ) > "$work/skills.json" || { rm -rf "$work"; die 1 "cannot write the skills policy listing"; }
+  ( nul_paths_json < "$work/blobs" ) > "$work/blobs.json" || { rm -rf "$work"; die 1 "cannot write the blobs policy listing"; }
   # A destination equal to its source represents it; otherwise the first alias in byte order does.
   jq -n -c --slurpfile sel "$work/selected.json" --slurpfile links "$work/links.json" --slurpfile rm "$work/remove.json" \
     --slurpfile skills "$work/skills.json" --slurpfile blobs "$work/blobs.json" '
