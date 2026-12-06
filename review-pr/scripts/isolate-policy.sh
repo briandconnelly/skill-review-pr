@@ -13,6 +13,11 @@ load_adapter "$RUNNER"
 [ -d "$DIR/.git" ] || die 2 "not a git repository: $DIR"
 g() { git -C "$DIR" "$@"; }
 
+# Refuse before anything is removed or restored: a symlink or submodule at docs or .github in either tree hides
+# standards documents from this isolation (RC14).
+refuse_standards_alias "$DIR" "$BASE" base
+refuse_standards_alias "$DIR" "$HEAD" head
+
 # One walk of the base tree resolves its policy symlinks from tree objects and builds the restore records, before
 # anything is removed (RC11): following a link through the working tree would read its target from the head checkout.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-policy.XXXXXX")"

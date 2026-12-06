@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- Checkout now refuses a pull request whose base or head tree has a symlink or submodule at `docs` or `.github`, instead of letting a `CONTRIBUTING.md` or `CODING_STANDARDS.md` behind it escape policy isolation and go unreported.
+  The limit is documented in RC14.
+- A failed write while building the reviewer policy listing or manifest now stops the checkout instead of leaving a partial list.
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
 
 ## [0.1.0] - 2026-11-25

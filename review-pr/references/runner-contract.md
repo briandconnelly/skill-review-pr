@@ -45,6 +45,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC11: A base policy file, passive resource, or adapter policy root that is a symlink qualifies only when its exact link text, resolved against the base tree alone, names a regular file or a directory inside that tree.
   The target must be reached only through directories, and a directory target must contain no symlink or submodule.
   The checkout must fail before policy restoration when any base policy symlink does not qualify.
+  RC14 refuses a symlink at `docs` or `.github` outright, so RC11 never resolves one.
   It restores a qualifying link as its target's base content at the link path and reports PR changes under the target as policy changes.
   Policy paths are classified byte-wise (`LC_ALL=C`), so a name that is not valid UTF-8 is still matched as policy.
   The checkout must fail when a policy path it reports, in `policy-manifest.json` or `policy_changes`, is not valid UTF-8, because JSON cannot name that file faithfully.
@@ -53,6 +54,10 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
   The list is derived from the pull request and is therefore evidence, not policy.
 - RC14: Every adapter must treat `CONTRIBUTING.md` and `CODING_STANDARDS.md` at the repository root, in `.github/`, or in `docs/` as policy paths and select them as passive context, by folding `is_standards_path` into `adapter_is_policy_path` and `adapter_context_paths`.
   These documents carry a project's coding standards whatever runner reviews it, so RC4 restores them from the base commit and a pull request that changes them reports the change in `policy_changes`.
+  The check matches literal paths, so the checkout must fail, before it restores or removes anything, when the base or head tree has a symlink or submodule at exactly `docs` or `.github`.
+  A standards document behind such an alias would otherwise keep the pull request's content and go unreported.
+  The alias is refused, not resolved, because resolving `docs` would restore the whole aliased directory and report every edit under it as policy.
+  A repository that aliases either directory cannot be reviewed until the alias is removed.
 - RC15: The checkout must stop with exit status 1 before review when the pinned diff is empty.
 - RC16: The checkout must write `issues.json` beside `pr.diff` as `{"version": 1, "total": N, "issues": [...]}`, where `total` counts the pull request's closing-issue references and `issues` holds at most `REVIEW_PR_MAX_ISSUES` of them, which defaults to 10, in GitHub's order.
   Each entry is `{"repository", "number", "status": "fetched", "url", "state", "title", "body"}`, or `{"repository", "number", "status": "unavailable"}` when the issue cannot be fetched, or `{"repository": null, "number": null, "status": "invalid"}` for a malformed reference.

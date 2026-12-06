@@ -203,7 +203,7 @@ reject_case missing .claude/skills ../nowhere 'target does not exist: nowhere'
 reject_case self-ancestor .claude/skills ../.claude 'target directory contains a symlink or submodule: .claude'
 reject_case via-symlink .claude/skills ../alias/skills 'target is not reached through directories only: alias' 'ln -s shared alias'
 reject_case inner-symlink .claude/skills ../shared/skills 'target directory contains a symlink or submodule: shared/skills' 'ln -s /etc/hosts shared/skills/a/leak.md'
-reject_case nested-link CLAUDE.md docs/AGENTS.md 'target is not reached through directories only: docs' 'ln -s shared docs'
+reject_case nested-link CLAUDE.md site/AGENTS.md 'target is not reached through directories only: site' 'ln -s shared site'
 reject_case target-symlink .claude/skills ../alias 'target is neither a regular file nor a directory: alias' 'ln -s shared/skills alias'
 reject_case target-gitlink .claude/skills ../mod 'target is neither a regular file nor a directory: mod' \
   'mkdir mod && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,mod'
@@ -538,6 +538,60 @@ printf '%s\n' staged > "$SENTINEL/staged.txt"
 git -C "$SENTINEL" add staged.txt
 routed_case index GIT_INDEX_FILE="$SENTINEL/.git/index"
 routed_case gitdir GIT_DIR="$SENTINEL/.git" GIT_WORK_TREE="$SENTINEL"
+
+# A symlink or submodule at exactly `docs` or `.github`, in the base or head tree, would hide standards documents
+# from isolation (#19): refuse before anything is removed. Ordinary directories keep working.
+alias_case() { # alias_case NAME PREFIX WHERE KIND; WHERE base|head, KIND symlink|submodule|dir
+  local name="$1" prefix="$2" where="$3" kind="$4" fx="$S/alias-$1" base head runner rc out before after
+  local ZERO_OID=1111111111111111111111111111111111111111
+  mkdir -p "$fx/shared"
+  git -C "$fx" init -q -b main
+  git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  echo 'base standards' > "$fx/shared/CONTRIBUTING.md"
+  echo 'base policy' > "$fx/CLAUDE.md"
+  gitlink=""   # set while a submodule alias is live, so every restage keeps it (add -A would drop a gitlink with no work-tree entry)
+  stage() { git -C "$fx" add -A; [ -z "$gitlink" ] || git -C "$fx" update-index --add --cacheinfo "160000,$ZERO_OID,$prefix"; }
+  make_alias() { # replace $prefix in the index and work tree with the alias under test
+    git -C "$fx" rm -rq --cached --ignore-unmatch "$prefix"; rm -rf "${fx:?}/$prefix"
+    mkdir -p "$fx/$(dirname "$prefix")"
+    case "$kind" in
+      symlink) ln -s shared "$fx/$prefix"; stage;;
+      submodule) gitlink=1; stage;;
+      dir) mkdir -p "$fx/$prefix"; echo 'base standards' > "$fx/$prefix/CONTRIBUTING.md"; stage;;
+    esac
+  }
+  if [ "$where" = base ]; then make_alias; else mkdir -p "$fx/$prefix"; echo 'base standards' > "$fx/$prefix/CONTRIBUTING.md"; fi
+  stage && git -C "$fx" commit -qm base
+  base="$(git -C "$fx" rev-parse HEAD)"
+  if [ "$where" = head ]; then make_alias; fi
+  echo 'head standards' > "$fx/shared/CONTRIBUTING.md"
+  [ "$kind" != dir ] || echo 'head standards' > "$fx/$prefix/CONTRIBUTING.md"
+  echo 'head policy' > "$fx/CLAUDE.md"
+  stage; git -C "$fx" commit -qm head
+  head="$(git -C "$fx" rev-parse HEAD)"
+  for runner in claude codex; do
+    git -C "$fx" checkout -q -f --detach "$head"
+    before="$(git -C "$fx" status --porcelain; cat "$fx/CLAUDE.md"; git -C "$fx" rev-parse HEAD)"
+    rc=0; out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>"$S/alias-err")" || rc=$?
+    after="$(git -C "$fx" status --porcelain; cat "$fx/CLAUDE.md"; git -C "$fx" rev-parse HEAD)"
+    if [ "$kind" != dir ]; then
+      [ "$rc" != 0 ] || { echo "FAIL: $name/$runner: exited 0 with a $kind at $prefix ($where); policy_changes=$out"; FAIL=1; }
+      grep -qF "$prefix" "$S/alias-err" || { echo "FAIL: $name/$runner: refusal does not name $prefix: $(cat "$S/alias-err")"; FAIL=1; }
+      [ "$before" = "$after" ] || { echo "FAIL: $name/$runner: checkout changed despite refusal"; FAIL=1; }
+    else
+      [ "$rc" = 0 ] || { echo "FAIL: $name/$runner: ordinary $prefix directory refused: $(cat "$S/alias-err")"; FAIL=1; }
+      jq -e --arg p "$prefix/CONTRIBUTING.md" 'index($p) != null' <<<"$out" >/dev/null 2>&1 \
+        || { echo "FAIL: $name/$runner: $prefix/CONTRIBUTING.md change not reported: $out"; FAIL=1; }
+    fi
+  done
+}
+for prefix in docs .github; do
+  alias_case "dir-$prefix" "$prefix" base dir
+  alias_case "base-link-$prefix" "$prefix" base symlink
+  alias_case "head-link-$prefix" "$prefix" head symlink
+  alias_case "base-sub-$prefix" "$prefix" base submodule
+  alias_case "head-sub-$prefix" "$prefix" head submodule
+done
 
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

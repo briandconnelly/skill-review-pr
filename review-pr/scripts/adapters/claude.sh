@@ -27,7 +27,7 @@ adapter_context_paths() {
     rm -f "$listing"
     while IFS= read -r -d '' p; do
       if [[ "$p" =~ (^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md)$|^\.claude/(skills/.*/SKILL\.md|agents/.*\.md)$ ]] || is_standards_path "$p"; then
-        printf '%s\0' "$p"
+        printf '%s\0' "$p" || return 1
       fi
     done
   } < "$listing" || { rm -f "$listing"; return 1; }
