@@ -360,7 +360,7 @@ printf '%s\n' 'root' > "$fixture/AGENTS.md"
 printf '%s\n' 'removed' > "$fixture/.codex/AGENTS.md"
 git -C "$fixture" add -A && git -C "$fixture" -c commit.gpgsign=false commit -qm base
 base="$(git -C "$fixture" rev-parse HEAD)"
-adapter_context_paths "$fixture" "$base" | tr '\0' '\n' | grep -qx '.codex/AGENTS.md' \
+grep -qx '.codex/AGENTS.md' < <(adapter_context_paths "$fixture" "$base" | tr '\0' '\n') \
   || { echo "FAIL: known positive — codex selector does not select .codex/AGENTS.md"; FAIL=1; }
 manifest="$(context_paths_json "$fixture" "$base")"
 [ "$manifest" = '["AGENTS.md"]' ] || { echo "FAIL: manifest lists a path ADAPTER_ALWAYS_REMOVE deletes: $manifest"; FAIL=1; }
@@ -391,7 +391,7 @@ manifest="$(cat "$S/skill-index.json" 2>/dev/null || true)"
 manifest_want='{"version":2,"policy_files":[".claude/skills/bad/SKILL.md","AGENTS.md"],"skills":[{"path":".claude/skills/good/SKILL.md","name":"good","description":"Use when testing BASE-DESC-41."}]}'
 [ "$rc" = 0 ] && [ "$manifest" = "$manifest_want" ] || { echo "FAIL: skill-index manifest (exit $rc)=$manifest"; FAIL=1; }
 # Known positive: the head commit's copy carries a different description, so the base one above is not a coincidence.
-git -C "$fixture" show "$head:.agents/skills/good/SKILL.md" | grep -qF 'HEAD-DESC-99' \
+grep -qF 'HEAD-DESC-99' < <(git -C "$fixture" show "$head:.agents/skills/good/SKILL.md") \
   || { echo "FAIL: known positive — head skill lacks its sentinel"; FAIL=1; }
 # RC9: both bounds fail before review, and the policy bound names how many fallbacks it counted.
 rc=0; err="$( (REVIEW_PR_MAX_POLICY_FILES=1 write_policy_manifest "$fixture" "$base" "$S/over.json") 2>&1)" || rc=$?
@@ -445,7 +445,7 @@ tree="$(GIT_INDEX_FILE="$S/non-utf8.index" git -C "$fixture" write-tree)"
 [ "$(git -C "$fixture" ls-tree -r -z --name-only "$tree" | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -c AGENTS.md)" = 2 ] \
   || { echo "FAIL: known positive — non-UTF-8 fixture tree does not hold both policy files"; FAIL=1; }
 # Classification is byte-wise: a non-UTF-8 policy path is still policy, so isolation removes and restores it.
-policy_paths "$fixture" "$tree" | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -qxF "$bad" \
+LC_ALL=C grep -qxF "$bad" < <(policy_paths "$fixture" "$tree" | LC_ALL=C tr '\0' '\n') \
   || { echo "FAIL: a non-UTF-8 AGENTS.md is not classified as policy"; FAIL=1; }
 rc=0; err="$(context_paths_json "$fixture" "$tree" 2>&1 >/dev/null)" || rc=$?
 [ "$rc" = 1 ] || { echo "FAIL: non-UTF-8 policy path exit $rc"; FAIL=1; }

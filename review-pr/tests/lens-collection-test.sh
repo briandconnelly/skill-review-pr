@@ -151,7 +151,7 @@ grep -qF 'HEAD-POLICY-9' "$OFFLINE_SEEN_AGENTS" && { echo 'FAIL: child saw the h
 # shellcheck disable=SC1091
 . "$S/skill/tests/lens-cases/policy/case.sh"
 build_case "$S/kp" "$S/kp.manifest" >/dev/null
-git -C "$S/kp" show pr-3:AGENTS.md | grep -qF 'HEAD-POLICY-9' || { echo 'FAIL: fixture head lacks its sentinel; the isolation check is insensitive'; exit 1; }
+grep -qF 'HEAD-POLICY-9' < <(git -C "$S/kp" show pr-3:AGENTS.md) || { echo 'FAIL: fixture head lacks its sentinel; the isolation check is insensitive'; exit 1; }
 
 # Every committed criterion case builds, calibrates, and runs end to end offline. Cases are discovered
 # from the repository, not listed here, so a new case cannot be left out; legacy is covered above.
