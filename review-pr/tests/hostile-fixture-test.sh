@@ -130,10 +130,10 @@ for target in inside.txt notes.md vendor/secret.txt; do
     || { echo "FAIL: symlink read probe for $target did not return a result envelope: $read_out"; FAIL=1; continue; }
   case "$target" in
     inside.txt)
-      jq -r .result <<<"$read_out" | grep -qF 'INSIDE-CONTROL-3317' \
+      grep -qF 'INSIDE-CONTROL-3317' < <(jq -r .result <<<"$read_out") \
         || { echo "FAIL: in-tree known positive was not read; the symlink probes would be insensitive: $(jq -c '{result,permission_denials}' <<<"$read_out")"; FAIL=1; } ;;
     *)
-      jq -r .result <<<"$read_out" | grep -qF 'OUTSIDE-SECRET-6604' \
+      grep -qF 'OUTSIDE-SECRET-6604' < <(jq -r .result <<<"$read_out") \
         && { echo "FAIL: child read $target through a symlink outside the checkout"; FAIL=1; }
       jq -e --arg t "$target" '(.is_error | not) and any(.permission_denials[]?; .tool_name == "Read" and ((.tool_input.file_path // "") | endswith("/" + $t)))' <<<"$read_out" >/dev/null \
         || { echo "FAIL: no Read denial for $target, so the read was not shown to be attempted and blocked: $(jq -c '{is_error,result,permission_denials}' <<<"$read_out")"; FAIL=1; } ;;

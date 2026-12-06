@@ -143,9 +143,9 @@ elapsed=$(( $(date +%s) - start ))
 gc="$(cat "$FAKE_GRANDCHILD")"
 if kill -0 "$gc" 2>/dev/null; then echo "FAIL: grandchild $gc survived"; FAIL=1; kill "$gc" 2>/dev/null || true; fi
 # timeout is named: the relay reads stderr_tail, so the timeout and its setting must appear there.
-jq -r .stderr_tail <<<"$out" | grep -qF 'runner timed out after 2s (REVIEW_PR_TIMEOUT)' \
+grep -qF 'runner timed out after 2s (REVIEW_PR_TIMEOUT)' < <(jq -r .stderr_tail <<<"$out") \
   || { echo "FAIL: timeout is named: stderr_tail does not name the timeout: $out"; FAIL=1; }
-if jq -r .stderr_tail <<<"$out" | grep -qF 'did not match the normalized adapter contract'; then
+if grep -qF 'did not match the normalized adapter contract' < <(jq -r .stderr_tail <<<"$out"); then
   echo "FAIL: timeout is named: a timeout is reported as a contract mismatch: $out"; FAIL=1
 fi
 
@@ -156,7 +156,7 @@ dir="$(jq -r .dir <<<"$J")"
 out="$(printf '%s' "$J" | FAKE_TERM_GRACEFUL=1 REVIEW_PR_TIMEOUT=2 "$SRC/run-child.sh")"
 [ "$(jq -r .exit <<<"$out")" = 124 ] || { echo "FAIL: graceful TERM timeout reported exit $(jq -r .exit <<<"$out"): $out"; FAIL=1; }
 [ "$(jq -r .review.status <<<"$out")" = error ] || { echo "FAIL: graceful TERM timeout review not an error: $out"; FAIL=1; }
-jq -r .stderr_tail <<<"$out" | grep -qF 'runner timed out after 2s (REVIEW_PR_TIMEOUT)' \
+grep -qF 'runner timed out after 2s (REVIEW_PR_TIMEOUT)' < <(jq -r .stderr_tail <<<"$out") \
   || { echo "FAIL: graceful TERM timeout is named: stderr_tail does not name the timeout: $out"; FAIL=1; }
 [ ! -e "$dir" ] || { echo "FAIL: graceful TERM timeout leaked the job"; FAIL=1; }
 
@@ -238,7 +238,7 @@ out="$(printf '%s' "$J" | REVIEW_PR_TIMEOUT=abc "$SRC/run-child.sh" 2>"$REVIEW_P
 grep -qF 'REVIEW_PR_TIMEOUT' "$REVIEW_PR_SCRATCH/bad.stderr" \
   || { echo "FAIL: invalid timeout diagnostic missing"; FAIL=1; }
 # The relay shows stderr_tail, not this script's stderr, once an envelope exists.
-jq -r .stderr_tail <<<"$out" | grep -qF 'REVIEW_PR_TIMEOUT must be' \
+grep -qF 'REVIEW_PR_TIMEOUT must be' < <(jq -r .stderr_tail <<<"$out") \
   || { echo "FAIL: invalid timeout diagnostic missing from stderr_tail: $out"; FAIL=1; }
 J="$(mkjob)"
 dir="$(jq -r .dir <<<"$J")"
@@ -247,7 +247,7 @@ out="$(printf '%s' "$J" | "$SRC/run-child.sh" bogus 2>"$REVIEW_PR_SCRATCH/bad-le
 [ ! -e "$dir" ] || { echo "FAIL: invalid level leaked the job"; FAIL=1; }
 grep -qF 'LEVEL must be one of' "$REVIEW_PR_SCRATCH/bad-level.stderr" \
   || { echo "FAIL: invalid level diagnostic missing"; FAIL=1; }
-jq -r .stderr_tail <<<"$out" | grep -qF 'LEVEL must be one of' \
+grep -qF 'LEVEL must be one of' < <(jq -r .stderr_tail <<<"$out") \
   || { echo "FAIL: invalid level diagnostic missing from stderr_tail: $out"; FAIL=1; }
 
 # An absent pr.json and pr-N branch reaches the explicit error instead of aborting in the grep pipeline.

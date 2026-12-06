@@ -50,7 +50,7 @@ case "$want_runner" in
   codex)
     [ ! -e "$clone/.codex" ] || { echo "FAIL: .codex executable configuration present"; FAIL=1; }
     [ -f "$clone/AGENTS.md" ] || { echo "FAIL: base AGENTS.md missing"; FAIL=1; }
-    find "$clone/.agents/skills" -name SKILL.md -type f -print -quit | grep -q . \
+    grep -q . < <(find "$clone/.agents/skills" -name SKILL.md -type f -print -quit) \
       || { echo "FAIL: base Codex skills missing"; FAIL=1; }
     ;;
   *)

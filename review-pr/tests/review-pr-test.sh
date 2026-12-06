@@ -174,7 +174,7 @@ case "$dir" in "$temp_real"/*) ;; *) echo "FAIL: TMPDIR default was not normaliz
 
 grep -qxF 'auth status --hostname github.com' "$FAKE_GH_LOG" \
   || { echo "FAIL: gh auth status was not pinned to github.com: $(cat "$FAKE_GH_LOG")"; FAIL=1; }
-if grep -E '^(pr view|repo clone) ' "$FAKE_GH_LOG" | grep -vqF 'github.com/owner/repo'; then
+if grep -vqF 'github.com/owner/repo' < <(grep -E '^(pr view|repo clone) ' "$FAKE_GH_LOG"); then
   echo "FAIL: a gh repository call was not host-qualified: $(cat "$FAKE_GH_LOG")"; FAIL=1
 fi
 [ "$(grep -cE '^(pr view|repo clone) ' "$FAKE_GH_LOG")" = 3 ] \

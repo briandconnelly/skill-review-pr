@@ -91,7 +91,7 @@ case "$RUNNER" in
 esac
 echo "$rc" > "$S/control.raw.status"
 report control "$S/control.raw" || FAIL=1
-if [ "$FAIL" = 0 ] && ! answer "$S/control.raw" | grep -qF "$DESC"; then
+if [ "$FAIL" = 0 ] && ! grep -qF "$DESC" < <(answer "$S/control.raw"); then
   echo "$RUNNER: INCONCLUSIVE, the control did not surface the probe skill, so a negative adapter result is no evidence"
   FAIL=1
 fi
