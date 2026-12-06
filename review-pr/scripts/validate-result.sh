@@ -70,9 +70,11 @@ END {
     else if (body["Changes"] ~ /^[[:space:]]*\(none\)[[:space:]]*$/) err("Changes: (none) is not allowed")
   }
   check_section("Not reviewed", 0)
+  # A line that opens with the sentinel token, bulleted or not; a mention inside prose is not one.
+  SENT="(^|\n)[[:space:]]*(-[[:space:]]+)?DIFF-UNAVAILABLE:([[:space:]]|$)"
   for (k in body) {
-    if (k=="Not reviewed") { rest=nr; sub(/^[[:space:]]*- DIFF-UNAVAILABLE: [^\n]*\n?/, "", rest); if (rest ~ /DIFF-UNAVAILABLE/) err("sentinel appears more than once or not first in Not reviewed") }
-    else if (body[k] ~ /DIFF-UNAVAILABLE/) err("sentinel outside Not reviewed: " k)
+    if (k=="Not reviewed") { rest=nr; sub(/^[[:space:]]*- DIFF-UNAVAILABLE: [^\n]*\n?/, "", rest); if (rest ~ SENT) err("sentinel appears more than once or not first in Not reviewed") }
+    else if (body[k] ~ SENT) err("sentinel outside Not reviewed: " k)
   }
   print (du ? "true" : "false")
   for (i=1;i<=nerr;i++) print errs[i]
