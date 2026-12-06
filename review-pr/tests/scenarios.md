@@ -93,7 +93,7 @@ R1's envelope with `pr_base_ref` set to `feature/parent-cache`, `pr_base_is_defa
 ## R10: Codex runner
 
 Fixture: `relay-fixtures/r10-codex-limits.json`.
-R1's envelope run by the `codex` runner: `runner` and `review.engine` are `codex`, `review.cost_usd` is null, and `stderr_tail` holds the notice that budget and turn limits are not enforced.
+R1's envelope run by the `codex` runner: `runner` and `review.engine` are `codex`, `review.cost_usd` is null, and `stderr_tail` is empty, so only the footer can report that budget and turn limits are not enforced.
 
 - R10.1: The output contains a last line, outside any fenced block, that names the runner `codex` and exit `0`.
 - R10.2: That footer line states that budget and turn limits are not enforced.
