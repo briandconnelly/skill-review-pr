@@ -308,6 +308,16 @@ check strengths-present false false <<<"${VALID/"## Not reviewed"/"## Strengths
 check changes-missing false false <<<"$(awk '/^## Changes/{skip=1;next} /^## Critical/{skip=0} !skip' <<<"$VALID")"
 check changes-none false false <<<"${VALID/"Adds is_valid_port to app/parse.py."/(none)}"
 check changes-blank false false <<<"${VALID/"Adds is_valid_port to app/parse.py."/   }"
+check changes-mentions-sentinel true false <<<"${VALID/"Adds is_valid_port to app/parse.py."/Edits docs/DIFF-UNAVAILABLE.md.}"
+check changes-sentinel-bullet false false <<<"${VALID/"Adds is_valid_port to app/parse.py."/"x
+- DIFF-UNAVAILABLE: y"}"
+check not-reviewed-mentions-sentinel true false <<<"${VALID/"## Not reviewed
+(none)"/"## Not reviewed
+- docs/DIFF-UNAVAILABLE.md not read"}"
+check not-reviewed-sentinel-extra-space false false <<<"${VALID/"## Not reviewed
+(none)"/"## Not reviewed
+-  DIFF-UNAVAILABLE: x"}"
+check finding-in-sentinel-named-file true false <<<"${VALID/"app/parse.py:20 — tests"/"DIFF-UNAVAILABLE:20 — tests"}"
 check changes-sentinel false false <<<"${VALID/"Adds is_valid_port to app/parse.py."/DIFF-UNAVAILABLE: x}"
 check empty false false <<<''
 

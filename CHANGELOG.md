@@ -11,6 +11,7 @@
 ### Fixed
 
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
+- The result validator no longer rejects a report that merely mentions `DIFF-UNAVAILABLE`, such as a file path in `## Changes`; only a line that opens with the sentinel counts.
 
 ## [0.1.0] - 2026-11-25
 
