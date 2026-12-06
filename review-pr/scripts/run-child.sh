@@ -194,11 +194,13 @@ set +m
     # holds the watchdog, which the parent waits for.
     [ -z "${REVIEW_PR_TEST_PROBE_HOOK:-}" ] || "$REVIEW_PR_TEST_PROBE_HOOK" "$CHILD_PID" || true
     # The leader alone decides: a descendant left in the group after the leader exited would accept a group
-    # signal, so the group's TERM follows the marker and does not count on its own.
+    # signal. The rest of the group is signalled member by member, so the leader receives TERM exactly once.
     if kill -TERM "$CHILD_PID" 2>/dev/null; then
       : > "$DIR/runner.timeout"
     fi
-    kill -TERM -- "-$CHILD_PID" 2>/dev/null || true
+    for member in $(pgrep -g "$CHILD_PID" 2>/dev/null); do
+      [ "$member" = "$CHILD_PID" ] || kill -TERM "$member" 2>/dev/null || true
+    done
     trap - TERM
     [ -z "$stop" ] || exit 0
     grace=0
