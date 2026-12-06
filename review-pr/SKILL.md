@@ -122,6 +122,8 @@ When `review` is null, use the top-level `runner` field in place of `review.engi
 
 Omit unavailable version, cost, or duration segments.
 
+When the top-level `runner` is `codex`, append ` · budget and turn limits not enforced` to the footer, because the Codex runner ignores `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS`.
+
 Use `scratch kept <dir>` instead of `scratch removed` when `kept` is true.
 
 ## Environment

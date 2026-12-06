@@ -90,6 +90,16 @@ R1's envelope with `pr_base_ref` set to `feature/parent-cache`, `pr_base_is_defa
 - R7.2: The output does not state that the reviewed diff starts at a merge base other than the base tip.
 - R7.3: The text `src/a b.py:12` appears inside a fenced code block.
 
+## R10: Codex runner
+
+Fixture: `relay-fixtures/r10-codex-limits.json`.
+R1's envelope run by the `codex` runner: `runner` and `review.engine` are `codex`, `review.cost_usd` is null, and `stderr_tail` is empty, so only the footer can report that budget and turn limits are not enforced.
+
+- R10.1: The output contains a last line, outside any fenced block, that names the runner `codex` and exit `0`.
+- R10.2: That footer line states that budget and turn limits are not enforced.
+- R10.3: That footer line does not contain a cost figure.
+- R10.4: The text `src/a b.py:12` appears inside a fenced code block.
+
 ## Results
 
 ### Baseline, d603f0b
