@@ -40,6 +40,8 @@ if [ -n "${FAKE_TERM_IGNORER:-}" ]; then ( trap '' TERM; exec sleep 60 ) & echo 
 if [ -n "${FAKE_GATE:-}" ]; then
   while [ ! -e "$FAKE_GATE" ]; do sleep 0.05; done
   printf '{"type":"result","is_error":false,"result":"REVIEW TEXT","total_cost_usd":1.5,"duration_ms":60000,"permission_denials":[]}\n'
+  # With FAKE_GATE_LINGER, a descendant keeps the process group alive after the leader exits, ignoring the reap TERM.
+  if [ -n "${FAKE_GATE_LINGER:-}" ]; then ( trap "" TERM; exec sleep 60 ) >/dev/null 2>&1 & echo $! > "$FAKE_GRANDCHILD"; fi
   exit 0
 fi
 # A runner that traps the watchdog's TERM, still prints its report, and exits 0.
@@ -175,15 +177,21 @@ cat > "$REVIEW_PR_SCRATCH/probe-hook.sh" <<'HOOK'
 for _ in $(seq 200); do kill -0 "$1" 2>/dev/null || exit 0; sleep 0.05; done
 HOOK
 chmod +x "$REVIEW_PR_SCRATCH/probe-hook.sh"
-J="$(mkjob)"
-dir="$(jq -r .dir <<<"$J")"
-out="$(printf '%s' "$J" | FAKE_GATE="$REVIEW_PR_SCRATCH/gate" REVIEW_PR_TEST_PROBE_HOOK="$REVIEW_PR_SCRATCH/probe-hook.sh" REVIEW_PR_TIMEOUT=0 "$SRC/run-child.sh" 2>/dev/null)" || true
-[ "$(jq -r .exit <<<"$out")" = 0 ] || { echo "FAIL: exit between probe and TERM forced exit $(jq -r .exit <<<"$out"): $out"; FAIL=1; }
-[ "$(jq -r .review.status <<<"$out")" != error ] || { echo "FAIL: exit between probe and TERM discarded the review: $out"; FAIL=1; }
-tail_text="$(jq -r .stderr_tail <<<"$out")"
-if grep -qF 'timed out' <<<"$tail_text"; then
-  echo "FAIL: exit between probe and TERM reported a timeout: $out"; FAIL=1
-fi
+# A descendant left in the group (FAKE_GATE_LINGER) must not make the group signal count as a timeout of the leader.
+for linger in "" 1; do
+  rm -f "$REVIEW_PR_SCRATCH/gate" "$FAKE_GRANDCHILD"
+  J="$(mkjob)"
+  out="$(printf '%s' "$J" | FAKE_GATE="$REVIEW_PR_SCRATCH/gate" FAKE_GATE_LINGER="$linger" REVIEW_PR_TEST_PROBE_HOOK="$REVIEW_PR_SCRATCH/probe-hook.sh" REVIEW_PR_TIMEOUT=0 "$SRC/run-child.sh" 2>/dev/null)" || true
+  [ "$(jq -r .exit <<<"$out")" = 0 ] || { echo "FAIL: exit between probe and TERM (linger=$linger) forced exit $(jq -r .exit <<<"$out"): $out"; FAIL=1; }
+  [ "$(jq -r '.review.status + "|" + .review.result' <<<"$out")" = "completed|REVIEW TEXT" ] \
+    || { echo "FAIL: exit between probe and TERM (linger=$linger) discarded the review: $out"; FAIL=1; }
+  tail_text="$(jq -r .stderr_tail <<<"$out")"
+  if grep -qF 'timed out' <<<"$tail_text"; then
+    echo "FAIL: exit between probe and TERM (linger=$linger) reported a timeout: $out"; FAIL=1
+  fi
+  gc="$(cat "$FAKE_GRANDCHILD" 2>/dev/null || true)"
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "FAIL: lingering descendant survived (linger=$linger)"; kill "$gc"; FAIL=1; fi
+done
 
 # TERM-ignoring descendant is reaped: a timeout ends with KILL to the whole group, not only TERM to its leader.
 J="$(mkjob)"

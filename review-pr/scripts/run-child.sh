@@ -181,19 +181,24 @@ set +m
     elapsed=$((elapsed + 1))
   done
   if kill -0 "$CHILD_PID" 2>/dev/null; then
-    # The marker counts only when the TERM was delivered to a live group, so it is written after the kill
+    # The marker counts only when the TERM was delivered to a live leader, so it is written after the kill
     # succeeds. A stop request from the parent (it TERMs this subshell once the child is reaped) is held until
     # that handoff finishes, so the parent never reads a marker that is missing or half-committed.
-    # A child that exited since the probe leaves no group, the kill fails, and no marker is written. A leader
+    # A leader that exited and was reaped since the probe makes the kill fail, and no marker is written. A leader
     # that has exited but not yet been reaped still passes the probe and the kill, so a timeout that fires in
-    # that instant is marked; the parent's wait returns at once, so the window is microseconds.
+    # that window, which lasts until the parent's wait reaps it, is still marked.
     stop=""
     trap 'stop=1' TERM
     # Test seam: lets run-child-test.sh run the child to completion between the probe and the TERM below.
+    # Trusted, test-only input: the caller's environment already controls what runs, and a hook that never returns
+    # holds the watchdog, which the parent waits for.
     [ -z "${REVIEW_PR_TEST_PROBE_HOOK:-}" ] || "$REVIEW_PR_TEST_PROBE_HOOK" "$CHILD_PID" || true
-    if kill -TERM -- "-$CHILD_PID" 2>/dev/null; then
+    # The leader alone decides: a descendant left in the group after the leader exited would accept a group
+    # signal, so the group's TERM follows the marker and does not count on its own.
+    if kill -TERM "$CHILD_PID" 2>/dev/null; then
       : > "$DIR/runner.timeout"
     fi
+    kill -TERM -- "-$CHILD_PID" 2>/dev/null || true
     trap - TERM
     [ -z "$stop" ] || exit 0
     grace=0
