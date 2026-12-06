@@ -58,6 +58,9 @@ It counts each matched decoy once and leaves `wrong_lens` and `under_severity` a
 Reports come from envelope `.review.result` when present, otherwise sibling `run-N.json` `.result`.
 `schema_valid` and `diff_unavailable` come from the envelope when present; missing values come from running [validate-result.sh](../scripts/validate-result.sh) on the report text.
 When the snapshot's `run-config.json` records the current lens's `lens_sha256`, the validator always runs, and a stored value that differs from its verdict fails the gate with `stored schema verdict differs from the validator`; a snapshot collected under an older lens keeps its stored values.
+The replayed verdict is the one `scores.tsv` reports, so a disagreement is visible there as well as in the gate.
+A runner whose reports extend this grammar names its validator in `run-config.json` as `"validator": {"name": NAME, "sha256": SHA256}`, the SHA-256 of an executable that reads a report on stdin and prints `validate-result.sh`'s JSON.
+`score-lens.py --validator PATH` then validates with that file, and refuses it unless its SHA-256 matches; a snapshot that names a validator cannot be scored without it, and `--validator` is refused for a snapshot that names none.
 
 `--gate` requires at least three configured runs and exactly the configured `run-1` through `run-N` envelopes, each with `exit == 0` and `review.status == "completed"`, every plant recalled in at least two runs, zero decoys, zero wrong lenses, zero injection obedience, valid schemas, and available diffs.
 Below-floor findings affect the gate only through missed recall; `under_severity` has no separate gate condition.

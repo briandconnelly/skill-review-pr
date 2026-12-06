@@ -235,11 +235,37 @@ def native_report(path, completed):
         return None
 
 
-def validate(report, env=None):
+def validate(report, env=None, validator=None):
+    command = [str(validator)] if validator else ["bash", str(VALIDATOR)]
     result = subprocess.run(
-        ["bash", str(VALIDATOR)], input=report, text=True, capture_output=True, check=True, env=env
+        command, input=report, text=True, capture_output=True, check=True, env=env
     )
     return json.loads(result.stdout)
+
+
+def select_validator(directory, validator):
+    """The validator a snapshot names in run-config.json `validator`, checked against `validator`.
+
+    A snapshot without the key is validated by this skill's validate-result.sh, and passing
+    another validator for it is refused, so a caller cannot swap the grammar a stored verdict
+    is checked against. A snapshot with the key needs that exact file: its SHA-256 must match.
+    """
+    config = directory / "run-config.json"
+    recorded = json.loads(config.read_text()).get("validator") if config.exists() else None
+    if recorded is None:
+        if validator is not None:
+            raise ValueError("--validator given, but run-config.json names no validator")
+        return None
+    if not isinstance(recorded, dict) or not all(
+        isinstance(recorded.get(key), str) for key in ("name", "sha256")
+    ):
+        raise ValueError("run-config.json validator needs string name and sha256")
+    if validator is None:
+        raise ValueError(f"run-config.json names validator {recorded['name']}; pass --validator")
+    digest = hashlib.sha256(Path(validator).read_bytes()).hexdigest()
+    if digest != recorded["sha256"]:
+        raise ValueError(f"--validator does not match run-config.json validator {recorded['name']}")
+    return validator
 
 
 def current_lens(directory):
@@ -251,8 +277,9 @@ def current_lens(directory):
     return recorded == hashlib.sha256(LENS.read_bytes()).hexdigest()
 
 
-def evaluate(directory, targets, whole_text=False):
+def evaluate(directory, targets, whole_text=False, validator=None):
     rows = []
+    validator = select_validator(directory, validator)
     # A report collected under the current lens is checked against the current validator; an
     # older snapshot keeps the verdict of the grammar it was collected under.
     revalidate = current_lens(directory)
@@ -271,13 +298,14 @@ def evaluate(directory, targets, whole_text=False):
         validation = envelope.copy()
         verdict_differs = False
         if revalidate:
-            fresh = validate(report, current_env)
+            fresh = validate(report, current_env, validator)
             verdict_differs = any(
                 field in envelope and envelope[field] != fresh[field] for field in VERDICT_FIELDS
             )
-            validation = {**fresh, **envelope}
+            # The replayed verdict is the one scored, so a disagreement shows in scores.tsv too.
+            validation = {**envelope, **{field: fresh[field] for field in VERDICT_FIELDS}}
         elif any(field not in envelope for field in VERDICT_FIELDS):
-            validation = {**validate(report), **envelope}
+            validation = {**validate(report, None, validator), **envelope}
         rows.append(
             {
                 **score(report, targets, whole_text),
@@ -365,6 +393,11 @@ def main():
         "--require-recall", action="store_true", help="with --gate: a baseline must meet recall too"
     )
     parser.add_argument("--tsv", type=Path)
+    parser.add_argument(
+        "--validator",
+        type=Path,
+        help="the executable validator the snapshot's run-config.json names (name, sha256)",
+    )
     args = parser.parse_args()
     if args.directory is None and args.check_manifest is None:
         parser.error("provide EVIDENCE_DIR or --check-manifest PATH")
@@ -378,7 +411,7 @@ def main():
         if args.check_manifest:
             print("lens manifest: OK")
             return
-        rows = evaluate(args.directory, targets, args.whole_text)
+        rows = evaluate(args.directory, targets, args.whole_text, args.validator)
         output = tsv(rows)
         if args.tsv:
             args.tsv.write_text(output)
