@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Changed
 
 - The `codex` runner now says that it ignores `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS`: the command prints a notice on its stderr, and the relay footer states that budget and turn limits are not enforced.
@@ -43,5 +45,6 @@
 - A failed `git diff` while listing a pull request's changed policy files now fails checkout instead of reporting an empty list, which silently dropped the notice that the PR modifies reviewer policy.
 - Checkout no longer aborts on Linux when the base branch's skill index is large but within its documented limits: skill metadata now passes to `jq` through a file instead of a single command-line argument, which Linux caps at 128 KiB.
 
-[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.1.0...dev
+[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.2.0...dev
+[0.2.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/briandconnelly/skill-review-pr/releases/tag/v0.1.0
