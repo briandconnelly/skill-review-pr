@@ -126,6 +126,9 @@ stop_watchdog() {
   [ -n "${WATCHDOG:-}" ] || return 0
   kill "$WATCHDOG" 2>/dev/null || true
   pkill -P "$WATCHDOG" 2>/dev/null || true
+  # Wait for it to be gone: the timeout marker is read only once the watchdog can no longer write it.
+  # Its TERM handler defers the stop until a TERM-and-mark handoff in progress completes.
+  wait "$WATCHDOG" 2>/dev/null || true
 }
 
 on_signal() {
@@ -178,9 +181,28 @@ set +m
     elapsed=$((elapsed + 1))
   done
   if kill -0 "$CHILD_PID" 2>/dev/null; then
-    # Marked before the signal, so the parent can tell a timeout from a runner that failed on its own.
-    : > "$DIR/runner.timeout"
-    kill -TERM -- "-$CHILD_PID" 2>/dev/null
+    # The marker counts only when the TERM was delivered to a live leader, so it is written after the kill
+    # succeeds. A stop request from the parent (it TERMs this subshell once the child is reaped) is held until
+    # that handoff finishes, so the parent never reads a marker that is missing or half-committed.
+    # A leader that exited and was reaped since the probe makes the kill fail, and no marker is written. A leader
+    # that has exited but not yet been reaped still passes the probe and the kill, so a timeout that fires in
+    # that window, which lasts until the parent's wait reaps it, is still marked.
+    stop=""
+    trap 'stop=1' TERM
+    # Test seam: lets run-child-test.sh run the child to completion between the probe and the TERM below.
+    # Trusted, test-only input: the caller's environment already controls what runs, and a hook that never returns
+    # holds the watchdog, which the parent waits for.
+    [ -z "${REVIEW_PR_TEST_PROBE_HOOK:-}" ] || "$REVIEW_PR_TEST_PROBE_HOOK" "$CHILD_PID" || true
+    # The leader alone decides: a descendant left in the group after the leader exited would accept a group
+    # signal. The rest of the group is signalled member by member, so the leader receives TERM exactly once.
+    if kill -TERM "$CHILD_PID" 2>/dev/null; then
+      : > "$DIR/runner.timeout"
+    fi
+    for member in $(pgrep -g "$CHILD_PID" 2>/dev/null); do
+      [ "$member" = "$CHILD_PID" ] || kill -TERM "$member" 2>/dev/null || true
+    done
+    trap - TERM
+    [ -z "$stop" ] || exit 0
     grace=0
     while kill -0 "$CHILD_PID" 2>/dev/null && [ "$grace" -lt 30 ]; do
       sleep 1

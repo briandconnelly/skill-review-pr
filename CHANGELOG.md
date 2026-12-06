@@ -13,6 +13,8 @@
 - Checkout now refuses a pull request whose base or head tree has a symlink or submodule at `docs` or `.github`, instead of letting a `CONTRIBUTING.md` or `CODING_STANDARDS.md` behind it escape policy isolation and go unreported.
   The limit is documented in RC14.
 - A failed write while building the reviewer policy listing or manifest now stops the checkout instead of leaving a partial list.
+- A runner that finished on its own just as the timeout fired is no longer reported as timed out, which discarded a valid review.
+  The timeout now counts only when the watchdog's TERM reached a running runner.
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
 - The result validator no longer rejects a report that merely mentions `DIFF-UNAVAILABLE`, such as a file path in `## Changes`; only a line that opens with the sentinel counts.
 
