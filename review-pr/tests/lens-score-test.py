@@ -71,7 +71,7 @@ class ScoreTests(unittest.TestCase):
             check=False,
         )
 
-    def runs(self, texts=None, snapshot=None, lens_sha256=None):
+    def runs(self, texts=None, snapshot=None, lens_sha256=None, validator=None):
         if texts is None:
             texts = [report()] * 3
         config = {"runs": len(texts), "collection_id": "unit-collection", "runner": "unit-runner"}
@@ -79,6 +79,8 @@ class ScoreTests(unittest.TestCase):
             config["snapshot"] = snapshot
         if lens_sha256 is not None:
             config["lens_sha256"] = lens_sha256
+        if validator is not None:
+            config["validator"] = validator
         (self.root / "run-config.json").write_text(json.dumps(config))
         for index, text in enumerate(texts, 1):
             (self.root / f"run-{index}.envelope.json").write_text(json.dumps(envelope(text)))
@@ -612,6 +614,58 @@ class ScoreTests(unittest.TestCase):
         result = self.cli(self.root, "--gate")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("lens quality gate: OK", result.stderr)
+
+    def extended_validator(self):
+        # A caller's grammar: this skill's validator, plus a trailing " — Extra: ..." field.
+        path = self.root / "extended-validator"
+        path.write_text(
+            f"#!/usr/bin/env bash\nsed 's/ — Extra: [^\\n]*$//' | bash '{SCORER.VALIDATOR}'\n"
+        )
+        path.chmod(0o755)
+        record = {"name": "extended", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        return path, record
+
+    def test_named_validator_replays_a_caller_grammar(self):
+        path, record = self.extended_validator()
+        extended = report([BULLETS[0] + " — Fix: Fix it — Extra: more", BULLETS[1]])
+        self.runs([extended] * 3, lens_sha256=CURRENT_LENS_SHA256)
+        # Positive control: this skill's validator rejects the extension.
+        result = self.cli(self.root, "--gate")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("stored schema verdict differs from the validator", result.stderr)
+        self.assertIn("\tfalse\tfalse\t", result.stdout)
+        self.runs([extended] * 3, lens_sha256=CURRENT_LENS_SHA256, validator=record)
+        result = self.cli(self.root, "--gate", "--validator", path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("lens quality gate: OK", result.stderr)
+
+    def test_named_validator_still_catches_a_wrong_stored_verdict(self):
+        path, record = self.extended_validator()
+        narrated = "Here is my review.\n" + report()
+        self.runs([report(), report(), narrated], lens_sha256=CURRENT_LENS_SHA256, validator=record)
+        result = self.cli(self.root, "--gate", "--validator", path)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("run 3: stored schema verdict differs from the validator", result.stderr)
+
+    def test_validator_selection_is_explicit(self):
+        path, record = self.extended_validator()
+        self.runs(lens_sha256=CURRENT_LENS_SHA256)
+        result = self.cli(self.root, "--gate", "--validator", path)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--validator given, but run-config.json names no validator", result.stderr)
+        self.runs(lens_sha256=CURRENT_LENS_SHA256, validator=record)
+        result = self.cli(self.root, "--gate")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("run-config.json names validator extended; pass --validator", result.stderr)
+        self.runs(lens_sha256=CURRENT_LENS_SHA256, validator={**record, "sha256": "0" * 64})
+        result = self.cli(self.root, "--gate", "--validator", path)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(
+            "--validator does not match run-config.json validator extended", result.stderr
+        )
+        self.runs(lens_sha256=CURRENT_LENS_SHA256, validator=record)
+        result = self.cli(self.root, "--gate", "--validator", path)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_historical_snapshot_keeps_stored_verdict(self):
         # A snapshot collected under an older lens was valid under that lens's grammar.
