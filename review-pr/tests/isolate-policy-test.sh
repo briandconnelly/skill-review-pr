@@ -564,6 +564,11 @@ alias_case() { # alias_case NAME PREFIX WHERE KIND; WHERE base|head, KIND symlin
   stage && git -C "$fx" commit -qm base
   base="$(git -C "$fx" rev-parse HEAD)"
   if [ "$where" = head ]; then make_alias; fi
+  # A base alias is replaced by an ordinary directory in the head, so only the base-tree guard can refuse it.
+  if [ "$where" = base ] && [ "$kind" != dir ]; then
+    git -C "$fx" rm -rq --cached --ignore-unmatch "$prefix"; rm -rf "${fx:?}/$prefix"; gitlink=""
+    mkdir -p "$fx/$prefix"; echo 'base standards' > "$fx/$prefix/CONTRIBUTING.md"
+  fi
   echo 'head standards' > "$fx/shared/CONTRIBUTING.md"
   [ "$kind" != dir ] || echo 'head standards' > "$fx/$prefix/CONTRIBUTING.md"
   echo 'head policy' > "$fx/CLAUDE.md"
@@ -576,7 +581,7 @@ alias_case() { # alias_case NAME PREFIX WHERE KIND; WHERE base|head, KIND symlin
     after="$(git -C "$fx" status --porcelain; cat "$fx/CLAUDE.md"; git -C "$fx" rev-parse HEAD)"
     if [ "$kind" != dir ]; then
       [ "$rc" != 0 ] || { echo "FAIL: $name/$runner: exited 0 with a $kind at $prefix ($where); policy_changes=$out"; FAIL=1; }
-      grep -qF "$prefix" "$S/alias-err" || { echo "FAIL: $name/$runner: refusal does not name $prefix: $(cat "$S/alias-err")"; FAIL=1; }
+      grep -qF "the $where tree has a symlink or submodule at $prefix" "$S/alias-err" || { echo "FAIL: $name/$runner: refusal does not name $prefix: $(cat "$S/alias-err")"; FAIL=1; }
       [ "$before" = "$after" ] || { echo "FAIL: $name/$runner: checkout changed despite refusal"; FAIL=1; }
     else
       [ "$rc" = 0 ] || { echo "FAIL: $name/$runner: ordinary $prefix directory refused: $(cat "$S/alias-err")"; FAIL=1; }
