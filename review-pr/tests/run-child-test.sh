@@ -36,6 +36,14 @@ pwd -P > "$FAKE_CWD"
 if [ -n "${FAKE_SLEEP:-}" ]; then sleep "$FAKE_SLEEP" & echo $! > "$FAKE_GRANDCHILD"; wait; exit 0; fi
 # A descendant that ignores TERM, as a runner's tool subprocess can.
 if [ -n "${FAKE_TERM_IGNORER:-}" ]; then ( trap '' TERM; exec sleep 60 ) & echo $! > "$FAKE_GRANDCHILD"; sleep 20; exit 0; fi
+# A runner held open until the test releases it, so the test decides when the child exits.
+if [ -n "${FAKE_GATE:-}" ]; then
+  while [ ! -e "$FAKE_GATE" ]; do sleep 0.05; done
+  printf '{"type":"result","is_error":false,"result":"REVIEW TEXT","total_cost_usd":1.5,"duration_ms":60000,"permission_denials":[]}\n'
+  # With FAKE_GATE_LINGER, a descendant keeps the process group alive after the leader exits, ignoring the reap TERM.
+  if [ -n "${FAKE_GATE_LINGER:-}" ]; then ( trap "" TERM; exec sleep 60 ) >/dev/null 2>&1 & echo $! > "$FAKE_GRANDCHILD"; fi
+  exit 0
+fi
 # A runner that traps the watchdog's TERM, still prints its report, and exits 0.
 if [ -n "${FAKE_TERM_GRACEFUL:-}" ]; then
   graceful_term() { printf '{"type":"result","is_error":false,"result":"REVIEW TEXT","total_cost_usd":1.5,"duration_ms":60000,"permission_denials":[]}\n'; exit 0; }
@@ -159,6 +167,31 @@ out="$(printf '%s' "$J" | FAKE_TERM_GRACEFUL=1 REVIEW_PR_TIMEOUT=2 "$SRC/run-chi
 jq -r .stderr_tail <<<"$out" | grep -qF 'runner timed out after 2s (REVIEW_PR_TIMEOUT)' \
   || { echo "FAIL: graceful TERM timeout is named: stderr_tail does not name the timeout: $out"; FAIL=1; }
 [ ! -e "$dir" ] || { echo "FAIL: graceful TERM timeout leaked the job"; FAIL=1; }
+
+# A child that exits between the watchdog's liveness probe and its TERM was not timed out: the TERM finds no
+# process, so the review stands. The hook (REVIEW_PR_TEST_PROBE_HOOK) runs in the watchdog right after the
+# probe; it releases the fake runner and waits for it to be gone, forcing that exact interleaving.
+cat > "$REVIEW_PR_SCRATCH/probe-hook.sh" <<'HOOK'
+#!/usr/bin/env bash
+: > "$FAKE_GATE"
+for _ in $(seq 200); do kill -0 "$1" 2>/dev/null || exit 0; sleep 0.05; done
+HOOK
+chmod +x "$REVIEW_PR_SCRATCH/probe-hook.sh"
+# A descendant left in the group (FAKE_GATE_LINGER) must not make the group signal count as a timeout of the leader.
+for linger in "" 1; do
+  rm -f "$REVIEW_PR_SCRATCH/gate" "$FAKE_GRANDCHILD"
+  J="$(mkjob)"
+  out="$(printf '%s' "$J" | FAKE_GATE="$REVIEW_PR_SCRATCH/gate" FAKE_GATE_LINGER="$linger" REVIEW_PR_TEST_PROBE_HOOK="$REVIEW_PR_SCRATCH/probe-hook.sh" REVIEW_PR_TIMEOUT=0 "$SRC/run-child.sh" 2>/dev/null)" || true
+  [ "$(jq -r .exit <<<"$out")" = 0 ] || { echo "FAIL: exit between probe and TERM (linger=$linger) forced exit $(jq -r .exit <<<"$out"): $out"; FAIL=1; }
+  [ "$(jq -r '.review.status + "|" + .review.result' <<<"$out")" = "completed|REVIEW TEXT" ] \
+    || { echo "FAIL: exit between probe and TERM (linger=$linger) discarded the review: $out"; FAIL=1; }
+  tail_text="$(jq -r .stderr_tail <<<"$out")"
+  if grep -qF 'timed out' <<<"$tail_text"; then
+    echo "FAIL: exit between probe and TERM (linger=$linger) reported a timeout: $out"; FAIL=1
+  fi
+  gc="$(cat "$FAKE_GRANDCHILD" 2>/dev/null || true)"
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "FAIL: lingering descendant survived (linger=$linger)"; kill "$gc"; FAIL=1; fi
+done
 
 # TERM-ignoring descendant is reaped: a timeout ends with KILL to the whole group, not only TERM to its leader.
 J="$(mkjob)"
