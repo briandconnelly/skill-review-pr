@@ -17,6 +17,7 @@
 - A runner that finished on its own just as the timeout fired is no longer reported as timed out, which discarded a valid review.
   The timeout now counts only when the watchdog's TERM reached a running runner.
 - The `codex` runner now reads its output as a stream and keeps only the last message and at most 20 errors, so normalization memory no longer grows with the length of a run.
+- The relay no longer states as fact that the reviewer read the changed policy files, and `SKILL.md` now says `schema_valid` attests report structure only, not that the diff, policy, or skills were read.
 - The relay now prints a failed review's diagnostics (`review.subtype`, `review.errors`, `review.denials`, `stderr_tail`) and `schema_errors` as escaped JSON inside fenced blocks, instead of as raw text that could spoof status lines or instructions.
 - A failed `git ls-tree` while listing reviewer policy now stops the checkout instead of passing for an empty list, which could leave a pull request's own policy files in place or omit base policy.
 - The result validator no longer rejects a report that merely mentions `DIFF-UNAVAILABLE`, such as a file path in `## Changes`; only a line that opens with the sentinel counts.
