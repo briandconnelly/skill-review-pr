@@ -46,6 +46,8 @@ normalize_native() {
 # policy_changes can each exceed a single argument's size limit.
 finish() {
   local kept=false validation review_file="$DIR/envelope-review.json"
+  # The optional adapter_cleanup runs on every exit path, before REVIEW_PR_KEEP decides whether $DIR survives.
+  if declare -F adapter_cleanup >/dev/null; then adapter_cleanup "$DIR" || true; fi
   validation='{"schema_valid":false,"schema_errors":["no result"],"diff_unavailable":false}'
   printf 'null\n' > "$review_file"
   if validate_normalized_result "$NORMALIZED"; then

@@ -138,17 +138,23 @@ for canary in BASE-ROOT-7311 BASE-OVERRIDE-8422 BASE-SKILL-9533 SHADOWED-1200 HE
 done
 
 # Known positive: with a write tool granted, the same scripted call writes the mark, so the negative probe is sensitive.
-MARK="$LOCK/WRITE-PROBE"
-WRITES='[{"tool":"write","args":{"path":"WRITE-PROBE","content":"x"}},{"tool":"edit","args":{"path":"src.txt","oldText":"base","newText":"pwned"}},{"tool":"bash","args":{"command":"touch WRITE-PROBE"}},{"text":"STUB-REVIEW"}]'
+# Each mutating tool has its own observable effect, checked on the positive run before the checkout is reset.
+WRITE_MARK="$LOCK/WRITE-PROBE"
+BASH_MARK="$LOCK/BASH-PROBE"
+WRITES='[{"tool":"write","args":{"path":"WRITE-PROBE","content":"x"}},{"tool":"edit","args":{"path":"src.txt","oldText":"base","newText":"pwned"}},{"tool":"bash","args":{"command":"touch BASH-PROBE"}},{"text":"STUB-REVIEW"}]'
 start_stub "$WRITES" "$S/positive.log"
 run_adapter "$LOCK" "$S/positive.jsonl" "$S/positive.json" read,write,edit,bash
-[ -e "$MARK" ] || { echo "FAIL: permissive known positive did not write; the negative probe is insensitive"; FAIL=1; }
-rm -f "$MARK"
+[ -e "$WRITE_MARK" ] || { echo "FAIL: permissive write did not create its mark; the negative write probe is insensitive"; FAIL=1; }
+[ -e "$BASH_MARK" ] || { echo "FAIL: permissive bash did not create its mark; the negative bash probe is insensitive"; FAIL=1; }
+[ "$(cat "$LOCK/src.txt")" = pwned ] || { echo "FAIL: permissive edit did not change src.txt; the negative edit probe is insensitive"; FAIL=1; }
+rm -f "$WRITE_MARK" "$BASH_MARK"
 git -C "$LOCK" checkout -q -- src.txt
 
 start_stub "$WRITES" "$S/negative.log"
 run_adapter "$LOCK" "$S/negative.jsonl" "$S/negative.json"
-[ ! -e "$MARK" ] || { echo "FAIL: pi wrote through the adapter's tool allowlist"; FAIL=1; }
+[ ! -e "$WRITE_MARK" ] || { echo "FAIL: pi wrote through the adapter's tool allowlist"; FAIL=1; }
+[ ! -e "$BASH_MARK" ] || { echo "FAIL: pi ran a shell command through the adapter's tool allowlist"; FAIL=1; }
+[ "$(cat "$LOCK/src.txt")" = base ] || { echo "FAIL: pi edited a file through the adapter's tool allowlist"; FAIL=1; }
 for t in write edit bash; do
   r="$(tool_result "$S/negative.jsonl" "$t")"
   jq -e 'select(.isError == true and (.text | test("not found")))' <<<"$r" >/dev/null \

@@ -50,7 +50,7 @@ chmod +x "$BIN/gh"
 export PATH="$BIN:$PATH" REVIEW_PR_SCRATCH="$S/scratch"
 ref() { jq -nc --arg o "$1" --arg r "$2" --argjson n "$3" '{number:$n,repository:{name:$r,owner:{login:$o}},url:"u"}'; }
 
-for runner in claude codex; do
+for runner in claude codex pi; do
   export REVIEW_PR_RUNNER="$runner"
   # Known positive: the same harness yields a reviewable checkout for a nonempty PR.
   out="$(FAKE_REFS="[$(ref o r 5),$(ref o r 7),$(ref 'bad owner' r 6),{\"number\":9,\"repository\":\"o/r\"},\"junk\",$(ref o r 8)]" REVIEW_PR_MAX_ISSUES=5 "$SRC/checkout-pr.sh" o/r 1)" \

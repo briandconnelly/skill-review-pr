@@ -85,6 +85,30 @@ pi_prepare_agent_dir() {
   done
 }
 
+# PI6: list pi's models with closed stdin, bounded by REVIEW_PR_PI_LIST_TIMEOUT seconds (default 60), because it runs
+# before the review watchdog starts. Writing to a file, not a pipe, also lets pi finish however long the listing is.
+pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
+  local limit="${REVIEW_PR_PI_LIST_TIMEOUT:-60}" pid ticks=0
+  [[ "$limit" =~ ^[1-9][0-9]*$ ]] || die 2 "REVIEW_PR_PI_LIST_TIMEOUT must be a positive integer, got '$limit'"
+  PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>/dev/null &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$ticks" -ge $((limit * 10)) ]; then
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      return 124
+    fi
+    sleep 0.1
+    ticks=$((ticks + 1))
+  done
+  wait "$pid"
+}
+
+# PI4: the copied credentials never outlive the run, even when the scratch directory is kept.
+adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
+  rm -rf "$1/pi-agent" "$1/pi-models.txt"
+}
+
 adapter_build_command() {
   local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row
   case "$level" in '') ;; low|medium|high|xhigh|max) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
@@ -92,12 +116,13 @@ adapter_build_command() {
   agent="$evidence_dir/pi-agent"
   pi_prepare_agent_dir "$agent"
   # PI6: refuse a model pi does not list exactly, and a level on a model without thinking support.
-  # awk reads the whole listing: exiting at the match would close the pipe on pi and fail the pipeline under pipefail.
-  row="$(PI_CODING_AGENT_DIR="$agent" pi --agent-dir "$agent" --offline --list-models 2>/dev/null \
-    | awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
-        END { if (!found) exit 1; print thinking }')" \
-    || die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"
-  [ -z "$level" ] || [ "$row" = yes ] || die 3 "pi model '$model' does not support thinking, so review level '$level' cannot be honored"
+  local rc=0
+  pi_list_models "$agent" "$evidence_dir/pi-models.txt" || rc=$?
+  if [ "$rc" = 124 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s"; fi
+  row="$(awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
+        END { if (!found) exit 1; print thinking }' "$evidence_dir/pi-models.txt")" \
+    || { adapter_cleanup "$evidence_dir"; die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"; }
+  [ -z "$level" ] || [ "$row" = yes ] || { adapter_cleanup "$evidence_dir"; die 3 "pi model '$model' does not support thinking, so review level '$level' cannot be honored"; }
   PI_REQUESTED_MODEL="$model"
   PI_REQUESTED_LEVEL="$level"
   # shellcheck disable=SC2054 # read,grep,find,ls is one comma-separated pi argument.
@@ -126,7 +151,8 @@ adapter_normalize() {
     def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
     reduce inputs as $e ({last: null, ended: false, retry: false, errors: [], count: 0, cost: null};
       if $e.type == "message_end" and ($e.message.role // "") == "assistant" then
-        .last = ($e.message | {stopReason, errorMessage, provider, model, thinkingLevel,
+        .ended = false
+        | .last = ($e.message | {stopReason, errorMessage, provider, model, thinkingLevel,
                                text: ([.content[]? | select(.type == "text") | .text] | join(""))})
         # An unpriced model reports total 0 with totalFromProvider false: unknown, not free.
         | ($e.message.usage.cost // {}) as $c
@@ -135,7 +161,8 @@ adapter_normalize() {
         | if $e.message.stopReason == "error" then
             .count += 1 | if (.errors | length) < $cap then .errors += [(($e.message.errorMessage // "pi provider error") | tostring | clip)] else . end
           else . end
-      elif $e.type == "agent_end" then .ended = true | .retry = ($e.willRetry == true)
+      # Only an explicit false ends the run: a missing or non-boolean willRetry is not a completion.
+      elif $e.type == "agent_end" then .ended = true | .retry = ($e.willRetry != false)
       elif $e.type == "auto_retry_end" and $e.success == true then .errors = [] | .count = 0
       else . end)
     | . as $s

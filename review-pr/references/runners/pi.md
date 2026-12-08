@@ -17,6 +17,7 @@ The generic security and result requirements have their only normative definitio
 - PI4: `.pi/` is removed after restoration, because it can hold extensions, settings, and prompt commands.
   The child runs with a private agent directory created for the run (`--agent-dir` and `PI_CODING_AGENT_DIR`), which receives copies of only `auth.json` and `models.json` from the reviewer's pi agent directory (`PI_CODING_AGENT_DIR`, else `~/.pi/agent`).
   pi reads the agent directory's `APPEND_SYSTEM.md` even with every discovery flag off, so the reviewer's own agent directory is never used directly.
+  `adapter_cleanup` removes the private agent directory on every exit path, including a refused model and `REVIEW_PR_KEEP=1`, so a kept scratch directory holds no copied credentials.
 - PI5: Skill bodies under `.agents/skills/` are the adapter's skill index.
 
 ### Known shortcomings of the policy scope
@@ -31,6 +32,7 @@ The generic security and result requirements have their only normative definitio
 
 - PI6: `REVIEW_PR_PI_MODEL` must name the model as an exact `provider/id` that `pi --list-models` lists, without a `:level` suffix, and a review level is refused for a model whose listing reports no thinking support.
   pi otherwise resolves models fuzzily, sends an unknown id as a custom model, and clamps or drops an unsupported thinking level, all with exit status 0.
+  The listing runs before the review watchdog starts, so it has closed standard input and its own limit, `REVIEW_PR_PI_LIST_TIMEOUT` seconds (default 60).
 - PI7: The child runs through `pi --print --mode json` with `--offline`, `--no-session`, `--no-approve`, `--no-context-files`, `--no-skills`, `--no-extensions`, `--no-mcp`, `--no-prompt-templates`, `--no-themes`, and the tool allowlist `read,grep,find,ls`, so it has no shell, edit, or write tool.
   Standard input is `/dev/null`; with standard input left open, `pi --print` waits on it.
 - PI8: pi has no OS sandbox, and its read tools are not technically confined to the checkout and private evidence directory.
@@ -48,7 +50,7 @@ The generic security and result requirements have their only normative definitio
 ## Output mapping
 
 - PI10: pi exits 0 when it gives up on a provider failure, so status comes from the event stream, not the exit status.
-  The run is `completed` only when the last `agent_end` has `willRetry: false` and the last assistant `message_end` has `stopReason: "stop"`, non-empty text, and the requested `provider`, `model`, and, when a level was given, `thinkingLevel`.
+  The run is `completed` only when an `agent_end` after the last assistant message has an explicit `willRetry: false` and the last assistant `message_end` has `stopReason: "stop"`, non-empty text, and the requested `provider`, `model`, and, when a level was given, `thinkingLevel`.
   A run that recovers through pi's automatic retry (`auto_retry_end` with `success: true`) is completed; a `length` stop, an exhausted retry, a truncated stream, or a model or level mismatch is an error, and partial text from a failed message is never the result.
   Assistant error messages map to normalized errors, at most 20 of at most 16384 characters each followed by a count of the omitted ones, and a malformed line fails normalization.
   `cost_usd` sums the priced usage of assistant messages and is null when pi reports no price, because an unpriced model reports a total of 0.
@@ -61,6 +63,7 @@ The generic security and result requirements have their only normative definitio
 Run `bash review-pr/tests/pi-adapter-test.sh` for the offline adapter interface and output-mapping gate; its event fixtures were recorded from pi 1.8.0 against a local stub provider.
 
 Run `bash review-pr/tests/pi-hostile-fixture-test.sh` for the runner-backed tool and policy-isolation gate.
+`prek` runs it on every change to the adapter, its reference, or the scripts it exercises, and treats its exit-77 skip on a machine without pi as a pass of the hook, not of the gate.
 It runs the installed pi against a scripted local provider, so its tool calls are deterministic and it spends nothing: it checks that base policy reaches the child through its read tool, that pi's own discovery adds nothing to the system prompt, and that scripted `write`, `edit`, and `bash` calls and a network fetch fail, each against a known positive with that tool granted.
 
 Replay the committed [review-quality gate](https://github.com/briandconnelly/skill-review-pr/blob/dev/review-pr/tests/lens-rubric.md) evidence with `python3 review-pr/tests/score-lens.py review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate --gate --require-recall`; it was collected with `openrouter/moonshotai/kimi-k3`, which its `run-config.json` records, and the rubric describes collecting a new snapshot.

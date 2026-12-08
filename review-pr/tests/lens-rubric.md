@@ -102,9 +102,10 @@ Like prose length, it is not part of the gate.
 python3 review-pr/tests/lens-cost.py SNAPSHOT... [--runs] [--tsv PATH]
 ```
 
-Input tokens, cached ones included, are the comparable measure on both runners, since each file a run reads is counted again on every later turn.
+Input tokens, cached ones included, are the comparable measure on every runner, since each file a run reads is counted again on every later turn.
 Turns are not comparable across runners: Codex reports one turn per run however many commands it ran, and Claude's count depends on how far it batches reads, which the lens asks for but does not get (the `skill-only-rule` baselines take a median 33 Claude turns at 21 skills and 69 at 60).
 Claude's JSON output has no tool transcript, so it cannot count file reads; Codex's command count is a proxy, since one command can read many files.
+pi counts one turn per model response and one command per tool call, so its turns and commands are comparable with neither runner's: a pi `read` is one file, where a Codex command can read many.
 
 ## Cases and evidence
 

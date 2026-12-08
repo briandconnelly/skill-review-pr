@@ -20,11 +20,14 @@ write_fake_pi() { # write_fake_pi VERSION
 case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
+    [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep 30
     printf '%s\n' 'provider  model    context  max-out  thinking  images' \
       'stub      stub-1   100K     4K       yes       no' \
       'stub      plain-1  100K     4K       no        no'
     # A large listing after the match, as OpenRouter's is: the adapter must read it to the end.
     [ -z "\${FAKE_BIG_LISTING:-}" ] || seq 1 200000 | sed 's/^/filler  m/; s/\$/  1K  1K  no  no/' ;;
+  *" --print "*)
+    printf '%s\n' '{"type":"message_end","message":{"role":"assistant","provider":"stub","model":"stub-1","thinkingLevel":"high","stopReason":"stop","content":[{"type":"text","text":"REVIEW"}]}}' '{"type":"agent_end","willRetry":false}' ;;
 esac
 EOF
   chmod +x "$FAKEBIN/pi"
@@ -106,6 +109,29 @@ rc=0; (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p high 1 1 "$S/ev")
 # Regression: the model check reads the whole listing, so pi is not killed by SIGPIPE under pipefail.
 (FAKE_BIG_LISTING=1 adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/big.err" \
   || { echo "FAIL: a listed model was refused when the listing is large: $(cat "$S/big.err")"; FAIL=1; }
+
+# PI6: the model listing has its own limit, and a refused model leaves no copied credentials behind.
+rc=0
+(FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
+[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a stalled model listing left the copied credentials"; FAIL=1; }
+(REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
+[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
+
+# PI4: run-child.sh calls adapter_cleanup, so a kept scratch directory holds no copied credentials.
+JOB="$(mktemp -d "$S/review-pr.XXXXXX")"
+: > "$JOB/.review-pr"
+mkdir -p "$JOB/repo"
+git -C "$JOB/repo" init -q
+echo '{"number":12}' > "$JOB/pr.json"
+echo 'diff data' > "$JOB/pr.diff"
+echo '{"version":2,"policy_files":[],"skills":[]}' > "$JOB/policy-manifest.json"
+jq -n --arg d "$JOB" '{dir:$d, runner:"pi", base_sha:"b", head_sha:"h", head_repo:"o/r", policy_changes:[],
+  diff_path:($d+"/pr.diff"), meta_path:($d+"/pr.json"), policy_manifest_path:($d+"/policy-manifest.json")}' > "$S/job.json"
+out="$(REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 PI_CODING_AGENT_DIR="$USERAGENT" "$SRC/run-child.sh" high < "$S/job.json" 2>/dev/null)" || true
+jq -e '.kept == true and .review.status == "completed"' <<<"$out" >/dev/null || { echo "FAIL: run-child did not complete a kept pi run: $out"; FAIL=1; }
+[ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] \
+  || { echo "FAIL: a kept pi scratch directory still holds the private agent directory"; FAIL=1; }
 
 # PI9: the unenforced-limits notice is one line on the adapter's own stderr.
 adapter_build_command p high 9 17 "$S/ev" 2> "$S/notice"
@@ -202,6 +228,11 @@ check 'multi-turn' '.status == "completed" and .result == "final review" and .co
 check 'blank final text' '.status == "error" and .result == ""' "$S/blank.jsonl" ''
 { msg stop 'x' 0 false; echo '{"type":"agent_end","willRetry":true}'; } > "$S/retrying.jsonl"
 check 'agent_end still retrying' '.status == "error"' "$S/retrying.jsonl" ''
+# PI10: only an explicit willRetry false ends the run, and only on an agent_end after the last assistant message.
+{ msg stop 'x' 0 false; echo '{"type":"agent_end"}'; } > "$S/noflag.jsonl"
+check 'agent_end without willRetry' '.status == "error" and (.errors | any(test("did not finish")))' "$S/noflag.jsonl" ''
+{ msg stop 'first' 0 false; echo '{"type":"agent_end","willRetry":false}'; msg stop 'second' 0 false; } > "$S/stale.jsonl"
+check 'stale agent_end before the last message' '.status == "error" and (.errors | any(test("did not finish")))' "$S/stale.jsonl" ''
 
 # More errors than the cap: bounded list, long entries truncated, a count of the rest.
 {

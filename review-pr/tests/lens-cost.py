@@ -9,15 +9,17 @@ passes or fails one.
 Columns (whitespace-separated; NA where the runner does not expose a value):
   input_tokens   every input token the model was sent, cached or not (Claude: input + cache
                  read + cache creation; Codex: turn.completed input_tokens, which already
-                 includes cached ones)
+                 includes cached ones; pi: input + cacheRead + cacheWrite over assistant messages)
   cached_tokens  the cached share of input_tokens
   output_tokens  output tokens, reasoning included
-  cost_usd       Claude's reported cost; Codex reports none
-  turns          Claude num_turns; Codex turn.completed count
-  duration_ms    Claude duration; Codex reports none
-  commands       Codex command executions; Claude's JSON output has no tool transcript
-  skill_commands Codex command executions whose command text names a SKILL.md path: a proxy for body
-                 reads, since one command can read many files and a glob names none
+  cost_usd       Claude's reported cost; Codex reports none; pi's priced usage, NA when unpriced
+  turns          Claude num_turns; Codex turn.completed count; pi assistant messages, one per
+                 model response, so a tool-using run counts every round trip
+  duration_ms    Claude duration; Codex reports none; pi summed assistant-message durations
+  commands       Codex command executions; pi tool calls (read, grep, find, ls), which are not
+                 shell commands; Claude's JSON output has no tool transcript
+  skill_commands Codex command executions, or pi tool calls, whose text names a SKILL.md path: a
+                 proxy for body reads, since one command can read many files and a glob names none
 Per-snapshot rows give the median over runs; --runs gives one row per run.
 """
 

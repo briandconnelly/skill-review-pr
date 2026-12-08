@@ -575,7 +575,7 @@ alias_case() { # alias_case NAME PREFIX WHERE KIND; WHERE base|head, KIND symlin
   echo 'head policy' > "$fx/CLAUDE.md"
   stage; git -C "$fx" commit -qm head
   head="$(git -C "$fx" rev-parse HEAD)"
-  for runner in claude codex; do
+  for runner in claude codex pi; do
     git -C "$fx" checkout -q -f --detach "$head"
     before="$(git -C "$fx" status --porcelain; cat "$fx/CLAUDE.md"; git -C "$fx" rev-parse HEAD)"
     rc=0; out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>"$S/alias-err")" || rc=$?
