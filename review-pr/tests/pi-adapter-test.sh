@@ -79,7 +79,8 @@ mkdir -p "$S/ev"
 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command 'PROMPT-SENTINEL' high 9 17 "$S/ev" 2>/dev/null
 [ "$(cd "$S/ev/pi-agent" && find . -mindepth 1 | sort | tr '\n' ' ')" = './auth.json ./models.json ' ] \
   || { echo "FAIL: private agent directory holds more than credentials: $(ls -A "$S/ev/pi-agent")"; FAIL=1; }
-[ "$(stat -f %Lp "$S/ev/pi-agent" 2>/dev/null || stat -c %a "$S/ev/pi-agent")" = 700 ] \
+# GNU stat first: on Linux `stat -f` is filesystem status, which succeeds and prints something else.
+[ "$(stat -c %a "$S/ev/pi-agent" 2>/dev/null || stat -f %Lp "$S/ev/pi-agent")" = 700 ] \
   || { echo "FAIL: private agent directory is not mode 700"; FAIL=1; }
 
 args="$(printf '<%s>\n' "${ADAPTER_COMMAND[@]}")"

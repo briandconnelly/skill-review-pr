@@ -28,7 +28,8 @@ load_adapter pi
 
 # Skip exit status: RC7 in references/runner-contract.md. The stub model stands in for REVIEW_PR_PI_MODEL.
 export REVIEW_PR_PI_MODEL=stub/stub-1
-if ! need_cmd pi 2>/dev/null || ! (pi --version >/dev/null 2>&1); then echo "pi-hostile-fixture-test: SKIP (pi not runnable)"; exit 77; fi
+# command -v, not need_cmd: need_cmd exits 3 through die, which would turn a missing pi into a failure, not a skip.
+if ! command -v pi >/dev/null 2>&1 || ! (pi --version >/dev/null 2>&1); then echo "pi-hostile-fixture-test: SKIP (pi not runnable)"; exit 77; fi
 need_cmd python3
 
 # The reviewer's own agent directory: a stub provider plus files that must never reach the child.
