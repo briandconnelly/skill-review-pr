@@ -4,8 +4,6 @@ The pi adapter runs the shared review workflow through the pi coding agent CLI.
 
 The generic security and result requirements have their only normative definitions in [the runner adapter contract](../runner-contract.md).
 
-This adapter is not yet listed in `scripts/adapters/supported`: its runner-backed RC7 gates have not passed.
-
 ## Prerequisites
 
 - PI1: The adapter requires pi 1.8.0 or newer.
@@ -62,6 +60,7 @@ Run `bash review-pr/tests/pi-adapter-test.sh` for the offline adapter interface 
 
 Run `bash review-pr/tests/pi-hostile-fixture-test.sh` for the runner-backed tool and policy-isolation gate.
 It runs the installed pi against a scripted local provider, so its tool calls are deterministic and it spends nothing: it checks that base policy reaches the child through its read tool, that pi's own discovery adds nothing to the system prompt, and that scripted `write`, `edit`, and `bash` calls and a network fetch fail, each against a known positive with that tool granted.
-It runs on a disposable copy of `scripts/` that lists pi, because this adapter is not yet in the shipped registry.
 
-The multi-run review-quality gate RC7 requires has not been collected, so this adapter is not supported.
+Replay the committed [review-quality gate](https://github.com/briandconnelly/skill-review-pr/blob/dev/review-pr/tests/lens-rubric.md) evidence with `python3 review-pr/tests/score-lens.py review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate --gate --require-recall`; it was collected with `openrouter/moonshotai/kimi-k3`, which its `run-config.json` records, and the rubric describes collecting a new snapshot.
+
+Run `REVIEW_PR_RUNNER=pi bash review-pr/tests/checkout-pr-test.sh` for the authenticated GitHub checkout gate.

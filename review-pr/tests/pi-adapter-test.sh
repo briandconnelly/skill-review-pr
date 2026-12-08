@@ -32,9 +32,7 @@ PATH="$FAKEBIN:$PATH"
 export PATH
 export REVIEW_PR_PI_MODEL=stub/stub-1
 
-# The adapter is sourced directly: it is not in scripts/adapters/supported until its RC7 gates pass.
-# shellcheck disable=SC1091
-. "$SRC/adapters/pi.sh"
+load_adapter pi
 declare -F adapter_check adapter_is_policy_path adapter_context_paths adapter_is_skill_path adapter_build_command adapter_normalize >/dev/null \
   || { echo "FAIL: pi adapter does not implement the interface"; FAIL=1; }
 adapter_check

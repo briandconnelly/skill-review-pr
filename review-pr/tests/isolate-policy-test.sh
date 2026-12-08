@@ -142,10 +142,11 @@ out="$(PATH="$wrap:$PATH" "$SRC/isolate-policy.sh" claude "$R" "$BASE" "$HEAD")"
 
 # Base policy symlinks that leave the base tree are rejected before the checkout is mutated, for both
 # instruction files and passive resources (including symlinked policy roots).
-for runner in claude codex; do
+for runner in claude codex pi; do
   case "$runner" in
     claude) policy_cases=(CLAUDE.md sub/AGENTS.md .claude .claude/skills/reviewer/reference.md);;
     codex) policy_cases=(AGENTS.md sub/AGENTS.override.md .agents .codex .agents/skills/reviewer/reference.md);;
+    pi) policy_cases=(AGENTS.md sub/CLAUDE.md sub/AGENTS.override.md .agents .pi .agents/skills/reviewer/reference.md);;
   esac
   for policy in "${policy_cases[@]}"; do
     fixture="$(mktemp -d "$S/symlink.XXXXXX")"

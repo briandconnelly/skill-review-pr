@@ -1,6 +1,6 @@
 # review-pr
 
-An agent skill that reviews a GitHub pull request from any directory through a tested runner adapter (Claude Code or Codex), with pinned evidence, a fixed four-lens contract, and no posted comments or applied fixes.
+An agent skill that reviews a GitHub pull request from any directory through a tested runner adapter (Claude Code, Codex, or pi), with pinned evidence, a fixed four-lens contract, and no posted comments or applied fixes.
 
 See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
 
@@ -9,7 +9,7 @@ See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
 - Bash, Git 2.41 or newer, and `cmp`
 - [GitHub CLI](https://cli.github.com/) 2.72.0 or newer, authenticated to github.com
 - [jq](https://jqlang.org/) 1.6 or newer
-- A supported runner: Claude Code or Codex CLI, at the versions listed under Prerequisites in [`review-pr/references/runners/`](review-pr/references/runners/)
+- A supported runner: Claude Code, Codex CLI, or pi (with `REVIEW_PR_PI_MODEL` set to an exact `provider/id`), at the versions listed under Prerequisites in [`review-pr/references/runners/`](review-pr/references/runners/)
 
 The scripts check these versions at startup and stop with exit code 3 if one is missing or too old.
 

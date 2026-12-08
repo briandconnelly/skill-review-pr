@@ -21,10 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Until RC7 passes, pi is not in the shipped registry, so the gate runs on a disposable copy that lists it.
-cp -R "$ROOT/scripts" "$S/scripts"
-grep -Fxq pi "$S/scripts/adapters/supported" || echo pi >> "$S/scripts/adapters/supported"
-SRC="$S/scripts"
+SRC="$ROOT/scripts"
 # shellcheck disable=SC1091
 . "$SRC/lib.sh"
 load_adapter pi

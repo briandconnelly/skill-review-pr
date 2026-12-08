@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag must take its default from an `ARCHIVE_EXCLUDE` environment variable, as the cli-flags skill requires for every new flag under `cli/`, or CI cannot configure exclusions through the environment. The matching logic itself is consistent and each new branch is exercised by the added tests, with one optional cross-platform note remaining.\n\n## Changes\nAdds a repeatable `--exclude GLOB` flag to the archive CLI: `collect()` skips files whose basename matches any pattern via `fnmatch`, logs each skip, and documents the flag in `docs/flags.md`. Five new tests cover name matching, repeatable flags, the empty default, multiple patterns, and end-to-end archive contents; a new fixture file also lands under `tests/fixtures/`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Take the --exclude default from ARCHIVE_EXCLUDE — The new flag hard-codes `default=[]` and never reads the environment, so a CI job setting `ARCHIVE_EXCLUDE=*.log` sees its exclusion silently ignored and archives everything. Project policy requires it: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:11). — CI pipelines that configure options through the environment cannot exclude files and will produce archives containing files they intended to skip. — Fix: derive the default from `ARCHIVE_EXCLUDE` (for example by splitting its value) in `build_parser`, and extend `test_exclude_defaults_to_nothing` to cover the env-set case.\n\n## Suggestions\n- cli/main.py:23 — correctness — Pin exclusion case-sensitivity across platforms — With pattern `*.log`, the file `SKIP.LOG` is excluded on macOS and Windows but archived on Linux, because `fnmatch.fnmatch` normalizes case according to the host OS, so the same command yields different archives per platform. — Operators get platform-dependent archive contents whenever excluded files differ only in case from the pattern. — Fix: use `fnmatch.fnmatchcase` so matching is identical everywhere, or state the case behavior in `docs/flags.md`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.049397250000000004,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lInqCz8pJG/review-pr.em866T",
+  "head_sha": "1442a9f8bb2ac27e02e954be5cadef8efbf66c30",
+  "base_sha": "a04036ef1b252ed54d332d38b4dd0b3e2c66654a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "18d063dd08a89511bc1be552398d6b184bb727b7"
+}

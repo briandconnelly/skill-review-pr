@@ -70,16 +70,10 @@ esac
 EOF
 chmod +x "$S/bin/codex" "$S/bin/claude" "$S/bin/pi"
 FAIL=0
-# pi is not in the shipped registry until its RC7 gates pass, so its cases run on a disposable copy that lists it.
-mkdir -p "$S/root/tests"
-cp -R "$ROOT/scripts" "$S/root/scripts"
-cp "$ROOT/tests/native-skill-discovery-probe.sh" "$S/root/tests/"
-grep -Fxq pi "$S/root/scripts/adapters/supported" || echo pi >> "$S/root/scripts/adapters/supported"
 probe() { # probe RUNNER ADAPTER CONTROL -> exit status; output in $S/RUNNER-ADAPTER-CONTROL.out
-  local rc=0 root="$ROOT"
-  [ "$1" != pi ] || root="$S/root"
+  local rc=0
   PATH="$S/bin:$PATH" REVIEW_PR_PI_MODEL=stub/probe FAKE_ADAPTER="$2" FAKE_CONTROL="$3" \
-    bash "$root/tests/native-skill-discovery-probe.sh" "$1" \
+    bash "$ROOT/tests/native-skill-discovery-probe.sh" "$1" \
     > "$S/$1-$2-$3.out" 2>&1 || rc=$?
   echo "$rc"
 }
