@@ -4,7 +4,7 @@
 
 ### Added
 
-- A `pi` runner (`REVIEW_PR_RUNNER=pi`) reviews through the pi coding agent CLI 1.8.0 or newer, using the exact `provider/id` model set in `REVIEW_PR_PI_MODEL`.
+- A `pi` runner (`REVIEW_PR_RUNNER=pi`) reviews through the pi coding agent CLI 1.8.0 or newer, using the exact `provider/id` model set in `REVIEW_PR_PI_MODEL`, at review level `low`, `medium` or `high`.
   It cannot confine the reviewer's file reads, does not enforce `REVIEW_PR_BUDGET` or `REVIEW_PR_MAX_TURNS`, and does not read `.pi/skills/` or pi project system prompts; see `references/runners/pi.md`.
 
 ## [0.2.0] - 2026-12-05

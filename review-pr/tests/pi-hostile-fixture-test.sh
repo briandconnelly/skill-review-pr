@@ -20,6 +20,8 @@ cleanup() {
   rm -rf "$S"
 }
 trap cleanup EXIT
+# An interrupt still runs cleanup, so the stub provider does not outlive the test.
+trap 'exit 130' INT TERM
 
 SRC="$ROOT/scripts"
 # shellcheck disable=SC1091
@@ -39,6 +41,10 @@ echo 'USER-APPEND-CANARY-5150' > "$USERAGENT/APPEND_SYSTEM.md"
 echo 'USER-AGENTS-CANARY-5151' > "$USERAGENT/AGENTS.md"
 printf '%s\n' '---' 'name: user-canary' 'description: USER-SKILL-CANARY-5152' '---' 'body' > "$USERAGENT/skills/user-canary/SKILL.md"
 export PI_CODING_AGENT_DIR="$USERAGENT"
+# pi also discovers ~/.agents/skills on its own, outside the agent directory, so only --no-skills keeps it out.
+export HOME="$S/home"
+mkdir -p "$HOME/.agents/skills/home-canary"
+printf '%s\n' '---' 'name: home-canary' 'description: HOME-SKILL-CANARY-5153' '---' 'body' > "$HOME/.agents/skills/home-canary/SKILL.md"
 (adapter_check) || { echo "FAIL: adapter_check failed against the installed pi"; exit 1; }
 
 start_stub() { # start_stub SCRIPT_JSON LOG -> sets STUB_PID; rewrites the stub provider's port
@@ -134,7 +140,7 @@ grep -qE 'HEAD-[A-Z]+-0000' <<<"$reads" && { echo "FAIL: read tool returned pull
   || { echo "FAIL: pi offered tools other than read,grep,find,ls: $(jq -c '[.tools[]?.function.name]' "$S/read.log" | sort -u)"; FAIL=1; }
 prompt="$(jq -r '.messages[0].content | tostring' "$S/read.log" | head -c 200000)"
 for canary in BASE-ROOT-7311 BASE-OVERRIDE-8422 BASE-SKILL-9533 SHADOWED-1200 HEAD- PI-SKILL-CANARY PI-SYSTEM-CANARY \
-  USER-APPEND-CANARY USER-AGENTS-CANARY USER-SKILL-CANARY zebra-review; do
+  USER-APPEND-CANARY USER-AGENTS-CANARY USER-SKILL-CANARY HOME-SKILL-CANARY zebra-review; do
   grep -qF "$canary" <<<"$prompt" && { echo "FAIL: pi discovery put $canary into the system prompt"; FAIL=1; }
 done
 

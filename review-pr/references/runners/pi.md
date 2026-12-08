@@ -7,7 +7,8 @@ The generic security and result requirements have their only normative definitio
 ## Prerequisites
 
 - PI1: The adapter requires pi 1.8.0 or newer.
-- PI2: The supported review levels are `low`, `medium`, `high`, `xhigh`, and `max`, passed to pi as `--thinking`.
+- PI2: The supported review levels are `low`, `medium`, and `high`, passed to pi as `--thinking`.
+  `xhigh` and `max` are refused before any spend: pi clamps them to what the model supports without saying so, its model listing says only whether a model thinks, and PI10 would then discard the paid review.
 
 ## Policy isolation
 
@@ -43,9 +44,9 @@ The generic security and result requirements have their only normative definitio
   Prefer the `claude` runner for pull requests from untrusted authors.
 - PI9: pi has no budget or turn-limit flag, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter; spend is bounded only by `REVIEW_PR_TIMEOUT`.
   The adapter prints a notice saying so on the command's stderr before the child starts.
-- PI13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
-  Observed on pi 1.8.0 with `bash review-pr/tests/native-skill-discovery-probe.sh pi` and `openrouter/moonshotai/kimi-k3`, whose control with pi's defaults did list the probe skill and a user-global skill; `pi-hostile-fixture-test.sh` checks the same without a model, by inspecting the system prompt pi sends.
 - PI12: Copying `auth.json` means an OAuth provider that rotates its refresh token during the run leaves the reviewer's own copy holding the old token, which can sign the reviewer out of that provider; API-key credentials are unaffected.
+- PI13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
+  Observed on pi 1.8.0 with `bash review-pr/tests/native-skill-discovery-probe.sh pi` and `openrouter/moonshotai/kimi-k3`, whose control with pi's defaults did list the probe skill and a user-global skill; `pi-hostile-fixture-test.sh` checks the adapter's half of it without a model: the system prompt pi sends names no skill from the checkout, the agent directory, or a throwaway `HOME`'s `~/.agents/skills`, which pi discovers on its own.
 
 ## Output mapping
 
@@ -64,8 +65,11 @@ Run `bash review-pr/tests/pi-adapter-test.sh` for the offline adapter interface 
 
 Run `bash review-pr/tests/pi-hostile-fixture-test.sh` for the runner-backed tool and policy-isolation gate.
 `prek` runs it on every change to the adapter, its reference, or the scripts it exercises, and treats its exit-77 skip on a machine without pi as a pass of the hook, not of the gate.
-It runs the installed pi against a scripted local provider, so its tool calls are deterministic and it spends nothing: it checks that base policy reaches the child through its read tool, that pi's own discovery adds nothing to the system prompt, and that scripted `write`, `edit`, and `bash` calls and a network fetch fail, each against a known positive with that tool granted.
+It runs the installed pi against a scripted local provider, so its tool calls are deterministic and it spends nothing: it checks that the base policy files are on disk and readable through the read tool (the stub scripts the read, so this says nothing about whether a model following the lens reads them), that pi's own discovery adds nothing to the system prompt, and that scripted `write`, `edit`, and `bash` calls fail, each against a known positive with that tool granted.
+The network check is a `bash` call too, so it covers the same property as the bash probe: pi has no fetch tool of its own, and `--tools` withholds bash.
+The other isolation flags (`--no-approve`, `--offline`, `--no-session`, `--no-extensions`, `--no-mcp`, `--no-prompt-templates`, `--no-themes`) are redundant with the private agent directory and the deleted `.pi/`, so this gate cannot see their removal; `pi-adapter-test.sh` checks that the command carries them.
 
 Replay the committed [review-quality gate](https://github.com/briandconnelly/skill-review-pr/blob/dev/review-pr/tests/lens-rubric.md) evidence with `python3 review-pr/tests/score-lens.py review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate --gate --require-recall`; it was collected with `openrouter/moonshotai/kimi-k3`, which its `run-config.json` records, and the rubric describes collecting a new snapshot.
+It is one case on one model, and says nothing about other `REVIEW_PR_PI_MODEL` values.
 
 Run `REVIEW_PR_RUNNER=pi bash review-pr/tests/checkout-pr-test.sh` for the authenticated GitHub checkout gate.

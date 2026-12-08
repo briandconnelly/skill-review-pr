@@ -6,8 +6,9 @@ ADAPTER_POLICY_ROOTS=(.pi .agents)
 # shellcheck disable=SC2034 # Consumed by isolate-policy.sh after this adapter is sourced.
 ADAPTER_ALWAYS_REMOVE=(.pi)
 
-# PI7: thinking levels pi accepts that the shared interface exposes.
-PI_LEVELS='low|medium|high|xhigh|max'
+# PI2: the review levels this adapter accepts. pi clamps xhigh and max to what the model supports, and its listing
+# says only whether a model thinks, so those levels would run a paid review that PI10 then has to discard.
+PI_LEVELS='low|medium|high'
 
 adapter_check() {
   need_cmd pi
@@ -85,6 +86,14 @@ pi_prepare_agent_dir() {
   done
 }
 
+# Signals PID and every descendant, children first, so a credential helper that pi started from models.json does not
+# outlive a killed listing.
+pi_kill_tree() { # pi_kill_tree SIGNAL PID
+  local child
+  for child in $(pgrep -P "$2" 2>/dev/null); do pi_kill_tree "$1" "$child"; done
+  kill "-$1" "$2" 2>/dev/null || true
+}
+
 # PI6: list pi's models with closed stdin, bounded by REVIEW_PR_PI_LIST_TIMEOUT seconds (default 60), because it runs
 # before the review watchdog starts. Writing to a file, not a pipe, also lets pi finish however long the listing is.
 pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
@@ -97,10 +106,10 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$ticks" -ge $((limit * 10)) ]; then
       # TERM, then KILL after two seconds, so a pi that ignores TERM cannot hold the wait open.
-      kill "$pid" 2>/dev/null || true
+      pi_kill_tree TERM "$pid"
       ticks=0
       while kill -0 "$pid" 2>/dev/null && [ "$ticks" -lt 20 ]; do sleep 0.1; ticks=$((ticks + 1)); done
-      kill -KILL "$pid" 2>/dev/null || true
+      pi_kill_tree KILL "$pid"
       wait "$pid" 2>/dev/null || true
       PI_LIST_PID=""
       return 124
@@ -117,13 +126,13 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
 # PI4: the copied credentials never outlive the run, even when the scratch directory is kept.
 adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
   # An interrupted preflight leaves its model listing running; it must not outlive the run.
-  if [ -n "${PI_LIST_PID:-}" ]; then kill -KILL "$PI_LIST_PID" 2>/dev/null || true; PI_LIST_PID=""; fi
+  if [ -n "${PI_LIST_PID:-}" ]; then pi_kill_tree KILL "$PI_LIST_PID"; PI_LIST_PID=""; fi
   rm -rf "$1/pi-agent" "$1/pi-models.txt"
 }
 
 adapter_build_command() {
   local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row
-  case "$level" in '') ;; low|medium|high|xhigh|max) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
+  case "$level" in '') ;; low|medium|high) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
   model="$(pi_model)"
   agent="$evidence_dir/pi-agent"
   pi_prepare_agent_dir "$agent"
@@ -155,7 +164,7 @@ adapter_build_command() {
   return 0
 }
 
-# PI8: success needs a final, non-retrying agent_end whose last assistant message stopped normally with text,
+# PI10: success needs a final, non-retrying agent_end whose last assistant message stopped normally with text,
 # on the requested provider/model and thinking level. pi exits 0 on provider failure, so the exit is not enough.
 adapter_normalize() {
   local raw="$1" child_exit="$2" output="$3" version
@@ -184,7 +193,10 @@ adapter_normalize() {
     | ([ if $child_exit != 0 then "pi exited with status \($child_exit)" else empty end,
          if ($s.ended | not) or $s.retry then "pi did not finish its run" else empty end,
          if $l == null then "pi produced no assistant message" else empty end,
-         if $l != null and $l.stopReason == "length" then "pi stopped at the output length limit" else empty end,
+         if $l != null and $l.stopReason == "stop" and ($l.text | length) == 0 then "pi gave an empty final answer"
+         elif $l != null and $l.stopReason == "length" then "pi stopped at the output length limit"
+         elif $l != null and ($l.stopReason | IN("stop", "error", "length") | not) then "pi ended on stop reason \($l.stopReason // "none"), not a final answer"
+         else empty end,
          if $l != null and ($l.provider + "/" + $l.model) != $model then "pi ran \($l.provider)/\($l.model), not the requested \($model)" else empty end,
          if $l != null and $level != "" and $l.thinkingLevel != $level then "pi ran thinking level \($l.thinkingLevel), not the requested \($level)" else empty end
        ]) as $problems

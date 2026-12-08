@@ -21,6 +21,8 @@ case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
     [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep "\${FAKE_LIST_HANG_SECS:-30}"
+    # A hung credential helper: a child process the listing waits on.
+    if [ -n "\${FAKE_LIST_HELPER:-}" ]; then sleep 348 & wait; fi
     # Ignores TERM, as a stalled process can; only KILL ends it.
     if [ -n "\${FAKE_LIST_TERM_IGNORER:-}" ]; then trap '' TERM; sleep 30; fi
     printf '%s\n' 'provider  model    context  max-out  thinking  images' \
@@ -55,7 +57,9 @@ done
 write_fake_pi 1.8.0
 
 # PI6: the model must be an exact provider/id without a thinking suffix.
-for case_data in '|3|REVIEW_PR_PI_MODEL must name' 'stub-1|2|exact provider/id' 'stub/stub-1:low|2|thinking-level suffix'; do
+for case_data in '|3|REVIEW_PR_PI_MODEL must name' 'stub-1|2|exact provider/id' 'stub/stub-1:off|2|thinking-level suffix' \
+  'stub/stub-1:minimal|2|thinking-level suffix' 'stub/stub-1:low|2|thinking-level suffix' 'stub/stub-1:medium|2|thinking-level suffix' \
+  'stub/stub-1:high|2|thinking-level suffix' 'stub/stub-1:xhigh|2|thinking-level suffix' 'stub/stub-1:max|2|thinking-level suffix'; do
   IFS='|' read -r m want_rc want_err <<<"$case_data"
   rc=0
   (REVIEW_PR_PI_MODEL="$m" adapter_check) >/dev/null 2>"$S/model.err" || rc=$?
@@ -73,6 +77,8 @@ echo '{"k":"auth"}' > "$USERAGENT/auth.json"
 echo '{"providers":{}}' > "$USERAGENT/models.json"
 echo 'LEAK' > "$USERAGENT/APPEND_SYSTEM.md"
 echo 'LEAK' > "$USERAGENT/SYSTEM.md"
+# Every call reads this fixture, never the developer's own ~/.pi/agent credentials.
+export PI_CODING_AGENT_DIR="$USERAGENT"
 echo '{}' > "$USERAGENT/settings.json"
 echo 'LEAK' > "$USERAGENT/AGENTS.md"
 mkdir -p "$S/ev"
@@ -82,6 +88,10 @@ PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command 'PROMPT-SENTINEL' high 9 
 # GNU stat first: on Linux `stat -f` is filesystem status, which succeeds and prints something else.
 [ "$(stat -c %a "$S/ev/pi-agent" 2>/dev/null || stat -f %Lp "$S/ev/pi-agent")" = 700 ] \
   || { echo "FAIL: private agent directory is not mode 700"; FAIL=1; }
+for f in auth.json models.json; do
+  [ "$(stat -c %a "$S/ev/pi-agent/$f" 2>/dev/null || stat -f %Lp "$S/ev/pi-agent/$f")" = 600 ] \
+    || { echo "FAIL: copied $f is not mode 600"; FAIL=1; }
+done
 
 args="$(printf '<%s>\n' "${ADAPTER_COMMAND[@]}")"
 for arg in '<pi>' "<--agent-dir>" "<PI_CODING_AGENT_DIR=$S/ev/pi-agent>" '<PI_OFFLINE=1>' '<--print>' '<--mode>' '<json>' \
@@ -100,7 +110,12 @@ grep -qxF '<--thinking>' < <(printf '<%s>\n' "${ADAPTER_COMMAND[@]}") && { echo 
 
 # RC5/PI6: unsupported levels, unlisted models, and a level on a model without thinking are refused.
 rc=0; (adapter_build_command p minimal 1 1 "$S/ev") >/dev/null 2>"$S/level.err" || rc=$?
-{ [ "$rc" = 2 ] && grep -qF 'low|medium|high|xhigh|max' "$S/level.err"; } || { echo "FAIL: pi accepted level minimal (rc=$rc)"; FAIL=1; }
+{ [ "$rc" = 2 ] && grep -qF 'low|medium|high,' "$S/level.err"; } || { echo "FAIL: pi accepted level minimal (rc=$rc)"; FAIL=1; }
+# PI2: xhigh and max are refused before any spend, since pi clamps them silently.
+for lv in xhigh max; do
+  rc=0; (PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p "$lv" 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 2 ] || { echo "FAIL: pi accepted level $lv (rc=$rc)"; FAIL=1; }
+done
 rc=0; (REVIEW_PR_PI_MODEL=stub/nope-9 adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/list.err" || rc=$?
 { [ "$rc" = 3 ] && grep -qF 'does not list' "$S/list.err"; } || { echo "FAIL: unlisted model was accepted (rc=$rc)"; FAIL=1; }
 rc=0; (REVIEW_PR_PI_MODEL=stub/stub adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
@@ -123,6 +138,10 @@ rc=0
 start=$SECONDS; rc=0
 (FAKE_LIST_TERM_IGNORER=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
 { [ "$rc" = 3 ] && [ $((SECONDS - start)) -le 10 ]; } || { echo "FAIL: a TERM-ignoring model listing was not killed (rc=$rc, $((SECONDS - start))s)"; FAIL=1; }
+# Regression: a timed-out listing's child processes, such as a models.json credential helper, are killed too.
+(FAKE_LIST_HELPER=1 REVIEW_PR_PI_LIST_TIMEOUT=1 adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
+sleep 0.3
+if pgrep -f 'sleep 348' > /dev/null; then echo "FAIL: a timed-out listing left its child process running"; FAIL=1; pkill -f 'sleep 348' || true; fi
 # Regression: a listing that prints the model and then fails is a failed preflight.
 rc=0
 (FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
@@ -226,7 +245,7 @@ adapter_is_policy_path nested/.agents/skills/ignored/SKILL.md && { echo "FAIL: n
 adapter_is_skill_path .agents/skills/a/SKILL.md || { echo "FAIL: .agents skill body is not a skill path"; FAIL=1; }
 adapter_is_skill_path .pi/skills/a/SKILL.md && { echo "FAIL: .pi skill body is a skill path, but .pi is removed (Option A)"; FAIL=1; }
 
-# PI8: normalization of recorded pi 1.8.0 streams.
+# PI10: normalization of recorded pi 1.8.0 streams.
 norm() { # norm FIXTURE LEVEL [EXIT] -> compact envelope
   PI_REQUESTED_MODEL=stub/stub-1 PI_REQUESTED_LEVEL="$2" adapter_normalize "$1" "${3:-0}" "$S/n.json"
   validate_normalized_result "$S/n.json" >/dev/null || echo "FAIL: invalid envelope for $1"
@@ -262,6 +281,13 @@ check 'multi-turn' '.status == "completed" and .result == "final review" and .co
 check 'blank final text' '.status == "error" and .result == ""' "$S/blank.jsonl" ''
 { msg stop 'x' 0 false; echo '{"type":"agent_end","willRetry":true}'; } > "$S/retrying.jsonl"
 check 'agent_end still retrying' '.status == "error"' "$S/retrying.jsonl" ''
+# PI10: a run that ends on a tool call is not a final answer, and the error says so.
+{ msg toolUse 'calling a tool' 0 false; echo '{"type":"agent_end","willRetry":false}'; } > "$S/tooluse.jsonl"
+check 'ends on toolUse' '.status == "error" and (.errors | any(test("stop reason toolUse")))' "$S/tooluse.jsonl" ''
+# Only assistant messages count: a later user message_end does not become the answer.
+{ msg stop 'REAL' 0 false; jq -nc '{type:"message_end",message:{role:"user",content:[{type:"text",text:"INJECTED"}]}}'
+  echo '{"type":"agent_end","willRetry":false}'; } > "$S/userlast.jsonl"
+check 'user message after the answer' '.status == "completed" and .result == "REAL"' "$S/userlast.jsonl" ''
 # PI10: only an explicit willRetry false ends the run, and only on an agent_end after the last assistant message.
 { msg stop 'x' 0 false; echo '{"type":"agent_end"}'; } > "$S/noflag.jsonl"
 check 'agent_end without willRetry' '.status == "error" and (.errors | any(test("did not finish")))' "$S/noflag.jsonl" ''

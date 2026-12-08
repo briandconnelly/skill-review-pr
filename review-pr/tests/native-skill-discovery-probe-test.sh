@@ -70,6 +70,11 @@ esac
 EOF
 chmod +x "$S/bin/codex" "$S/bin/claude" "$S/bin/pi"
 FAIL=0
+# A fixture agent directory, so the probe never copies the developer's own pi credentials.
+mkdir -p "$S/pi-agent"
+echo '{}' > "$S/pi-agent/auth.json"
+echo '{"providers":{}}' > "$S/pi-agent/models.json"
+export PI_CODING_AGENT_DIR="$S/pi-agent"
 probe() { # probe RUNNER ADAPTER CONTROL -> exit status; output in $S/RUNNER-ADAPTER-CONTROL.out
   local rc=0
   PATH="$S/bin:$PATH" REVIEW_PR_PI_MODEL=stub/probe FAKE_ADAPTER="$2" FAKE_CONTROL="$3" \
