@@ -22,7 +22,9 @@ case " \$* " in
   *" --list-models "*)
     printf '%s\n' 'provider  model    context  max-out  thinking  images' \
       'stub      stub-1   100K     4K       yes       no' \
-      'stub      plain-1  100K     4K       no        no' ;;
+      'stub      plain-1  100K     4K       no        no'
+    # A large listing after the match, as OpenRouter's is: the adapter must read it to the end.
+    [ -z "\${FAKE_BIG_LISTING:-}" ] || seq 1 200000 | sed 's/^/filler  m/; s/\$/  1K  1K  no  no/' ;;
 esac
 EOF
   chmod +x "$FAKEBIN/pi"
@@ -101,6 +103,10 @@ rc=0; (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p high 1 1 "$S/ev")
 (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p '' 1 1 "$S/ev") >/dev/null 2>&1 \
   || { echo "FAIL: non-thinking model without a level was refused"; FAIL=1; }
 
+# Regression: the model check reads the whole listing, so pi is not killed by SIGPIPE under pipefail.
+(FAKE_BIG_LISTING=1 adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/big.err" \
+  || { echo "FAIL: a listed model was refused when the listing is large: $(cat "$S/big.err")"; FAIL=1; }
+
 # PI9: the unenforced-limits notice is one line on the adapter's own stderr.
 adapter_build_command p high 9 17 "$S/ev" 2> "$S/notice"
 grep -qF 'not enforced by the pi runner' "$S/notice" && [ "$(wc -l < "$S/notice" | tr -d ' ')" = 1 ] \
@@ -140,6 +146,19 @@ git -C "$L" add -A
 git -C "$L" commit -qm base
 got="$(context_paths_json "$L" "$(git -C "$L" rev-parse HEAD)")" || { echo "FAIL: selector failed when the last path is shadowed"; FAIL=1; }
 [ "$got" = '["z/AGENTS.md"]' ] || { echo "FAIL: last-shadowed selection is wrong: $got"; FAIL=1; }
+# Regression: a directory whose name ends in a newline is not the directory without it.
+N="$S/newline-dir"
+git -C "$S" init -q newline-dir
+git -C "$N" config user.email t@example.com
+git -C "$N" config user.name t
+mkdir -p "$N/pkg" "$N/pkg"$'\n'
+echo override > "$N/pkg/AGENTS.override.md"
+echo agents > "$N/pkg"$'\n'"/AGENTS.md"
+git -C "$N" add -A
+git -C "$N" commit -qm base
+got="$(context_paths_json "$N" "$(git -C "$N" rev-parse HEAD)")"
+[ "$got" = '["pkg\n/AGENTS.md","pkg/AGENTS.override.md"]' ] || { echo "FAIL: newline-suffixed directory was shadowed: $got"; FAIL=1; }
+
 for p in .pi/SYSTEM.md .pi/skills/pionly/SKILL.md .pi/settings.json CLAUDE.md x/AGENTS.override.md .agents/skills/a/SKILL.md CONTRIBUTING.md; do
   adapter_is_policy_path "$p" || { echo "FAIL: $p is not pi policy"; FAIL=1; }
 done

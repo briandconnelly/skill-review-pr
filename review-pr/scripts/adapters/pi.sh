@@ -42,11 +42,9 @@ pi_context_rank() {
   esac
 }
 
-pi_dirname() { case "$1" in */*) printf '%s\n' "${1%/*}" ;; *) printf '\n' ;; esac; }
-
 # PI3: per directory, AGENTS.override.md shadows AGENTS.md, which shadows CLAUDE.md.
 adapter_context_paths() {
-  local paths=() p q dir rank qrank shadowed listing
+  local paths=() p q dir qdir rank qrank shadowed listing
   listing="$(nul_capture restored_policy_paths "$1" "$2")" || return 1
   # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
   { rm -f "$listing"; while IFS= read -r -d '' p; do paths+=("$p"); done; } < "$listing" || { rm -f "$listing"; return 1; }
@@ -56,10 +54,12 @@ adapter_context_paths() {
     case "$p" in .agents/skills/*/SKILL.md) printf '%s\0' "$p" || return 1; continue ;; esac
     rank="$(pi_context_rank "$p")"
     if [ "$rank" = 0 ]; then continue; fi
-    dir="$(pi_dirname "$p")"
+    # Parameter expansion, not command substitution, so a directory name ending in a newline is kept whole.
+    case "$p" in */*) dir="${p%/*}/" ;; *) dir="" ;; esac
     shadowed=""
     for q in "${paths[@]}"; do
-      if [ "$(pi_dirname "$q")" != "$dir" ]; then continue; fi
+      case "$q" in */*) qdir="${q%/*}/" ;; *) qdir="" ;; esac
+      if [ "$qdir" != "$dir" ]; then continue; fi
       qrank="$(pi_context_rank "$q")"
       if [ "$qrank" != 0 ] && [ "$qrank" -lt "$rank" ]; then shadowed=1; break; fi
     done
@@ -92,8 +92,10 @@ adapter_build_command() {
   agent="$evidence_dir/pi-agent"
   pi_prepare_agent_dir "$agent"
   # PI6: refuse a model pi does not list exactly, and a level on a model without thinking support.
+  # awk reads the whole listing: exiting at the match would close the pipe on pi and fail the pipeline under pipefail.
   row="$(PI_CODING_AGENT_DIR="$agent" pi --agent-dir "$agent" --offline --list-models 2>/dev/null \
-    | awk -v want="$model" 'NR > 1 && ($1 "/" $2) == want { print $5; found = 1; exit } END { if (!found) exit 1 }')" \
+    | awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
+        END { if (!found) exit 1; print thinking }')" \
     || die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"
   [ -z "$level" ] || [ "$row" = yes ] || die 3 "pi model '$model' does not support thinking, so review level '$level' cannot be honored"
   PI_REQUESTED_MODEL="$model"
