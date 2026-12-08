@@ -92,6 +92,8 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
   [[ "$limit" =~ ^[1-9][0-9]*$ ]] || die 2 "REVIEW_PR_PI_LIST_TIMEOUT must be a positive integer, got '$limit'"
   PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>/dev/null &
   pid=$!
+  # Recorded so adapter_cleanup can kill it if the caller is interrupted mid-listing.
+  PI_LIST_PID="$pid"
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$ticks" -ge $((limit * 10)) ]; then
       # TERM, then KILL after two seconds, so a pi that ignores TERM cannot hold the wait open.
@@ -100,16 +102,22 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
       while kill -0 "$pid" 2>/dev/null && [ "$ticks" -lt 20 ]; do sleep 0.1; ticks=$((ticks + 1)); done
       kill -KILL "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
+      PI_LIST_PID=""
       return 124
     fi
     sleep 0.1
     ticks=$((ticks + 1))
   done
-  wait "$pid"
+  local rc=0
+  wait "$pid" || rc=$?
+  PI_LIST_PID=""
+  return "$rc"
 }
 
 # PI4: the copied credentials never outlive the run, even when the scratch directory is kept.
 adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
+  # An interrupted preflight leaves its model listing running; it must not outlive the run.
+  if [ -n "${PI_LIST_PID:-}" ]; then kill -KILL "$PI_LIST_PID" 2>/dev/null || true; PI_LIST_PID=""; fi
   rm -rf "$1/pi-agent" "$1/pi-models.txt"
 }
 

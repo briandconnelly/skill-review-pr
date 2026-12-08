@@ -20,7 +20,7 @@ write_fake_pi() { # write_fake_pi VERSION
 case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
-    [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep 30
+    [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep "\${FAKE_LIST_HANG_SECS:-30}"
     # Ignores TERM, as a stalled process can; only KILL ends it.
     if [ -n "\${FAKE_LIST_TERM_IGNORER:-}" ]; then trap '' TERM; sleep 30; fi
     printf '%s\n' 'provider  model    context  max-out  thinking  images' \
@@ -144,6 +144,27 @@ out="$(REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 PI_CODING_AGENT_DIR="$USERAGENT" 
 jq -e '.kept == true and .review.status == "completed"' <<<"$out" >/dev/null || { echo "FAIL: run-child did not complete a kept pi run: $out"; FAIL=1; }
 [ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] \
   || { echo "FAIL: a kept pi scratch directory still holds the private agent directory"; FAIL=1; }
+
+# Regression: interrupting run-child.sh during the model listing kills the listing and removes the credentials.
+JOB2="$(mktemp -d "$S/review-pr.XXXXXX")"
+: > "$JOB2/.review-pr"
+mkdir -p "$JOB2/repo"
+git -C "$JOB2/repo" init -q
+cp "$JOB/pr.json" "$JOB/pr.diff" "$JOB/policy-manifest.json" "$JOB2/"
+jq --arg d "$JOB2" '.dir = $d | .diff_path = ($d+"/pr.diff") | .meta_path = ($d+"/pr.json") | .policy_manifest_path = ($d+"/policy-manifest.json")' \
+  "$S/job.json" > "$S/job2.json"
+REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 FAKE_LIST_HANG=1 FAKE_LIST_HANG_SECS=347 PI_CODING_AGENT_DIR="$USERAGENT" \
+  "$SRC/run-child.sh" high < "$S/job2.json" > /dev/null 2>&1 &
+rcpid=$!
+for _ in $(seq 1 50); do pgrep -f 'sleep 347' > /dev/null && break; sleep 0.1; done
+pgrep -f 'sleep 347' > /dev/null || { echo "FAIL: known positive: the stalled listing never started"; FAIL=1; }
+kill -TERM "$rcpid"
+wait "$rcpid" 2>/dev/null || true
+sleep 0.5
+if pgrep -f 'sleep 347' > /dev/null; then
+  echo "FAIL: an interrupted run left the model listing running"; FAIL=1; pkill -f 'sleep 347' || true
+fi
+[ ! -e "$JOB2/pi-agent" ] || { echo "FAIL: an interrupted run left the copied credentials"; FAIL=1; }
 
 # PI9: the unenforced-limits notice is one line on the adapter's own stderr.
 adapter_build_command p high 9 17 "$S/ev" 2> "$S/notice"
