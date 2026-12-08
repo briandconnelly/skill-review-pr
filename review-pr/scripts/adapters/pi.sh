@@ -94,7 +94,11 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$ticks" -ge $((limit * 10)) ]; then
+      # TERM, then KILL after two seconds, so a pi that ignores TERM cannot hold the wait open.
       kill "$pid" 2>/dev/null || true
+      ticks=0
+      while kill -0 "$pid" 2>/dev/null && [ "$ticks" -lt 20 ]; do sleep 0.1; ticks=$((ticks + 1)); done
+      kill -KILL "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
       return 124
     fi
@@ -119,6 +123,8 @@ adapter_build_command() {
   local rc=0
   pi_list_models "$agent" "$evidence_dir/pi-models.txt" || rc=$?
   if [ "$rc" = 124 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s"; fi
+  # Any other failure is a failed preflight too, even when the listing printed the model's row first.
+  if [ "$rc" != 0 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' failed with exit status $rc"; fi
   row="$(awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
         END { if (!found) exit 1; print thinking }' "$evidence_dir/pi-models.txt")" \
     || { adapter_cleanup "$evidence_dir"; die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"; }

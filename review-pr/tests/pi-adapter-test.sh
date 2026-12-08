@@ -21,11 +21,14 @@ case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
     [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep 30
+    # Ignores TERM, as a stalled process can; only KILL ends it.
+    if [ -n "\${FAKE_LIST_TERM_IGNORER:-}" ]; then trap '' TERM; sleep 30; fi
     printf '%s\n' 'provider  model    context  max-out  thinking  images' \
       'stub      stub-1   100K     4K       yes       no' \
       'stub      plain-1  100K     4K       no        no'
     # A large listing after the match, as OpenRouter's is: the adapter must read it to the end.
-    [ -z "\${FAKE_BIG_LISTING:-}" ] || seq 1 200000 | sed 's/^/filler  m/; s/\$/  1K  1K  no  no/' ;;
+    [ -z "\${FAKE_BIG_LISTING:-}" ] || seq 1 200000 | sed 's/^/filler  m/; s/\$/  1K  1K  no  no/'
+    exit "\${FAKE_LIST_EXIT:-0}" ;;
   *" --print "*)
     printf '%s\n' '{"type":"message_end","message":{"role":"assistant","provider":"stub","model":"stub-1","thinkingLevel":"high","stopReason":"stop","content":[{"type":"text","text":"REVIEW"}]}}' '{"type":"agent_end","willRetry":false}' ;;
 esac
@@ -115,6 +118,15 @@ rc=0
 (FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
 { [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a stalled model listing left the copied credentials"; FAIL=1; }
+# Regression: a listing that ignores TERM is killed, so the preflight still ends within its limit plus the grace.
+start=$SECONDS; rc=0
+(FAKE_LIST_TERM_IGNORER=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
+{ [ "$rc" = 3 ] && [ $((SECONDS - start)) -le 10 ]; } || { echo "FAIL: a TERM-ignoring model listing was not killed (rc=$rc, $((SECONDS - start))s)"; FAIL=1; }
+# Regression: a listing that prints the model and then fails is a failed preflight.
+rc=0
+(FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qF 'failed with exit status 1' "$S/listfail.err"; } || { echo "FAIL: a failed model listing was accepted (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
+[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a failed model listing left the copied credentials"; FAIL=1; }
 (REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
 
