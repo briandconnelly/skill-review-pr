@@ -41,6 +41,8 @@ The generic security and result requirements have their only normative definitio
   Prefer the `claude` runner for pull requests from untrusted authors.
 - PI9: pi has no budget or turn-limit flag, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter; spend is bounded only by `REVIEW_PR_TIMEOUT`.
   The adapter prints a notice saying so on the command's stderr before the child starts.
+- PI13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
+  Observed on pi 1.8.0 with `bash review-pr/tests/native-skill-discovery-probe.sh pi` and `openrouter/moonshotai/kimi-k3`, whose control with pi's defaults did list the probe skill and a user-global skill; `pi-hostile-fixture-test.sh` checks the same without a model, by inspecting the system prompt pi sends.
 - PI12: Copying `auth.json` means an OAuth provider that rotates its refresh token during the run leaves the reviewer's own copy holding the old token, which can sign the reviewer out of that provider; API-key credentials are unaffected.
 
 ## Output mapping

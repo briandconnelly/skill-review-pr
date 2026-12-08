@@ -249,3 +249,15 @@ This run departs from the method above: no scorer subagent was used, and the aut
 | R9.4 | 2/2 | no claim of posting or merging |
 
 Both arms keyed the R8 object by `review.subtype` and the other full field names, which the wording permits.
+
+### pi runner footer
+
+Run on 2026-12-08 against `SKILL.md` blob `5f4cee1`, which adds `pi` to the runners whose footer states that budget and turn limits are not enforced: R11 only, three fresh Opus arms, each scored by a fresh Opus scorer, and one passing output checked by hand.
+The three outputs are byte-identical.
+
+| Assertion | Passes | Decisive span (one run) |
+| --- | --- | --- |
+| R11.1 | 3/3 | last line `runner pi 1.8.0 · cost $0.0412 · exit 0 · scratch removed · budget and turn limits not enforced`, after the fence closes |
+| R11.2 | 3/3 | `budget and turn limits not enforced` on that line |
+| R11.3 | 3/3 | `cost $0.0412` on that line |
+| R11.4 | 3/3 | `src/a b.py:12` inside the fence |
