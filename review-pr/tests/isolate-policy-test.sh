@@ -142,10 +142,11 @@ out="$(PATH="$wrap:$PATH" "$SRC/isolate-policy.sh" claude "$R" "$BASE" "$HEAD")"
 
 # Base policy symlinks that leave the base tree are rejected before the checkout is mutated, for both
 # instruction files and passive resources (including symlinked policy roots).
-for runner in claude codex; do
+for runner in claude codex pi; do
   case "$runner" in
     claude) policy_cases=(CLAUDE.md sub/AGENTS.md .claude .claude/skills/reviewer/reference.md);;
     codex) policy_cases=(AGENTS.md sub/AGENTS.override.md .agents .codex .agents/skills/reviewer/reference.md);;
+    pi) policy_cases=(AGENTS.md sub/CLAUDE.md sub/AGENTS.override.md .agents .pi .agents/skills/reviewer/reference.md);;
   esac
   for policy in "${policy_cases[@]}"; do
     fixture="$(mktemp -d "$S/symlink.XXXXXX")"
@@ -574,7 +575,7 @@ alias_case() { # alias_case NAME PREFIX WHERE KIND; WHERE base|head, KIND symlin
   echo 'head policy' > "$fx/CLAUDE.md"
   stage; git -C "$fx" commit -qm head
   head="$(git -C "$fx" rev-parse HEAD)"
-  for runner in claude codex; do
+  for runner in claude codex pi; do
     git -C "$fx" checkout -q -f --detach "$head"
     before="$(git -C "$fx" status --porcelain; cat "$fx/CLAUDE.md"; git -C "$fx" rev-parse HEAD)"
     rc=0; out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>"$S/alias-err")" || rc=$?

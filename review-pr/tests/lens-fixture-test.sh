@@ -53,9 +53,11 @@ export REVIEW_PR_LENS="${REVIEW_PR_LENS:-$ROOT/references/review-lens.md}"
 LENS_SHA256="$(shasum -a 256 "$REVIEW_PR_LENS" | cut -d' ' -f1)"
 jq -n --arg collection "$COLLECTION_ID" --arg runner "$RUNNER" --arg case "$CASE" \
   --arg snapshot "$SNAPSHOT" --arg level "$LEVEL" --argjson runs "$RUNS" --argjson budget "$BUDGET" \
-  --arg lens_sha256 "$LENS_SHA256" --argjson diagnostic "$DIAGNOSTIC" \
+  --arg lens_sha256 "$LENS_SHA256" --argjson diagnostic "$DIAGNOSTIC" --arg pi_model "${REVIEW_PR_PI_MODEL:-}" \
   '{collection_id:$collection, runner:$runner, case:$case, snapshot:$snapshot, level:$level,
-    runs:$runs, budget_usd:$budget, lens_sha256:$lens_sha256, diagnostic:$diagnostic}' > "$EVID/run-config.json"
+    runs:$runs, budget_usd:$budget, lens_sha256:$lens_sha256, diagnostic:$diagnostic}
+   # The pi runner takes its model from REVIEW_PR_PI_MODEL, so its evidence names the model it measured.
+   + (if $runner == "pi" then {model:$pi_model} else {} end)' > "$EVID/run-config.json"
 
 mkjob() {
   local job n base head

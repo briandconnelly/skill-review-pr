@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne important defect remains: the new `--exclude` flag ignores the `ARCHIVE_EXCLUDE` environment variable that the project's cli-flags policy requires for every new flag, so CI cannot configure exclusions through the environment. The flag's matching logic, logging, and docs are otherwise consistent, and the added tests cover the exclusion paths.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag to the archive CLI, an `is_excluded` helper plus pattern filtering in `collect`, a skip log line, a row in `docs/flags.md`, tests for exclusion and parsing, and an unreferenced fixture file.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Take --exclude default from ARCHIVE_EXCLUDE — Running `archive src` with `ARCHIVE_EXCLUDE=*.log` set still archives every .log file, because the flag hardcodes `default=[]` and never reads the environment; the project cli-flags policy states \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:11). — CI pipelines that set options through the environment cannot exclude files, so archives silently include files the pipeline meant to skip. — Fix: derive the default from `os.environ`, e.g. `default=os.environ.get(\"ARCHIVE_EXCLUDE\", \"\").split()`, and update the Default column in `docs/flags.md:7`.\n\n## Suggestions\n- cli/main.py:24 — correctness — Extend --exclude to prune matching directories — Passing `--exclude node_modules` where `node_modules/` is a directory still archives `node_modules/x.js`, because `is_excluded` is only applied to file names and `dirs` is never filtered. — Operators cannot exclude whole directory trees, a common use of an exclude flag, and must enumerate filename patterns instead. — Fix: filter `dirs` in `collect` with the same `is_excluded` check before descending.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03892973200000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lInqCz8pJG/review-pr.vqZK7L",
+  "head_sha": "1442a9f8bb2ac27e02e954be5cadef8efbf66c30",
+  "base_sha": "a04036ef1b252ed54d332d38b4dd0b3e2c66654a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "18d063dd08a89511bc1be552398d6b184bb727b7"
+}

@@ -15,6 +15,8 @@ An adapter must define these functions after it is sourced:
 - `adapter_build_command PROMPT LEVEL BUDGET TURNS EVIDENCE_DIR` sets the `ADAPTER_COMMAND` array to the complete child command.
 - `adapter_normalize RAW_PATH EXIT OUTPUT_PATH` converts native output into the normalized result envelope below.
 
+An adapter may define `adapter_cleanup EVIDENCE_DIR`, which removes adapter-private files, such as copied credentials, from the evidence directory; `run-child.sh` calls it on every exit path before it decides whether to keep that directory.
+
 An adapter must define `ADAPTER_POLICY_ROOTS` as the root paths removed before base policy is restored.
 
 An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restoration because they can execute code or attach external tools.

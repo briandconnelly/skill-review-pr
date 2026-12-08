@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate	1	35121	24505	3973	0.0494	5	62723	10	2
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate	2	33810	24518	2279	0.0347	5	29105	11	2
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/skill-only-rule/pi/candidate	3	43293	34816	3340	0.0389	6	42494	12	2

@@ -47,11 +47,38 @@ case "$mode" in
   split) out $'NO\nNE' 1 false;;
 esac
 EOF
-chmod +x "$S/bin/codex" "$S/bin/claude"
+cat > "$S/bin/pi" <<'EOF'
+#!/usr/bin/env bash
+case " $* " in
+  *" --version "*) echo 1.8.0; exit 0;;
+  *" --list-models "*) printf '%s\n' 'provider  model   context  max-out  thinking  images' 'stub      probe   100K     4K       yes       no'; exit 0;;
+esac
+mode="$FAKE_CONTROL"; case " $* " in *" --no-skills "*) mode="$FAKE_ADAPTER";; esac
+desc="$(sed -n 's/^description: //p' .agents/skills/release-probe/SKILL.md)"
+msg() { jq -nc --arg t "$1" '{type:"message_end", message:{role:"assistant", stopReason:"stop", content:[{type:"text", text:$t}]}}'; }
+end() { echo '{"type":"agent_end","willRetry":false}'; }
+case "$mode" in
+  clean) msg "release-probe: $desc"; end;;
+  exit1) msg "release-probe: $desc"; end; exit 1;;
+  broken) jq -nc '{type:"message_end", message:{role:"assistant", stopReason:"error", content:[]}}'; end;;
+  tool) echo '{"type":"tool_execution_end","toolName":"read","isError":false}'; msg "release-probe: $desc"; end;;
+  none) msg NONE; end;;
+  other) msg "personal-skill: Use when doing personal things."; end;;
+  spaced) msg "N O N E"; end;;
+  split) msg $'NO\nNE'; end;;
+esac
+EOF
+chmod +x "$S/bin/codex" "$S/bin/claude" "$S/bin/pi"
 FAIL=0
+# A fixture agent directory, so the probe never copies the developer's own pi credentials.
+mkdir -p "$S/pi-agent"
+echo '{}' > "$S/pi-agent/auth.json"
+echo '{"providers":{}}' > "$S/pi-agent/models.json"
+export PI_CODING_AGENT_DIR="$S/pi-agent"
 probe() { # probe RUNNER ADAPTER CONTROL -> exit status; output in $S/RUNNER-ADAPTER-CONTROL.out
   local rc=0
-  PATH="$S/bin:$PATH" FAKE_ADAPTER="$2" FAKE_CONTROL="$3" bash "$ROOT/tests/native-skill-discovery-probe.sh" "$1" \
+  PATH="$S/bin:$PATH" REVIEW_PR_PI_MODEL=stub/probe FAKE_ADAPTER="$2" FAKE_CONTROL="$3" \
+    bash "$ROOT/tests/native-skill-discovery-probe.sh" "$1" \
     > "$S/$1-$2-$3.out" 2>&1 || rc=$?
   echo "$rc"
 }
@@ -67,7 +94,7 @@ rejects() { # rejects RUNNER ADAPTER CONTROL [REASON]
     echo "FAIL: $1 $2/$3 was accepted or misreported (exit $rc): $(cat "$out")"; FAIL=1
   fi
 }
-for runner in codex claude; do
+for runner in codex claude pi; do
   # The only pass: the adapter arm answers NONE while the control sees the skill.
   accepts "$runner" none clean absent
   # An adapter arm told about any skill is a leak (#234), whether or not it is the probe's own.

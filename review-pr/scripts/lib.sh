@@ -30,7 +30,7 @@ load_adapter() { # load_adapter NAME
     die 3 "unsupported review runner: $name"
   fi
   [ -f "$adapter_dir/$name.sh" ] || die 3 "supported review runner is missing its adapter: $name"
-  unset -f adapter_check adapter_is_policy_path adapter_context_paths adapter_is_skill_path adapter_build_command adapter_normalize 2>/dev/null || true
+  unset -f adapter_check adapter_is_policy_path adapter_context_paths adapter_is_skill_path adapter_build_command adapter_normalize adapter_cleanup 2>/dev/null || true
   unset ADAPTER_POLICY_ROOTS ADAPTER_ALWAYS_REMOVE
   # shellcheck disable=SC1090
   . "$adapter_dir/$name.sh"

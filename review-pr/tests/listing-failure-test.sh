@@ -58,7 +58,7 @@ expect_fail head-policy "$HEAD" "$SRC/isolate-policy.sh" claude "$R" "$BASE" "$H
 expect_fail link-target shared/CLAUDE.md "$SRC/isolate-policy.sh" claude "$R" "$BASE" "$HEAD"
 
 # restored_policy_paths outside policy_selection_json, through each adapter's context paths.
-for runner in claude codex; do
+for runner in claude codex pi; do
   # shellcheck disable=SC2016 # The inner script expands its own positional arguments.
   expect_fail "context-$runner" "$BASE" bash -c '. "$1/lib.sh"; load_adapter "$2"; adapter_context_paths "$3" "$4"' _ \
     "$SRC" "$runner" "$R" "$BASE"
@@ -113,7 +113,7 @@ shim_sweep restored-index claude '( policy_index "$R" "$BASE" "$S/links" ) > "$S
   _REVIEW_PR_INDEX_FILE="$S/records" _REVIEW_PR_INDEX_DIR="$R" _REVIEW_PR_INDEX_TREE="$BASE"
   shim_on; f="$(nul_capture restored_policy_paths "$R" "$BASE")" || exit 1; rm -f "$f"; echo ACCEPTED'
 # adapter_context_paths and the whole manifest selection, for each adapter.
-for runner in claude codex; do
+for runner in claude codex pi; do
   shim_sweep "context-$runner" "$runner" 'shim_on; context_paths_json "$R" "$HEAD" > "$S/ctx" || exit 1; rm -f "$f"; echo ACCEPTED'
   shim_sweep "adapter-$runner" "$runner" 'shim_on; f="$(nul_capture adapter_context_paths "$R" "$HEAD")" || exit 1; rm -f "$f"; echo ACCEPTED'
 done

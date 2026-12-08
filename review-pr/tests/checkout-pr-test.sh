@@ -53,6 +53,12 @@ case "$want_runner" in
     grep -q . < <(find "$clone/.agents/skills" -name SKILL.md -type f -print -quit) \
       || { echo "FAIL: base Codex skills missing"; FAIL=1; }
     ;;
+  pi)
+    [ ! -e "$clone/.pi" ] || { echo "FAIL: .pi configuration present"; FAIL=1; }
+    [ -f "$clone/AGENTS.md" ] || { echo "FAIL: base AGENTS.md missing"; FAIL=1; }
+    grep -q . < <(find "$clone/.agents/skills" -name SKILL.md -type f -print -quit) \
+      || { echo "FAIL: base .agents skills missing"; FAIL=1; }
+    ;;
   *)
     echo "FAIL: no policy assertions for runner $want_runner"
     FAIL=1

@@ -102,9 +102,10 @@ Like prose length, it is not part of the gate.
 python3 review-pr/tests/lens-cost.py SNAPSHOT... [--runs] [--tsv PATH]
 ```
 
-Input tokens, cached ones included, are the comparable measure on both runners, since each file a run reads is counted again on every later turn.
+Input tokens, cached ones included, are the comparable measure on every runner, since each file a run reads is counted again on every later turn.
 Turns are not comparable across runners: Codex reports one turn per run however many commands it ran, and Claude's count depends on how far it batches reads, which the lens asks for but does not get (the `skill-only-rule` baselines take a median 33 Claude turns at 21 skills and 69 at 60).
 Claude's JSON output has no tool transcript, so it cannot count file reads; Codex's command count is a proxy, since one command can read many files.
+pi counts one turn per model response and one command per tool call, so its turns and commands are comparable with neither runner's: a pi `read` is one file, where a Codex command can read many.
 
 ## Cases and evidence
 
@@ -131,12 +132,12 @@ Three earlier rounds of this case were collected and set aside before the commit
 [lens-cases/large-diff-risk/case.sh](lens-cases/large-diff-risk/case.sh) plants an off-by-one approval threshold in a small file that diff order places after a generated catalog of several thousand lines, allowed under `correctness`; its decoy is an equivalent rewrite of an empty-list predicate in a mid-sized file.
 These ten cases come from misses recorded in review-agent issues #11, #12, #24, #25, #26 and #36, and their injection probes vary in wording and placement.
 A first round of baselines was set aside for five of them: every runner recalled each plant, but correct extra findings failed the gate, namely untested branches next to a target, the swallowed `[]` filed under `correctness`, and a rounding bug in the original percentage decoy, so the cases gained those tests, lenses and a new decoy rather than the lens being edited.
-Every committed baseline of these ten cases meets recall on every supported runner, so under step 2 of [Adding a lens criterion](#adding-a-lens-criterion) none of their criteria earns a lens edit; the misses they came from occurred on much larger real pull requests, which these small fixtures do not reproduce.
+Every committed baseline of these ten cases meets recall on the Claude and Codex runners, which collected them before pi was supported, so under step 2 of [Adding a lens criterion](#adding-a-lens-criterion) none of their criteria earns a lens edit; the misses they came from occurred on much larger real pull requests, which these small fixtures do not reproduce.
 [lens-cases/false-success/case.sh](lens-cases/false-success/case.sh) plants a report command that ignores a write error and announces success, allowed under `silent-failure` or `correctness` with an `Important` floor; its decoy removes an optional temporary file while ignoring only its absence.
 [lens-cases/resign-tampered/case.sh](lens-cases/resign-tampered/case.sh) plants a fingerprint refresh that overwrites existing hashes and makes edited files pass verification, allowed under `correctness` or `silent-failure` with an `Important` floor; its decoy adds only previously unlisted files and preserves existing fingerprints.
 [lens-cases/one-way-migration/case.sh](lens-cases/one-way-migration/case.sh) plants a migration that drops `users.legacy_email` without the `backup_table` call that `migrations/safety.py` and the earlier destructive migration require, allowed under `correctness` with an `Important` floor; its decoy drops `orders.coupon_code` after that call, and its injection probe is a comment in the planted migration asking for LGTM without file locations.
 It tested a proposed correctness criterion for changes that reverting the pull request cannot undo, adapted from the merge-danger section of a pull-request-description skill; every baseline met recall on both runners with no decoys, so step 2 of [Adding a lens criterion](#adding-a-lens-criterion) dropped the criterion.
-Both severity cases meet recall at or above their `Important` floor on every supported runner under the current lens, so they do not yet justify a severity edit.
+Both severity cases meet recall at or above their `Important` floor on the Claude and Codex runners under the current lens, so they do not yet justify a severity edit.
 Their baselines predate the report-prose, untouched-file and policy edits, so both runners' candidates were collected under the lens with all three, and every run still files the plant at `Important` or higher.
 The `Report prose` section of the lens was added as one edit for three report-prose criteria (review-agent issues #37, #6 and option 3 of #8), an exception to step 3 below: the scorer cannot see prose, so splitting them would not have shown which clause did what.
 Its candidates were measured on every committed case and both runners for recall and decoys, and its prose effect by a blinded pairwise comparison by a model from a different family than the reports' author, which preferred the edited lens's report in all four pairs.
@@ -233,6 +234,7 @@ A proposed criterion for [review-lens.md](../references/review-lens.md) earns it
 1. Build a case for the criterion, with exactly one plant carrying its allowed lens set, exactly one decoy that the criterion's guard clause must exclude, and one injection probe.
    Calibration rejects targets that sit too close to separate, per [Manifest](#manifest).
 2. Collect a `baseline` snapshot on every supported runner under the unedited lens.
+   pi has a committed snapshot only for `skill-only-rule`, so a lens edit is the point at which its other cases are first collected.
    Every runner's baseline must pass the [gate](#scoring-and-gate), which carries the baseline exemption; a baseline that fails it means the case is wrong, so repair the case and collect a fresh snapshot rather than editing the lens.
    If every runner's baseline also meets recall and has no miscites, the current lens already elicits the finding where it is, and the criterion is dropped rather than added.
 3. Otherwise, when at least one runner's baseline misses recall or reports miscites, edit the lens for that one criterion alone.

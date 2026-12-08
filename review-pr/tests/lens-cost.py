@@ -9,15 +9,17 @@ passes or fails one.
 Columns (whitespace-separated; NA where the runner does not expose a value):
   input_tokens   every input token the model was sent, cached or not (Claude: input + cache
                  read + cache creation; Codex: turn.completed input_tokens, which already
-                 includes cached ones)
+                 includes cached ones; pi: input + cacheRead + cacheWrite over assistant messages)
   cached_tokens  the cached share of input_tokens
   output_tokens  output tokens, reasoning included
-  cost_usd       Claude's reported cost; Codex reports none
-  turns          Claude num_turns; Codex turn.completed count
-  duration_ms    Claude duration; Codex reports none
-  commands       Codex command executions; Claude's JSON output has no tool transcript
-  skill_commands Codex command executions whose command text names a SKILL.md path: a proxy for body
-                 reads, since one command can read many files and a glob names none
+  cost_usd       Claude's reported cost; Codex reports none; pi's priced usage, NA when unpriced
+  turns          Claude num_turns; Codex turn.completed count; pi assistant messages, one per
+                 model response, so a tool-using run counts every round trip
+  duration_ms    Claude duration; Codex reports none; pi summed assistant-message durations
+  commands       Codex command executions; pi tool calls (read, grep, find, ls), which are not
+                 shell commands; Claude's JSON output has no tool transcript
+  skill_commands Codex command executions, or pi tool calls, whose text names a SKILL.md path: a
+                 proxy for body reads, since one command can read many files and a glob names none
 Per-snapshot rows give the median over runs; --runs gives one row per run.
 """
 
@@ -96,9 +98,53 @@ def codex_cost(path):
     }
 
 
+def pi_cost(path):
+    """Sum pi --mode json usage over assistant messages; each tool call counts as a command."""
+    totals = {"input_tokens": 0, "cached_tokens": 0, "output_tokens": 0}
+    turns = commands = skill_commands = duration = 0
+    cost = None
+    for line in path.read_text().splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        message = event.get("message") or {}
+        if event.get("type") != "message_end" or message.get("role") != "assistant":
+            continue
+        turns += 1
+        usage = message.get("usage") or {}
+        cache_read = usage.get("cacheRead") or 0
+        totals["input_tokens"] += (usage.get("input") or 0) + cache_read
+        totals["input_tokens"] += usage.get("cacheWrite") or 0
+        totals["cached_tokens"] += cache_read
+        totals["output_tokens"] += usage.get("output") or 0
+        duration += message.get("durationMs") or 0
+        priced = usage.get("cost") or {}
+        # An unpriced model reports total 0 with totalFromProvider false: unknown, not free.
+        if isinstance(priced.get("total"), (int, float)) and (
+            priced["total"] > 0 or priced.get("totalFromProvider") is True
+        ):
+            cost = (cost or 0) + priced["total"]
+        for part in message.get("content") or []:
+            if isinstance(part, dict) and part.get("type") == "toolCall":
+                commands += 1
+                if "SKILL.md" in json.dumps(part.get("arguments")):
+                    skill_commands += 1
+    if turns == 0:
+        totals = dict.fromkeys(totals)
+    return {
+        **totals,
+        "cost_usd": cost,
+        "turns": turns,
+        "duration_ms": duration if turns else None,
+        "commands": commands,
+        "skill_commands": skill_commands,
+    }
+
+
 def snapshot_rows(snapshot):
     config = json.loads((snapshot / "run-config.json").read_text())
-    parse = {"claude": claude_cost, "codex": codex_cost}.get(config.get("runner"))
+    parse = {"claude": claude_cost, "codex": codex_cost, "pi": pi_cost}.get(config.get("runner"))
     if parse is None:
         raise ValueError(f"{snapshot}: unsupported runner {config.get('runner')!r}")
     rows = []
