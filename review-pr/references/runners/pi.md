@@ -1,0 +1,67 @@
+# Pi runner adapter
+
+The pi adapter runs the shared review workflow through the pi coding agent CLI.
+
+The generic security and result requirements have their only normative definitions in [the runner adapter contract](../runner-contract.md).
+
+This adapter is not yet listed in `scripts/adapters/supported`: its runner-backed RC7 gates have not passed.
+
+## Prerequisites
+
+- PI1: The adapter requires pi 1.8.0 or newer.
+- PI2: The supported review levels are `low`, `medium`, `high`, `xhigh`, and `max`, passed to pi as `--thinking`.
+
+## Policy isolation
+
+- PI3: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `.pi/`, `.agents/`, and RC14's standards documents are reviewer-policy paths restored from the base commit.
+  For each directory, `AGENTS.override.md` takes precedence over `AGENTS.md`, which takes precedence over `CLAUDE.md`, and the selected file plus RC14's standards documents are the adapter's passive-context selection, listed in the policy manifest per RC8.
+  Upper-case variants such as `AGENTS.MD` and `CLAUDE.MD` are not selected.
+- PI4: `.pi/` is removed after restoration, because it can hold extensions, settings, and prompt commands.
+  The child runs with a private agent directory created for the run (`--agent-dir` and `PI_CODING_AGENT_DIR`), which receives copies of only `auth.json` and `models.json` from the reviewer's pi agent directory (`PI_CODING_AGENT_DIR`, else `~/.pi/agent`).
+  pi reads the agent directory's `APPEND_SYSTEM.md` even with every discovery flag off, so the reviewer's own agent directory is never used directly.
+- PI5: Skill bodies under `.agents/skills/` are the adapter's skill index.
+
+### Known shortcomings of the policy scope
+
+- `.pi/skills/` and pi's project system prompts (`.pi/SYSTEM.md`, `.pi/APPEND_SYSTEM.md`) never reach the child, because PI4 removes `.pi/`.
+  A repository whose review guidance lives only there is reviewed without it.
+- The child runs with pi's own discovery disabled, so the policy manifest is the only path by which repository guidance reaches it.
+- A pull request that changes `.pi/` still reports the change in `policy_changes`, because `.pi/` remains a policy root.
+- Supporting `.pi/skills/` and project system prompts would need a tested split between passive and executable files inside `.pi/`; it is deferred until there is demand for it.
+
+## Child controls
+
+- PI6: `REVIEW_PR_PI_MODEL` must name the model as an exact `provider/id` that `pi --list-models` lists, without a `:level` suffix, and a review level is refused for a model whose listing reports no thinking support.
+  pi otherwise resolves models fuzzily, sends an unknown id as a custom model, and clamps or drops an unsupported thinking level, all with exit status 0.
+- PI7: The child runs through `pi --print --mode json` with `--offline`, `--no-session`, `--no-approve`, `--no-context-files`, `--no-skills`, `--no-extensions`, `--no-mcp`, `--no-prompt-templates`, `--no-themes`, and the tool allowlist `read,grep,find,ls`, so it has no shell, edit, or write tool.
+  Standard input is `/dev/null`; with standard input left open, `pi --print` waits on it.
+- PI8: pi has no OS sandbox, and its read tools are not technically confined to the checkout and private evidence directory.
+  Text in a hostile pull request can steer the child into reading any file the reviewing user can read, including the copied credentials, and that content is sent to the model's provider and can appear in the review.
+  RC3 is met for pi under this reading: the child may make its own inference requests to the provider the model's `provider/id` prefix names (or the endpoint `models.json` sets for it) and may write private startup state inside the private agent directory; it has no tool that can modify files, start processes, or reach the network.
+  At startup pi renames a checkout's `.pi/commands/` to `.pi/prompts/` even with `--no-approve`; PI4 removes `.pi/` before the child starts, so the checkout is not changed.
+  `models.json` keys whose values start with `!` are run as commands by pi to resolve credentials; they come from the reviewer's own configuration, never from the pull request.
+  Prefer the `claude` runner for pull requests from untrusted authors.
+- PI9: pi has no budget or turn-limit flag, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter; spend is bounded only by `REVIEW_PR_TIMEOUT`.
+  The adapter prints a notice saying so on the command's stderr before the child starts.
+- PI12: Copying `auth.json` means an OAuth provider that rotates its refresh token during the run leaves the reviewer's own copy holding the old token, which can sign the reviewer out of that provider; API-key credentials are unaffected.
+
+## Output mapping
+
+- PI10: pi exits 0 when it gives up on a provider failure, so status comes from the event stream, not the exit status.
+  The run is `completed` only when the last `agent_end` has `willRetry: false` and the last assistant `message_end` has `stopReason: "stop"`, non-empty text, and the requested `provider`, `model`, and, when a level was given, `thinkingLevel`.
+  A run that recovers through pi's automatic retry (`auto_retry_end` with `success: true`) is completed; a `length` stop, an exhausted retry, a truncated stream, or a model or level mismatch is an error, and partial text from a failed message is never the result.
+  Assistant error messages map to normalized errors, at most 20 of at most 16384 characters each followed by a count of the omitted ones, and a malformed line fails normalization.
+  `cost_usd` sums the priced usage of assistant messages and is null when pi reports no price, because an unpriced model reports a total of 0.
+  `subtype` is the final assistant `stopReason`.
+  jq parses each record whole, and pi's `agent_end` record carries the run's full message list, so memory is bounded by the run's transcript size.
+- PI11: pi does not expose a permission-denial event, so the normalized `denials` field is always empty for this adapter.
+
+## Verification
+
+Run `bash review-pr/tests/pi-adapter-test.sh` for the offline adapter interface and output-mapping gate; its event fixtures were recorded from pi 1.8.0 against a local stub provider.
+
+Run `bash review-pr/tests/pi-hostile-fixture-test.sh` for the runner-backed tool and policy-isolation gate.
+It runs the installed pi against a scripted local provider, so its tool calls are deterministic and it spends nothing: it checks that base policy reaches the child through its read tool, that pi's own discovery adds nothing to the system prompt, and that scripted `write`, `edit`, and `bash` calls and a network fetch fail, each against a known positive with that tool granted.
+It runs on a disposable copy of `scripts/` that lists pi, because this adapter is not yet in the shipped registry.
+
+The multi-run review-quality gate RC7 requires has not been collected, so this adapter is not supported.

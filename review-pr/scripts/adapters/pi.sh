@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Implements references/runners/pi.md.
+
+# shellcheck disable=SC2034 # Consumed by isolate-policy.sh after this adapter is sourced.
+ADAPTER_POLICY_ROOTS=(.pi .agents)
+# shellcheck disable=SC2034 # Consumed by isolate-policy.sh after this adapter is sourced.
+ADAPTER_ALWAYS_REMOVE=(.pi)
+
+# PI7: thinking levels pi accepts that the shared interface exposes.
+PI_LEVELS='low|medium|high|xhigh|max'
+
+adapter_check() {
+  need_cmd pi
+  local version want=1.8.0
+  version="$(pi --version 2>/dev/null | awk 'NR == 1 { print $NF }')" || die 3 "cannot run 'pi --version'"
+  valid_semver "$version" || die 3 "cannot parse pi version: ${version:-empty}"
+  semver_at_least "$version" "$want" || die 3 "pi $want or newer is required, found $version"
+  pi_model >/dev/null
+}
+
+# PI6: an exact provider/id, never a fuzzy pattern or a :level suffix.
+pi_model() {
+  local model="${REVIEW_PR_PI_MODEL:-}"
+  [ -n "$model" ] || die 3 "REVIEW_PR_PI_MODEL must name the model as an exact provider/id"
+  [[ "$model" =~ ^[A-Za-z0-9._-]+/[^[:space:]]+$ ]] || die 2 "REVIEW_PR_PI_MODEL must be an exact provider/id, got '$model'"
+  [[ "$model" =~ :(off|minimal|low|medium|high|xhigh|max)$ ]] \
+    && die 2 "REVIEW_PR_PI_MODEL must not carry a thinking-level suffix; pass the review level instead, got '$model'"
+  printf '%s\n' "$model"
+}
+
+adapter_is_policy_path() {
+  [[ "$1" =~ (^|/)(AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md)$|^\.pi/|^\.agents/ ]] || is_standards_path "$1"
+}
+
+# PI3: per directory, AGENTS.override.md shadows AGENTS.md, which shadows CLAUDE.md.
+adapter_context_paths() {
+  local paths=() p q dir rank best listing
+  listing="$(nul_capture restored_policy_paths "$1" "$2")" || return 1
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  { rm -f "$listing"; while IFS= read -r -d '' p; do paths+=("$p"); done; } < "$listing" || { rm -f "$listing"; return 1; }
+  [ "${#paths[@]}" -gt 0 ] || return 0
+  pi_context_rank() {
+    case "$1" in
+      AGENTS.override.md|*/AGENTS.override.md) echo 1 ;;
+      AGENTS.md|*/AGENTS.md) echo 2 ;;
+      CLAUDE.md|*/CLAUDE.md) echo 3 ;;
+      *) echo 0 ;;
+    esac
+  }
+  for p in "${paths[@]}"; do
+    if is_standards_path "$p"; then printf '%s\0' "$p" || return 1; continue; fi
+    case "$p" in .agents/skills/*/SKILL.md) printf '%s\0' "$p" || return 1; continue ;; esac
+    rank="$(pi_context_rank "$p")"
+    [ "$rank" != 0 ] || continue
+    dir="${p%/*}"; [ "$dir" != "$p" ] || dir=""
+    best="$rank"
+    for q in "${paths[@]}"; do
+      local qdir="${q%/*}"; [ "$qdir" != "$q" ] || qdir=""
+      [ "$qdir" = "$dir" ] || continue
+      local qr; qr="$(pi_context_rank "$q")"
+      [ "$qr" != 0 ] && [ "$qr" -lt "$best" ] && best="$qr"
+    done
+    [ "$best" = "$rank" ] && { printf '%s\0' "$p" || return 1; }
+  done
+}
+
+# A selected skill body (PI5): listed in the manifest's skill index rather than read unconditionally.
+adapter_is_skill_path() {
+  case "$1" in .agents/skills/*/SKILL.md) return 0;; esac
+  return 1
+}
+
+# PI4: a private agent directory holding only the reviewer's credentials and provider definitions.
+pi_prepare_agent_dir() {
+  local agent="$1" src="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}" f
+  { rm -rf "$agent" && mkdir -m 700 "$agent"; } || die 1 "cannot create pi agent directory: $agent"
+  for f in auth.json models.json; do
+    if [ -f "$src/$f" ]; then
+      { cp "$src/$f" "$agent/$f" && chmod 600 "$agent/$f"; } || die 1 "cannot copy pi $f into the private agent directory"
+    fi
+  done
+}
+
+adapter_build_command() {
+  local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row
+  case "$level" in '') ;; low|medium|high|xhigh|max) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
+  model="$(pi_model)"
+  agent="$evidence_dir/pi-agent"
+  pi_prepare_agent_dir "$agent"
+  # PI6: refuse a model pi does not list exactly, and a level on a model without thinking support.
+  row="$(PI_CODING_AGENT_DIR="$agent" pi --agent-dir "$agent" --offline --list-models 2>/dev/null \
+    | awk -v want="$model" 'NR > 1 && ($1 "/" $2) == want { print $5; found = 1; exit } END { if (!found) exit 1 }')" \
+    || die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"
+  [ -z "$level" ] || [ "$row" = yes ] || die 3 "pi model '$model' does not support thinking, so review level '$level' cannot be honored"
+  PI_REQUESTED_MODEL="$model"
+  PI_REQUESTED_LEVEL="$level"
+  # shellcheck disable=SC2054 # read,grep,find,ls is one comma-separated pi argument.
+  ADAPTER_COMMAND=(
+    env "PI_CODING_AGENT_DIR=$agent" PI_OFFLINE=1
+    pi --agent-dir "$agent"
+    --print --mode json --offline --no-session --no-approve
+    --no-context-files --no-skills --no-extensions --no-mcp --no-prompt-templates --no-themes
+    --tools read,grep,find,ls
+    --model "$model"
+  )
+  [ -n "$level" ] && ADAPTER_COMMAND+=(--thinking "$level")
+  ADAPTER_COMMAND+=(-- "$prompt")
+  # PI9: pi has no budget or turn-limit flag.
+  printf '%s\n' 'review-pr: REVIEW_PR_BUDGET and REVIEW_PR_MAX_TURNS are not enforced by the pi runner; spend is bounded only by REVIEW_PR_TIMEOUT' >&2
+  return 0
+}
+
+# PI8: success needs a final, non-retrying agent_end whose last assistant message stopped normally with text,
+# on the requested provider/model and thinking level. pi exits 0 on provider failure, so the exit is not enough.
+adapter_normalize() {
+  local raw="$1" child_exit="$2" output="$3" version
+  version="$(pi --version 2>/dev/null | awk 'NR == 1 { print $NF }')" || version=""
+  jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 --argjson maxlen 16384 \
+    --arg model "${PI_REQUESTED_MODEL:-${REVIEW_PR_PI_MODEL:-}}" --arg level "${PI_REQUESTED_LEVEL:-}" '
+    def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
+    reduce inputs as $e ({last: null, ended: false, retry: false, errors: [], count: 0, cost: null};
+      if $e.type == "message_end" and ($e.message.role // "") == "assistant" then
+        .last = ($e.message | {stopReason, errorMessage, provider, model, thinkingLevel,
+                               text: ([.content[]? | select(.type == "text") | .text] | join(""))})
+        # An unpriced model reports total 0 with totalFromProvider false: unknown, not free.
+        | ($e.message.usage.cost // {}) as $c
+        | .cost = (if ($c.total | type) == "number" and ($c.total > 0 or $c.totalFromProvider == true)
+                   then (.cost // 0) + $c.total else .cost end)
+        | if $e.message.stopReason == "error" then
+            .count += 1 | if (.errors | length) < $cap then .errors += [(($e.message.errorMessage // "pi provider error") | tostring | clip)] else . end
+          else . end
+      elif $e.type == "agent_end" then .ended = true | .retry = ($e.willRetry == true)
+      elif $e.type == "auto_retry_end" and $e.success == true then .errors = [] | .count = 0
+      else . end)
+    | . as $s
+    | ($s.last) as $l
+    | ([ if $child_exit != 0 then "pi exited with status \($child_exit)" else empty end,
+         if ($s.ended | not) or $s.retry then "pi did not finish its run" else empty end,
+         if $l == null then "pi produced no assistant message" else empty end,
+         if $l != null and $l.stopReason == "length" then "pi stopped at the output length limit" else empty end,
+         if $l != null and ($l.provider + "/" + $l.model) != $model then "pi ran \($l.provider)/\($l.model), not the requested \($model)" else empty end,
+         if $l != null and $level != "" and $l.thinkingLevel != $level then "pi ran thinking level \($l.thinkingLevel), not the requested \($level)" else empty end
+       ]) as $problems
+    | ($s.errors + (if $s.count > $cap then ["\($s.count - $cap) more pi errors omitted"] else [] end) + $problems) as $errors
+    | ($l != null and $l.stopReason == "stop" and ($l.text | length) > 0 and ($errors | length) == 0) as $ok
+    | {
+        engine: "pi",
+        engine_version: (if ($version | length) > 0 then $version else null end),
+        status: (if $ok then "completed" else "error" end),
+        result: (if $ok then $l.text else "" end),
+        duration_ms: null,
+        cost_usd: $s.cost,
+        subtype: ($l.stopReason // null),
+        errors: $errors,
+        denials: []
+      }
+  ' "$raw" > "$output"
+}
