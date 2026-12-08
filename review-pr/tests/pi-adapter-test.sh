@@ -128,6 +128,18 @@ sha="$(git -C "$R" rev-parse HEAD)"
 got="$(context_paths_json "$R" "$sha" | jq -c sort)"
 want="$(jq -nc '[".agents/skills/reviewer/SKILL.md","AGENTS.md","other/AGENTS.override.md","pkg/AGENTS.md","third/CLAUDE.md"] | sort')"
 [ "$got" = "$want" ] || { echo "FAIL: pi context precedence is wrong: $got"; FAIL=1; }
+# Regression: the byte-order-last context path is shadowed, which once made the selector return failure.
+L="$S/last-shadowed"
+git -C "$S" init -q last-shadowed
+git -C "$L" config user.email t@example.com
+git -C "$L" config user.name t
+mkdir -p "$L/z"
+echo agents > "$L/z/AGENTS.md"
+echo claude > "$L/z/CLAUDE.md"
+git -C "$L" add -A
+git -C "$L" commit -qm base
+got="$(context_paths_json "$L" "$(git -C "$L" rev-parse HEAD)")" || { echo "FAIL: selector failed when the last path is shadowed"; FAIL=1; }
+[ "$got" = '["z/AGENTS.md"]' ] || { echo "FAIL: last-shadowed selection is wrong: $got"; FAIL=1; }
 for p in .pi/SYSTEM.md .pi/skills/pionly/SKILL.md .pi/settings.json CLAUDE.md x/AGENTS.override.md .agents/skills/a/SKILL.md CONTRIBUTING.md; do
   adapter_is_policy_path "$p" || { echo "FAIL: $p is not pi policy"; FAIL=1; }
 done

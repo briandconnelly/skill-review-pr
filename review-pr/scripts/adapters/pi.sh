@@ -32,36 +32,40 @@ adapter_is_policy_path() {
   [[ "$1" =~ (^|/)(AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md)$|^\.pi/|^\.agents/ ]] || is_standards_path "$1"
 }
 
+# PI3: a context file's precedence within its directory; 0 is not a context file.
+pi_context_rank() {
+  case "$1" in
+    AGENTS.override.md|*/AGENTS.override.md) echo 1 ;;
+    AGENTS.md|*/AGENTS.md) echo 2 ;;
+    CLAUDE.md|*/CLAUDE.md) echo 3 ;;
+    *) echo 0 ;;
+  esac
+}
+
+pi_dirname() { case "$1" in */*) printf '%s\n' "${1%/*}" ;; *) printf '\n' ;; esac; }
+
 # PI3: per directory, AGENTS.override.md shadows AGENTS.md, which shadows CLAUDE.md.
 adapter_context_paths() {
-  local paths=() p q dir rank best listing
+  local paths=() p q dir rank qrank shadowed listing
   listing="$(nul_capture restored_policy_paths "$1" "$2")" || return 1
   # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
   { rm -f "$listing"; while IFS= read -r -d '' p; do paths+=("$p"); done; } < "$listing" || { rm -f "$listing"; return 1; }
   [ "${#paths[@]}" -gt 0 ] || return 0
-  pi_context_rank() {
-    case "$1" in
-      AGENTS.override.md|*/AGENTS.override.md) echo 1 ;;
-      AGENTS.md|*/AGENTS.md) echo 2 ;;
-      CLAUDE.md|*/CLAUDE.md) echo 3 ;;
-      *) echo 0 ;;
-    esac
-  }
   for p in "${paths[@]}"; do
     if is_standards_path "$p"; then printf '%s\0' "$p" || return 1; continue; fi
     case "$p" in .agents/skills/*/SKILL.md) printf '%s\0' "$p" || return 1; continue ;; esac
     rank="$(pi_context_rank "$p")"
-    [ "$rank" != 0 ] || continue
-    dir="${p%/*}"; [ "$dir" != "$p" ] || dir=""
-    best="$rank"
+    if [ "$rank" = 0 ]; then continue; fi
+    dir="$(pi_dirname "$p")"
+    shadowed=""
     for q in "${paths[@]}"; do
-      local qdir="${q%/*}"; [ "$qdir" != "$q" ] || qdir=""
-      [ "$qdir" = "$dir" ] || continue
-      local qr; qr="$(pi_context_rank "$q")"
-      [ "$qr" != 0 ] && [ "$qr" -lt "$best" ] && best="$qr"
+      if [ "$(pi_dirname "$q")" != "$dir" ]; then continue; fi
+      qrank="$(pi_context_rank "$q")"
+      if [ "$qrank" != 0 ] && [ "$qrank" -lt "$rank" ]; then shadowed=1; break; fi
     done
-    [ "$best" = "$rank" ] && { printf '%s\0' "$p" || return 1; }
+    if [ -z "$shadowed" ]; then printf '%s\0' "$p" || return 1; fi
   done
+  return 0
 }
 
 # A selected skill body (PI5): listed in the manifest's skill index rather than read unconditionally.
