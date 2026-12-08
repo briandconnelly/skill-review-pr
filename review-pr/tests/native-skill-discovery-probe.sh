@@ -26,8 +26,9 @@ DESC="$(nonce DESC)"
 R="$S/repo"; mkdir -p "$R"
 git -C "$R" init -q -b main
 printf '%s\n' '# Probe repository' > "$R/AGENTS.md"
-# Claude Code discovers .claude/skills and Codex discovers .agents/skills, so the probe skill is in both.
-for root in .claude/skills .agents/skills; do
+# Claude Code discovers .claude/skills, Codex .agents/skills, and pi both .pi/skills and .agents/skills, so the probe
+# skill is in all three.
+for root in .claude/skills .agents/skills .pi/skills; do
   mkdir -p "$R/$root/release-probe"
   printf -- '---\nname: release-probe\ndescription: Use when drafting release notes. Marker %s.\n---\n# Release probe\n' \
     "$DESC" > "$R/$root/release-probe/SKILL.md"
@@ -42,6 +43,8 @@ completed() { # completed RAW -> success when the process exited 0 and produced 
     codex) jq -se '([.[] | select(.type == "error" or .type == "turn.failed")] | length) == 0 and
                    ([.[] | select(.type == "turn.completed")] | length) > 0 and
                    ([.[] | select(.type == "item.completed" and .item.type == "agent_message")] | length) > 0' "$1" > /dev/null 2>&1;;
+    pi) jq -se '([.[] | select(.type == "agent_end")] | last | .willRetry == false) and
+                ([.[] | select(.type == "message_end" and .message.role == "assistant")] | last | .message.stopReason == "stop")' "$1" > /dev/null 2>&1;;
   esac
 }
 # untouched RAW -> success when the run used no tool, so a nonce in its answer came from its context, not a file read.
@@ -50,12 +53,14 @@ untouched() {
   case "$RUNNER" in
     claude) jq -e '.num_turns == 1' "$1" > /dev/null 2>&1;;
     codex) jq -se '([.[] | select(.type == "item.started" or .type == "item.completed") | select(.item.type != "agent_message" and .item.type != "reasoning")] | length) == 0' "$1" > /dev/null 2>&1;;
+    pi) jq -se '([.[] | select(.type == "tool_execution_start" or .type == "tool_execution_end")] | length) == 0' "$1" > /dev/null 2>&1;;
   esac
 }
 answer() { # answer RAW -> the child's final text
   case "$RUNNER" in
     claude) jq -r '.result' "$1";;
     codex) jq -rs '[.[] | select(.type == "item.completed" and .item.type == "agent_message") | .item.text] | last' "$1";;
+    pi) jq -rs '[.[] | select(.type == "message_end" and .message.role == "assistant") | [.message.content[]? | select(.type == "text") | .text] | join("")] | last' "$1";;
   esac
 }
 # shellcheck disable=SC2016 # Backticks in the sed pattern are literal Markdown.
@@ -87,6 +92,10 @@ case "$RUNNER" in
   claude) (cd "$R" && claude -p "$Q" --output-format json --no-session-persistence --max-turns 2 --max-budget-usd 1 \
             < /dev/null > "$S/control.raw" 2> "$S/control.raw.err") || rc=$?;;
   codex) (cd "$R" && codex exec --json --ephemeral --sandbox read-only --color never -c 'approval_policy="never"' "$Q" \
+            < /dev/null > "$S/control.raw" 2> "$S/control.raw.err") || rc=$?;;
+  # pi's own defaults, in the adapter's private agent directory, with read-only tools and the project trusted.
+  pi) (cd "$R" && env "PI_CODING_AGENT_DIR=$S/pi-agent" pi --agent-dir "$S/pi-agent" --print --mode json --offline \
+            --no-session --approve --tools read,grep,find,ls --model "$REVIEW_PR_PI_MODEL" -- "$Q" \
             < /dev/null > "$S/control.raw" 2> "$S/control.raw.err") || rc=$?;;
 esac
 echo "$rc" > "$S/control.raw.status"

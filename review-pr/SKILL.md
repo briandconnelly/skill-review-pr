@@ -27,8 +27,10 @@ Shared confinement requirements are defined in [the runner adapter contract](ref
 
 The selected runner reference's `Child controls` section documents how that adapter implements those requirements and any filesystem-read limitations.
 
-The `codex` runner cannot confine the child's file reads, so a hostile pull request can make it read and send out any file the reviewing user can read (CO8 in [references/runners/codex.md](references/runners/codex.md)).
-When `REVIEW_PR_RUNNER=codex` and the pull request's author is not trusted, warn the user before running the review.
+The `codex` and `pi` runners cannot confine the child's file reads, so a hostile pull request can make them read and send out any file the reviewing user can read (CO8 in [references/runners/codex.md](references/runners/codex.md), PI8 in [references/runners/pi.md](references/runners/pi.md)).
+When `REVIEW_PR_RUNNER` is `codex` or `pi` and the pull request's author is not trusted, warn the user before running the review.
+
+The `pi` runner requires `REVIEW_PR_PI_MODEL`, an exact `provider/id` that `pi --list-models` lists; if it is unset, ask the user which model to use rather than choosing one.
 
 Read [references/runner-contract.md](references/runner-contract.md) only when adding or diagnosing an adapter.
 
@@ -131,7 +133,7 @@ When `review` is null, use the top-level `runner` field in place of `review.engi
 
 Omit unavailable version, cost, or duration segments.
 
-When the top-level `runner` is `codex`, append ` · budget and turn limits not enforced` to the footer, because the Codex runner ignores `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS`.
+When the top-level `runner` is `codex` or `pi`, append ` · budget and turn limits not enforced` to the footer, because those runners ignore `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS`.
 
 Use `scratch kept <dir>` instead of `scratch removed` when `kept` is true.
 

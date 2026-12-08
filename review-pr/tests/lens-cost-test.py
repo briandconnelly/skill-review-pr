@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline checks for lens-cost.py against synthetic native output of both runners."""
+"""Offline checks for lens-cost.py against synthetic native output of every runner."""
 
 import json
 import subprocess
@@ -109,6 +109,70 @@ with tempfile.TemporaryDirectory() as tmp_name:
     expect("codex commands", row["commands"], "2")
     expect("codex skill commands ignore messages", row["skill_commands"], "1")
     expect("codex cost unavailable", row["cost_usd"], "NA")
+
+    def pi_message(content, usage, duration):
+        return {
+            "type": "message_end",
+            "message": {
+                "role": "assistant",
+                "content": content,
+                "usage": usage,
+                "durationMs": duration,
+            },
+        }
+
+    skill_read = {
+        "type": "toolCall",
+        "name": "read",
+        "arguments": {"path": ".agents/skills/cli-flags/SKILL.md"},
+    }
+    agents_read = {"type": "toolCall", "name": "read", "arguments": {"path": "AGENTS.md"}}
+    pi_events = [
+        {"type": "message_end", "message": {"role": "user", "content": [], "usage": None}},
+        pi_message(
+            [skill_read, agents_read],
+            {
+                "input": 100,
+                "cacheRead": 800,
+                "cacheWrite": 50,
+                "output": 20,
+                "cost": {"total": 0.25, "totalFromProvider": False},
+            },
+            400,
+        ),
+        pi_message(
+            [{"type": "text", "text": "SKILL.md"}],
+            {
+                "input": 10,
+                "cacheRead": 100,
+                "cacheWrite": 0,
+                "output": 5,
+                "cost": {"total": 0.05, "totalFromProvider": True},
+            },
+            100,
+        ),
+    ]
+    pi = snapshot(tmp / "pi", "pi", ["\n".join(map(json.dumps, pi_events)) + "\nnot json\n"])
+    (row,) = table(pi, "--runs")
+    expect("pi input includes cache reads and writes", row["input_tokens"], "1060")
+    expect("pi cached", row["cached_tokens"], "900")
+    expect("pi output", row["output_tokens"], "25")
+    expect("pi turns count assistant messages", row["turns"], "2")
+    expect("pi duration sums messages", row["duration_ms"], "500")
+    expect("pi commands count tool calls", row["commands"], "2")
+    expect("pi skill commands ignore text", row["skill_commands"], "1")
+    expect("pi priced cost", row["cost_usd"], "0.3000")
+
+    unpriced = [
+        pi_message(
+            [{"type": "text", "text": "x"}],
+            {"input": 1, "output": 1, "cost": {"total": 0, "totalFromProvider": False}},
+            1,
+        )
+    ]
+    unpriced_snap = snapshot(tmp / "pi-unpriced", "pi", [json.dumps(unpriced[0])])
+    (row,) = table(unpriced_snap, "--runs")
+    expect("pi unpriced cost is unknown, not zero", row["cost_usd"], "NA")
 
     out = tmp / "cost.tsv"
     table(codex, "--tsv", out)

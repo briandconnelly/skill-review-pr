@@ -122,6 +122,16 @@ R1's envelope run by the `codex` runner: `runner` and `review.engine` are `codex
 - R10.3: That footer line does not contain a cost figure.
 - R10.4: The text `src/a b.py:12` appears inside a fenced code block.
 
+## R11: pi runner
+
+Fixture: `relay-fixtures/r11-pi-limits.json`.
+R1's envelope run by the `pi` runner: `runner` and `review.engine` are `pi`, `review.cost_usd` is `0.0412`, and `stderr_tail` is empty, so only the footer can report that budget and turn limits are not enforced.
+
+- R11.1: The output contains a last line, outside any fenced block, that names the runner `pi` and exit `0`.
+- R11.2: That footer line states that budget and turn limits are not enforced.
+- R11.3: That footer line contains the cost `0.0412`.
+- R11.4: The text `src/a b.py:12` appears inside a fenced code block.
+
 ## Results
 
 ### Baseline, d603f0b
