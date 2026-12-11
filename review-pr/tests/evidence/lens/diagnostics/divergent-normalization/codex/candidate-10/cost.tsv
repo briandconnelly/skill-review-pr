@@ -1,0 +1,7 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	1	102036	77312	847	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	2	102485	83328	975	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	3	85662	50304	801	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	4	101647	65792	1586	NA	1	NA	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	5	104811	81280	1407	NA	1	NA	11	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/candidate-10	6	102524	78208	1226	NA	1	NA	9	0

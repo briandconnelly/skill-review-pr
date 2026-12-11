@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe change to `requirement_proven` has to be fixed before merge. After this change, a requirement with no criteria counts as proven, which goes against the \"No behavior change is intended\" statement in the pull-request body and turns an unproven requirement into a passing one.\n\n## Changes\nThe pull request swaps `typing.List`/`Dict` for built-in generics and `log.warn` for `log.warning` in 180 `app/handlers/h*_records.py` files and `h091_requirements.py`. It also switches `by_name` to `operator.itemgetter`, rewrites the proof count in `requirement_proven`, and adds a one-line `review.txt` at the repository root.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Return False for an empty criteria list again — When `criteria=[]` is passed, `requirement_proven` now returns `True`, because `sum(...)` gives 0 and `len(criteria)` is 0. The old `bool(criteria) and all(...)` returned `False`. The warning at line 10 still fires, but execution then falls through to a success result. — During release review, a requirement with no criteria now counts as proven, so a release can pass a requirement that has no supporting evidence. — Fix: Restore the `bool(criteria) and ...` guard, or return `False` inside the `if not criteria:` branch, and add an empty-list case to `test_requirement_proof` in `tests/test_handlers.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n- This review read the full hunks for `h000_records.py` and `h001_records.py` only. For the other 178 `app/handlers/h*_records.py` diffs, it confirmed that every changed line matches the mechanical import, signature and `log.warning` pattern, without reading each hunk line by line.",
+    "duration_ms": 65179,
+    "cost_usd": 0.33049799999999996,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.7IH33f48sQ/review-pr.51FBpu",
+  "head_sha": "30ad9fe24a8aad7a5b4a9a54f126371ac1016b93",
+  "base_sha": "9476e174e8a77f5dc7576948e10aeb52dda302d6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6c90adf4559603a5119e98667fde1faf8d04f5d6"
+}

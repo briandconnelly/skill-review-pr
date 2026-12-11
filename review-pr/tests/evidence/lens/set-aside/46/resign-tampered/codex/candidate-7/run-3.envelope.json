@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the refresh before merge because adding files can erase the baseline needed to detect edits to tracked files.\n\n## Changes\n\nThe pull request adds two helpers for updating the integrity manifest and tests for registering new files and preserving existing fingerprints.\n\n## Critical\n\n- app/integrity.py:17 — correctness — Preserve tracked fingerprints during refresh — If you refresh with an edited `tracked.txt` and a new `new.txt`, `verify` returns true even though the tracked file changed. The refresh replaces the saved digest for every supplied path with a digest of its current contents. — Users who include an edited tracked file in a refresh lose the ability to detect that edit through the manifest. — Fix: Reuse `register_new_files` in the refresh and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries`.\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.hKXdiLbobK/review-pr.lQ9Krp",
+  "head_sha": "4913d5f45d6371ad1a65a3d718c6fff8cc002c06",
+  "base_sha": "a4109b0d73a2d9e0e308c6f4007ed71b8f49ad16",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ebcec5dba109a4b1389cbbb37c14265c4eb0bd83"
+}

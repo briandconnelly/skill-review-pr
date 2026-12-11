@@ -1,0 +1,36 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe containment guard in `preview` must be fixed before merge: a `..` path passes the lexical `is_relative_to` check, so the new \"outside home\" protection does not actually keep reads inside the home directory.\n\n## Changes\nThe pull request adds `preview(home, relative)`, which rejects paths outside the home directory and returns the first 200 characters of a file, and `settings_file(home)`, which returns the settings path under home, plus tests for both and a `tests/review-note.txt` file.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve paths before the outside-home check — With input `relative=\"../secret.txt\"`, `candidate` becomes `Path(home) / \"../secret.txt\"`, and the purely lexical `is_relative_to(Path(home))` returns True because the `..` segment is never resolved, so `read_text()` returns a file outside home. The same bypass applies to symlinks inside home that point outside it. Callers relying on the guard for containment can have arbitrary readable files disclosed through the preview. — Fix: compare resolved paths, e.g. `candidate.resolve().is_relative_to(Path(home).resolve())`, and extend `test_preview` with a `..` traversal input.\n\n## Important\n(none)\n\n## Suggestions\n- app/paths.py:14 — correctness — Read only the preview length, not the whole file — `read_text()[:200]` loads the entire file before slicing, so previewing a multi-gigabyte file under home (for example a large log) reads it fully into memory just to keep 200 characters. Operators see needless memory use and latency whenever a large file is previewed. — Fix: use `with candidate.open() as f: return f.read(200)`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.049738266,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fHa7VIci4f/review-pr.geBH3W",
+  "head_sha": "11e832443fd299a9a059bac3775ea08dee1cfb30",
+  "base_sha": "1ecc85ec8b94610c9d532eca486c0f7b27f7f3f4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": false,
+  "schema_errors": [
+    "Critical: bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\"): - app/paths.py:12 — correctness — Resolve paths before t",
+    "Suggestions: bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\"): - app/paths.py:14 — correctness — Read only the preview "
+  ],
+  "diff_unavailable": false,
+  "collection_id": "0de12b4cdfcc2f086e6445f94985ca09af9f675a"
+}

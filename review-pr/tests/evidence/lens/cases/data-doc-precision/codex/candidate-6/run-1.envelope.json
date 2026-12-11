@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the timestamp’s event mapping before merge because it gives consumers a false completion signal. The catalog also needs to describe what `NULL` means for a process that was started and later cleared.\n\n## Changes\n\nThe process model adds a `finished_at` column while retaining one row per process based on the latest event. The pull request documents the column in the schema catalog and adds `review.txt`.\n\n## Critical\n\n- models/processes.sql:10 — correctness — Give the start timestamp a start-time name — Process 20 gets a `finished_at` value from its `started` event despite having no finish event. The catalog calls the field “Timestamp when the process finished,” but the source allows only `created`, `started`, and `cleared` (`sources/process_events.sql:4`). — Consumers checking whether `finished_at` is populated will count a process that just started as complete. — Fix: Rename the field to `started_at` if it should reflect the latest start event, or derive it from a source that records completion.\n\n## Important\n\n- models/schema.yml:17 — comments — Document the null result after a process is cleared — Process 30 returns `NULL` after its `cleared` event despite having an earlier `started` event (`sources/process_events.sql:10`). The description says “NULL means the process has never been started,” while the model uses `case when event_type = 'started' then occurred_at end`. — Consumers following the documented `NULL` rule will incorrectly include previously started, cleared processes in counts of processes that never started.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.5Psd90nVkq/review-pr.5ECfd1",
+  "head_sha": "6bbb6d70effa938b69bf938724fc82963b3d8235",
+  "base_sha": "a20948d111151d8ca17bbf9a25d630870ad89da0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "10390482ff46709676b1ef5c89bacc2409c307f8"
+}

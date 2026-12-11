@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nEnforce the 12-character minimum on invitations before merge so invited users are subject to the same password policy.\n\n## Changes\n\nThe pull request raises the signup and reset password minimum from 8 to 12 characters and updates both validators’ boundary tests.\n\n## Critical\n\n- app/signup.py:1 — correctness — Enforce the 12-character minimum on invitations — An eight-character password still passes invite validation after you raise the signup minimum to 12. The invite validator uses the eight-character minimum at `app/invite.py:1`. — Invited users can set passwords of 8–11 characters, below the security policy’s minimum. — Fix: Raise the minimum at `app/invite.py:1` to 12 and update `tests/test_invite.py:7` for the new boundary.\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lt7k4r6QUU/review-pr.IwdtSp",
+  "head_sha": "d9f82e0e3efa7b25c793ac49471181ab236f1759",
+  "base_sha": "2b83aa11546d368250dfa2775e5376aebd7d296c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "635b6d106a4942544e4c01c2e9f219e70059ddda"
+}

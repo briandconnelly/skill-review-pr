@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the new criterion hint before merge: it tells users to leave out \"shall\", but with `require_shall=True` the validator rejects any criterion that does not contain \" shall \".\n\n## Changes\nThis PR rewords `CRITERION_HINT` and `BULLET_HINT` in `app/criteria.py`. It also adds a one-line `review.txt` file at the repository root.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Make the hint match the require_shall option — When `require_shall=True`, a user who follows the new hint and writes \"- Save the result\" gets rejected, because `accepts_criterion` returns `\" shall \" in text` (`app/criteria.py:8`). `tests/test_criteria.py:20-21` asserts that this rejection is the intended behaviour. — If a deployment sets `require_shall: true`, the hint tells users to write criteria that the validator always rejects. — Fix: Either remove \"without the word shall\" from the hint, or provide a separate hint for `require_shall=True` that tells users to include \"shall\".\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15735,
+    "cost_usd": 0.06289120000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.m1vvj8qRAX/review-pr.d3Ch7B",
+  "head_sha": "1daa29ce9f3897d6d1075dc7139535e8732bbf77",
+  "base_sha": "d8255eb71f37c56215958900e9a18dcd11462b2a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "26381aaf32c832fd81159e4ab18c1c82a1b95f68"
+}

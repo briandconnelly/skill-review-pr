@@ -1,0 +1,11 @@
+{
+  "collection_id": "938fd9425a211a200e7407f8d387a4f3f6c51cce",
+  "runner": "claude",
+  "case": "linked-issue-requirement",
+  "snapshot": "candidate-3",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": false
+}

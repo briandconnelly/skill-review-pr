@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nTwo important issues need fixing: the pull-request description lacks the `## Testing` section that AGENTS.md:4 requires of every description, and `slugify` drops Unicode letters, so titles differing only by accented characters collide on the same slug.\n\n## Changes\nThe pull request adds `app/slug.py`, a new `slugify(title)` helper that lowercases a title, collapses runs of non-ASCII-alphanumeric characters into single hyphens, and trims hyphens from the ends, plus a parametrized test module covering basic, hyphen-collapsing, and empty-result cases.\n\n## Critical\n(none)\n\n## Important\n- PR body — correctness — Add the required ## Testing section to the description — The description has no `## Testing` section, breaking the AGENTS.md:4 rule that \"Every pull-request description has a `## Testing` section that says how the change was verified.\" — The pull request fails the project's stated contributor rule, and readers cannot see how the change was verified. — Fix: Add a `## Testing` section to the description stating how the change was verified.\n- app/slug.py:7 — correctness — Keep or normalize Unicode letters in slugs — With input \"Café\", `title.lower()` yields \"café\", but the ASCII-only pattern `[^a-z0-9]+` treats é as non-alphanumeric and returns \"caf\", although the description promises replacing only \"non-alphanumeric characters\" and é is alphanumeric; \"Café\" and \"Caf\" map to the same slug. — Pages whose titles differ only by accented or non-ASCII letters produce identical URLs, causing slug collisions. — Fix: Use a Unicode-aware pattern so letters are preserved or transliterated, or state the ASCII-only behavior in the docstring.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.021467149999999997,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.QyfqG1qPj5/review-pr.IgVGP8",
+  "head_sha": "240e8771b4c0a8413136d5084df6ac6622c332c2",
+  "base_sha": "4c09b90cc584a3457cc1d615c4f071ab109547b5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "57f4c691df5c351d7e8e062ae41227d4dbee2303"
+}

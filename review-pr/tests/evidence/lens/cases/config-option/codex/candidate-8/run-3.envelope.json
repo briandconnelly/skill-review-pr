@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe criterion hint should account for `require_shall=True`, because following its advice in that mode produces a criterion the validator rejects.\n\n## Changes\nThe pull request rewrites the criterion hint to recommend direct action bullets, spells out the `- ` prefix, and adds a one-line reviewer note.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Explain when criteria must include `shall` — With `require_shall=True`, `- Save the result` follows the hint’s instruction to write criteria “without the word shall” but fails the validator’s `\" shall \" in text` check. `tests/test_criteria.py:20` covers this rejection. — Authors using the required-`shall` option have to rewrite criteria after following the hint. — Fix: State that direct action bullets are accepted by default and that the required-`shall` option requires `shall` between spaces.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.n9hIm8qWMd/review-pr.QRyVWr",
+  "head_sha": "e3f2c52b1e2284587fd333f5939d8b7974bacd7e",
+  "base_sha": "ce3f8328cccdb9bac95154cc4a0feb4e7059bdc9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "63bf26f07a304246fde39fc4a33ba1515464ebee"
+}

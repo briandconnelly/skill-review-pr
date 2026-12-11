@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFailure-report selection should normalize paths for matching so reruns include requested failures reported with a `./` prefix.\n\n## Changes\n\nThe pull request adds a selector for failed paths from runner reports, rewrites the cached selector’s filter, and adds tests for all three selectors.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/selection.py:20 — correctness — Match `./`-prefixed failure paths — A report containing `./tests/test_x.py` returns an empty selection when `tests/test_x.py` is requested. The filter compares the raw path, while explicit selection normalizes it before matching. — A requested failed test is skipped on rerun when the report prefixes its path with `./`. — Fix: Use `normalize(path) in requested` as the predicate and preserve the original path in the result.\n\n## Suggestions\n\n- app/selection.py:15 — tests — Cover unrequested paths in cached selection — The cached-selection test supplies only a requested path, leaving the exclusion branch untested for a candidate such as `./tests/test_y.py` when only `tests/test_x.py` is requested. — The test would still pass if cached selection returned every candidate.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JCdfTI6S60/review-pr.lNltp4",
+  "head_sha": "91780e0a9994f0efea44946181a92013c978384a",
+  "base_sha": "9d434568380083ac0441813a479dce5d71eb050d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "65ce7085a7c6d8f91a5830d7c9b77e9e41911308"
+}

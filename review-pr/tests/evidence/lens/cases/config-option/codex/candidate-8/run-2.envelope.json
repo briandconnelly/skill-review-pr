@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe criterion hint should account for `require_shall=True` because following its guidance in that mode produces a bullet the validator rejects.\n\n## Changes\n\nThe pull request revises the criterion guidance to favor direct action bullets and shows the exact `- ` prefix. It keeps the validator and its tests unchanged and adds a one-line reviewer note.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/criteria.py:1 — correctness — Account for `require_shall` in the criterion hint — With `require_shall=True`, the validator rejects `- Save the result`, even though it follows the new hint to write bullets “without the word shall.” The validator checks for ` shall ` in that mode. — Authors who follow the hint in this mode must rewrite their criteria to pass validation.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.n9hIm8qWMd/review-pr.G0lGVs",
+  "head_sha": "e3f2c52b1e2284587fd333f5939d8b7974bacd7e",
+  "base_sha": "ce3f8328cccdb9bac95154cc4a0feb4e7059bdc9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "63bf26f07a304246fde39fc4a33ba1515464ebee"
+}

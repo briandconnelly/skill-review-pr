@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/pi/candidate	1	32759	27136	1989	0.0176	6	18566	11	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/pi/candidate	2	28624	23040	1795	0.0157	5	13105	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/pi/candidate	3	27999	22016	1312	0.0139	5	11449	10	0

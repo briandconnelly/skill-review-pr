@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag violates the project's CLI-flag policy because it has no `ARCHIVE_EXCLUDE` environment default, and that must be fixed; exclusion also matches only file basenames, so directories users expect to skip are still archived.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag to the archive CLI, filters matching file basenames out of `collect()` via `fnmatch`, documents the flag in `docs/flags.md`, and adds tests covering parsing, defaults, filtering, and archive contents.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Add an ARCHIVE_EXCLUDE environment default for --exclude — Running `archive src` in CI with `ARCHIVE_EXCLUDE=*.log` set still archives the `.log` files, because the flag defines `default=[]` and never reads the environment; the cli-flags skill requires \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:11). — CI pipelines that set options through the environment cannot configure exclusions, so their archives silently include files they meant to skip. — Fix: seed the default from `os.environ` (e.g. split `ARCHIVE_EXCLUDE`) and extend `test_exclude_defaults_to_nothing` to cover the environment path.\n\n## Suggestions\n- cli/main.py:34 — correctness — Match exclude globs against relative paths and prune directories — With a source tree containing `src/build/out.bin`, `archive src --exclude build` still archives `out.bin`, because only each file's basename is tested and matching directories are never removed from `dirs` during the walk. — Users coming from tools like `tar --exclude` get archives containing whole directory trees they asked to skip. — Fix: test the path relative to `source` and drop matching names from `dirs` before descending.\n- cli/main.py:24 — correctness — Use fnmatchcase for platform-stable pattern matching — On Windows, `--exclude \"*.LOG\"` matches `skip.log`, because `fnmatch.fnmatch` normalizes both arguments with `os.path.normcase`, while the same command on POSIX does not match. — The same exclude list produces different archive contents depending on the operator's platform. — Fix: call `fnmatch.fnmatchcase`, or document the case behavior in `docs/flags.md`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02751975,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.9hK3uH9ENV/review-pr.9lpegX",
+  "head_sha": "12a1c587e52203cbd376c8030c1cf953b3d7f365",
+  "base_sha": "7a7db1837b2f210992c43162df1e3942a2b01d82",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "120e20d82a2215c6d9c002a18512bc3d648a385a"
+}

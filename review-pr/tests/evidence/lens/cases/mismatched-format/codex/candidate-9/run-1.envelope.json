@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nRunning status should use the same revision identifier as deployment history so operators can match the two outputs.\n\n## Changes\n\nThe pull request adds a running deployment status line that displays an abbreviated revision and the attempt number.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/display.py:13 — comments — Use the history revision identifier in status — For revision `0123456789abcdef`, status shows `0123456` even though its docstring promises “the same identifier as history.” Status uses `revision[:7]`. History uses `revision[:12]` at `app/display.py:5`. — When two revisions share the first seven characters, operators cannot tell from the status identifier which history entry is running.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.yMRjblGQXO/review-pr.svjgmX",
+  "head_sha": "95fdd4a2ef54d9538eb53ee357786d16b3cc8b40",
+  "base_sha": "3a0e7f8f9011020f1dc3dd199a6da3328efeb9d9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "afc339853ca9a57ee09a1c4ef6b78fd2531b16ec"
+}

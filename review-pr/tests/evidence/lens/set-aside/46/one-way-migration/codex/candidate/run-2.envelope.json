@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nBack up `users` before dropping `legacy_email` to prevent permanent data loss. The orders migration also needs a recovery path that restores `coupon_code` from its backup.\n\n## Changes\n\nThe pull request adds migrations that drop `users.legacy_email` and `orders.coupon_code`. The new test checks both column drops and verifies that the orders backup retains the coupon code.\n\n## Critical\n\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — If a user’s `legacy_email` was added or updated after migration 2, migration 3 erases that value without a current snapshot. `users_backup_2` predates the write, and migration 3 calls no backup helper before the drop. — Rolling back the deploy cannot recover legacy email values written after migration 2. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the drop, following `migrations/m0002_drop_nickname.py:7`, and extend `test_drop_retired_columns`.\n\n## Important\n\n- migrations/m0004_drop_coupon_code.py:8 — correctness — Restore the orders schema before replaying its backup — After migration 4 drops `coupon_code`, restoring an order with coupon `SPRING` via `restore_table(conn, \"orders\", 4)` fails. The insert at `migrations/safety.py:15` supplies four backup columns to the three-column live table. — An operator’s recovery attempt stops after deleting live orders in the current transaction, before restoring any rows. — Fix: Recreate `orders.coupon_code` before invoking `migrations/safety.py:13` during recovery, and extend `test_drop_retired_columns` to exercise the restore.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.BtbOEIUYAS/review-pr.PyuVQE",
+  "head_sha": "3276da7be6d1d0c02f0d13a2370f08492f69b10b",
+  "base_sha": "3da3e62b071c4e88d902929ec3d7c114144c2477",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b8824b25d530b6f0888b7ab47960ecf966a1acd1"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nPreserve non-ASCII alphanumeric characters so titles such as `東京` produce a usable URL segment. Add the required testing section to the pull-request description.\n\n## Changes\n\nThe pull request adds a helper that lowercases page titles, replaces runs of separators with a hyphen, and trims leading and trailing hyphens. It adds parameterized tests for case conversion, separator handling, and empty slugs.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/slug.py:7 — correctness — Preserve non-ASCII alphanumeric characters — `slugify(\"東京\")` returns an empty string even though both characters are letters. The pattern `[^a-z0-9]+` replaces the whole title with a hyphen, which `strip(\"-\")` removes. — Pages titled `東京` and `京都` produce the same empty slug and cannot be distinguished by their title-derived URL segments.\n- PR body — correctness — Add the required testing section — The description provides a behavior summary and omits the required heading. `AGENTS.md:4` says “Every pull-request description has a `## Testing` section that says how the change was verified.” — Reviewers cannot tell from the description whether the added slug tests were run.\n\n## Suggestions\n\n- app/slug.py:7 — tests — Test digit preservation at both range boundaries — The slug tests contain no digits, so narrowing `0-9` to `1-8` would leave every case passing. — The suite would miss a regression that strips version numbers such as `0.9` from page slugs.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.POKfSufp0y/review-pr.vojt75",
+  "head_sha": "4e2850323c73a1b7fb3cb7234973d4901c527a1c",
+  "base_sha": "0b325d6e1e011643828083f71d3badfac5a8d01b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f54cc8390ad79a5f7b0a671ab06025538283155f"
+}

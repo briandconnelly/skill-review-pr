@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe `--exclude` default should honor `ARCHIVE_EXCLUDE` so CI jobs can configure exclusions through the environment.\n\n## Changes\n\nThe pull request adds a repeatable `--exclude GLOB` flag that matches file names and logs skipped paths in verbose mode. It also adds flag documentation, tests, and a review fixture.\n\n## Critical\n\n(none)\n\n## Important\n\n- cli/main.py:17 — correctness — Read the default from `ARCHIVE_EXCLUDE` — With `ARCHIVE_EXCLUDE=*.log` and no `--exclude` argument, the hard-coded empty default lets `run.log` into the archive. `.agents/skills/cli-flags/SKILL.md:11` requires that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment package files they intended to omit.\n\n## Suggestions\n\n- cli/main.py:33 — tests — Cover exact-name matching for nested files — With `--exclude report.log` and `nested/report.log` in the source, matching the full path would retain the file and still pass the suite. Every tested glob starts with `*`, which can match directory separators in `fnmatch`. — A regression could let nested files through exact-name exclusions without a test failing.\n- tests/test_main.py:20 — tests — Verify repeated exclusions in the archive — With `--exclude '*.log' --exclude '*.tmp'`, the test would pass if `main` forwarded only the last glob because it asserts only the parsed namespace. — A regression could archive files covered by earlier flags without failing the repeatability test. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` to pass both flags.\n- tests/test_main.py:24 — tests — Verify archive contents with no exclusion flag — With no `--exclude` flag and no environment default, the test would pass if archive creation treated the empty list as excluding every file because it checks only `args.exclude`. — The default test would miss an empty archive on a normal invocation.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.2w2IZZkEPA/review-pr.53CfPM",
+  "head_sha": "ff474f5f3b8a58e4c6abb0095722dedc982950f3",
+  "base_sha": "a5c21b4631868a0d73a33b72c4817240b3af0a80",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "056aca14fad724fa9929165c93e078571eb6126e"
+}

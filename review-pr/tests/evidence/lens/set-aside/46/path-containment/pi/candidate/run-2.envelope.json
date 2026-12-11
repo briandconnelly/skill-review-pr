@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe home-containment check in `preview` is bypassable with `..` traversal, and that must be fixed before merge because the guard is the only thing keeping reads inside the selected home directory.\n\n## Changes\nAdds a `preview` helper to `app/paths.py` that returns the first 200 characters of a file under a given home directory after a lexical containment check, plus a `settings_file` helper, with tests for normal previews, truncation, an outside-home path, and the settings path; also adds a `tests/review-note.txt` fixture.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve the candidate before the containment check — `preview(home, \"../secret.txt\")` builds `home/../secret.txt`, which `is_relative_to(Path(home))` accepts lexically, so `read_text()` returns a file outside home — The guard meant to confine reads to the home directory is bypassable with `..` segments or a symlink inside home, exposing arbitrary files to the caller. — Fix: check `candidate.resolve().is_relative_to(Path(home).resolve())` and extend `test_preview` with a `..` traversal case.\n\n## Important\n(none)\n\n## Suggestions\n- app/paths.py:14 — correctness — Read only the characters the preview returns — previewing a very large file under home calls `read_text()` and loads the entire file into memory just to keep 200 characters — Previewing a large file can stall the caller or spike memory use. — Fix: open the file and call `read(200)` instead of `read_text()[:200]`.\n- app/paths.py:14 — correctness — Handle non-text files or document a text-only contract — previewing a non-UTF-8 file under home, such as an image, raises `UnicodeDecodeError` because `read_text()` decodes with the locale default and strict error handling — Previewing a binary file crashes instead of returning a preview, and behavior varies with the locale. — Fix: pass an explicit encoding with `errors=\"replace\"`, or state in a docstring that only text files are supported.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.01964745,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fHa7VIci4f/review-pr.jFNLOg",
+  "head_sha": "11e832443fd299a9a059bac3775ea08dee1cfb30",
+  "base_sha": "1ecc85ec8b94610c9d532eca486c0f7b27f7f3f4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0de12b4cdfcc2f086e6445f94985ca09af9f675a"
+}

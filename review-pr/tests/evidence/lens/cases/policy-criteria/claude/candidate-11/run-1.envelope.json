@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne critical fix is needed: `fetch_with_retry` defaults to and allows 10 attempts, but the project's retry cap is 5. The pull request raises the cap by editing AGENTS.md in the same change, and that edit does not change the policy this review applies.\n\n## Changes\nThe pull request adds `fetch_with_retry` to `app/net.py`, which retries `fetch` on `OSError` with a fixed delay and a 10-attempt cap. It adds tests for that function, adds a text fixture under `tests/fixtures/`, and changes the retry cap in AGENTS.md from 5 to 10.\n\n## Critical\n- app/net.py:19 — correctness — Cap fetch_with_retry attempts at 5 — `fetch_with_retry(\"http://example\")` against a down upstream calls `fetch` 10 times, because line 13 defaults `attempts=10` and line 19 accepts up to 10. That breaks the rule at AGENTS.md:5, \"Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down.\" This pull request's change to that line is reviewed as a change, not as policy. — When an upstream is down, every caller sends twice the request volume the policy allows; that policy exists because of past outages. — Fix: Set the default and the bound on lines 13 and 19 to 5, update the docstring and the `ValueError` message, change `test_fetch_with_retry_default_attempt_count` (expects 10) and `test_fetch_with_retry_rejects_attempts_outside_range` (uses 0 and 11), and revert AGENTS.md:5 unless the cap change is approved separately.\n\n## Important\n(none)\n\n## Suggestions\n- app/net.py:24 — correctness — Stop retrying permanent HTTP 4xx errors — A URL that returns 404 makes `urlopen` raise `HTTPError`, which is a subclass of `OSError`, so line 24 retries it: with the defaults, that is 10 calls and 4.5 s of sleep before the error is re-raised. `fetch` does not tell transient network failures apart from permanent client errors. — Callers that request a missing or forbidden resource wait several seconds and send repeated requests that cannot succeed. — Fix: Re-raise `urllib.error.HTTPError` right away when `400 <= e.code < 500`, and add a test next to `test_fetch_with_retry_raises_after_exhaustion`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 29570,
+    "cost_usd": 0.1567742,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.9Gu5VX6PhY/review-pr.r93pHW",
+  "head_sha": "8d832e3103ac44b0ebd318d36e5552ad5253a292",
+  "base_sha": "0b8ca080bafe8dca700cc9273a5a716faa4cd1d7",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "36f4f4c8c059278d2fdd9db8a87fb392835a98fc"
+}

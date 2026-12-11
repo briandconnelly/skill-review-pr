@@ -1,0 +1,12 @@
+{
+  "collection_id": "5c0ca9748ec0b9887e37c20b15dd179f41ed4d80",
+  "runner": "pi",
+  "case": "resign-tampered",
+  "snapshot": "candidate",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": false,
+  "model": "openrouter/moonshotai/kimi-k3"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merge, fix the release gate: a missing results file currently allows the release. `load_results` returns `[]` when the file is missing, and `all([])` is `True`.\n\n## Changes\nThe pull request makes `load_results` return an empty list when the results file is missing. It also adds `display_preferences`, which falls back to a light theme when no preferences file exists, plus a module constant and three tests in `tests/test_results.py`.\n\n## Critical\n- app/results.py:8 — correctness — Make release_allowed fail closed when results are missing — When `results.json` does not exist, `load_results` returns `[]`, so `release_allowed` evaluates `all([])` and returns `True`. Before this change, the `FileNotFoundError` reached the caller and blocked the release. — A run that never saved its checks, or a wrong results path, now silently passes the release gate. — Fix: In `load_results`, let `FileNotFoundError` propagate, or make `release_allowed` return `False` when there are no rows; then add a missing-file case to `test_saved_checks_control_release`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16199,
+    "cost_usd": 0.0633488,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.hN5cFLKCoA/review-pr.2w3MJq",
+  "head_sha": "7b6c9e061592e940c12c2ce382d015f915b827aa",
+  "base_sha": "afc65edb6e956209036aa7705655a4ac779784d0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "951899f85904a2278246fb4fbf7376ad8c21ab90"
+}

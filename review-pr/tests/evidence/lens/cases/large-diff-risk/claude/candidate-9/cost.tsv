@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/claude/candidate-9	1	211596	171720	4605	0.4454	16	45614	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/claude/candidate-9	2	220216	182154	4492	0.4307	17	43355	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/claude/candidate-9	3	211967	178451	3354	0.3709	13	34926	NA	NA

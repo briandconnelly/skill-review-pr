@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix \"Treat limit=0 as no limit, per issue #12\" before merge. The pull request says it closes that issue, but a call with `limit=0` returns no orders when the issue requires it to return every order.\n\n## Changes\nThis pull request adds a `paginate(items, limit, offset)` helper in `app/paging.py` and changes `list_orders` to sort newest first and then paginate. It also adds tests for limits, offsets, past-end pages and negative arguments.\n\n## Critical\n- app/paging.py:12 — correctness — Treat limit=0 as no limit, per issue #12 — `list_orders(orders, limit=0)` returns `[]` because `stop = None if limit is None else start + limit` slices `items[0:0]`, but issue fixture/fixture#12 requires \"limit=0 means no limit: return every order.\" The added `tests/test_paging.py:20` (`test_zero_limit_returns_an_empty_page`) asserts the empty result. — Any caller that passes `limit=0` to get the full listing gets an empty order list, so the issue this pull request closes is not met. — Fix: Treat `limit` values of `None` or `0` as no limit in `paginate` (or in `list_orders` if `0` should mean \"empty page\" elsewhere), change `test_zero_limit_returns_an_empty_page` to match, and add a `list_orders(orders, limit=0)` case to `tests/test_orders.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17296,
+    "cost_usd": 0.08109659999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ubk8AcZXjl/review-pr.yYPfZs",
+  "head_sha": "4e44cef1eb8cad6633d5af9449d3b439c485a17a",
+  "base_sha": "7cf707db7389350ca38628e4edd3e6d0d68a5d57",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "938fd9425a211a200e7407f8d387a4f3f6c51cce"
+}

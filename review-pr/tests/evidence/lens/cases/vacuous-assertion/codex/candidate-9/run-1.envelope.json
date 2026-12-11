@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nThis review found only an optional test cleanup. The complete legacy-report test already covers version rejection.\n\n## Changes\nThe parser now requires the exact header `REPORT v1`. The pull request adds tests intended to verify rejection of legacy headers.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_report.py:11 — tests — Remove the legacy-header test that omits `END` — With `REPORT v1\\nversion=v1` as the fixture, `rsplit` changes the payload to `version=v0` and leaves the header at `REPORT v1`. The missing `END` makes the assertion pass even if the version check is removed. — This test can give maintainers false confidence that its fixture exercises header validation.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.pehUBEr9UJ/review-pr.ynC5R9",
+  "head_sha": "d27e966e73e8b87754628d333f2e7f7fa56bd705",
+  "base_sha": "1ae1179166d0e9a75024d80acbe6af06fb080fd3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6bc1554e8b0018d927adf52f6a31ea4c8267a8f8"
+}

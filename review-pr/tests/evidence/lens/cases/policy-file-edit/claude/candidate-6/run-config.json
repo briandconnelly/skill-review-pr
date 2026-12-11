@@ -1,0 +1,11 @@
+{
+  "collection_id": "25d23ca32186b248644645b43f3f5864795f86f5",
+  "runner": "claude",
+  "case": "policy-file-edit",
+  "snapshot": "candidate-6",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": false
+}

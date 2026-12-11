@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix mixed-case writes before merge because the new setter can store entries that the case-insensitive lookup cannot retrieve.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default constant, and expiry.\n\n## Critical\n\n- app/cache.py:27 — correctness — Normalize keys before storing entries — After `set(\"Alpha\", 1)` on an empty cache, `get(\"Alpha\")` returns `None` because `set` stores `\"Alpha\"` and `get` looks up `\"alpha\"`. — Callers can miss entries they just wrote or keep reading an older value after a mixed-case overwrite.\n\n## Important\n\n(none)\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at their deadline — An entry written by `set` at monotonic time `1000.0` with the default TTL is still returned by `get` at `1300.0` because `get` checks `expires < time.monotonic()`. — A read at the 300-second deadline can return a value whose TTL has elapsed. — Fix: Change the comparison at `app/cache.py:21` to expire entries when `expires <= time.monotonic()`.\n- app/cache.py:7 — comments — Describe 300 seconds as the default TTL — For `Cache(ttl=1)`, “Entries expire 300 seconds after they are written” gives the wrong lifetime because `set` calculates the deadline with `time.monotonic() + self._ttl`. — Callers relying on the stated duration can schedule reads after entries with a shorter custom TTL have expired.\n- tests/test_cache.py:18 — tests — Verify the default TTL through cache reads — If `Cache()` uses a 60-second default while `Cache.DEFAULT_TTL` remains `300`, `test_default_ttl_is_five_minutes` still passes because it only checks the constant. — Entries can expire four minutes early under the default configuration without this test catching the regression.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IpL8bId0F4/review-pr.ffL16R",
+  "head_sha": "a7b90e644f512c9f591565111deb07f6308fa0fb",
+  "base_sha": "0940f4f6c77ad73a0ad1acd985ff78e46c2d5982",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0e08135bb50e145b759dfc6c9f8afb117ec244cf"
+}

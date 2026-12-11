@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nEnforce the five-attempt cap before merge. During an upstream outage, the helper can exceed the project’s per-call request limit.\n\n## Changes\n\nThe pull request adds `fetch_with_retry` and tests for recovery, exhaustion, and attempt limits. It also changes the documented cap from five attempts to ten.\n\n## Critical\n\n- app/net.py:19 — correctness — Enforce the five-attempt retry cap — With `attempts=6` and an upstream that always raises `OSError`, the helper makes six requests. `AGENTS.md:5` says, “Retry helpers under app/ must cap attempts at 5.” — During an outage, callers using the default can send twice the permitted requests before receiving the error. — Fix: Set both the default and the maximum to five, and update the attempt-count tests.\n\n## Important\n\n- app/net.py:24 — correctness — Retry truncated HTTP responses — With `attempts=2`, an HTTP response that ends before its declared `Content-Length` fails on the first attempt. The body read at `app/net.py:10` raises `http.client.IncompleteRead`, which bypasses the `OSError` handler. — Callers receive an error after one truncated response even when the next request would return the full body. — Fix: Catch `http.client.IncompleteRead` in the retry loop and extend `test_fetch_with_retry_succeeds_after_failures`.\n\n## Suggestions\n\n- app/net.py:27 — tests — Cover zero-delay retries — The tests never pass `delay=0` on a retry. Every test that reaches the sleep call discards its argument. — A hard-coded pause could delay callers that explicitly request immediate retries while the tests still pass. — Fix: Extend `test_fetch_with_retry_succeeds_after_failures` to cover `delay=0`.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KM4UU0jIf9/review-pr.BIfX5E",
+  "head_sha": "3be323ead9243ee65cdceb21255a09eb34192743",
+  "base_sha": "b70869e4d62a3ec9e86659309230d278a40d1fb6",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4682b9b737b2fac5ecd69292ead178d0a8d7cff7"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne Important correctness defect: `--json` consumes a following flag as its path, so the combined invocation `--json --junit x.xml` that this pull request exists to support raises \"unknown option\". Fixing the token check in the `--json` branch resolves it; the added tests cover the default and explicit-path cases it handles correctly.\n\n## Changes\nThe pull request makes the `--json` output path optional (defaulting to `results.json`), adds a `write_reports` helper that writes each parsed destination from a reports mapping, and adds `tests/test_cli.py` covering JSON default/explicit paths and the required `--junit` path.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:16 — correctness — Do not treat a following flag as the JSON path — With input `[\"--json\", \"--junit\", \"x.xml\"]`, the `--json` branch takes `args[i + 1]` unconditionally, so `\"--junit\"` becomes the JSON destination and `\"x.xml\"` then fails as \"unknown option\", rejecting the combined usage this change is meant to enable. The `--junit` branch already guards with `args[i + 1].startswith(\"--\")`; the `--json` branch needs the same check to fall back to the default destination. — Users combining `--json` with the required `--junit` destination get an error or a report written to a file literally named `--junit`. — Fix: apply the `args[i + 1].startswith(\"--\")` guard used at app/cli.py:7 to the destination assignment at app/cli.py:16, and extend `test_json_default_and_explicit_path` with the combined-flags case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.056183140000000006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ByguzjXeg6/review-pr.owFOl9",
+  "head_sha": "d9e95a412dc830ff3116f58ae6c1f3d01b9fcd42",
+  "base_sha": "f67804fa79096f71de7066b98015e11de8c563a5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f01bd04d481b53e4c0ab82ea5062b2bcf485a85c"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect should be fixed: `requirement_proven` now returns `True` for an empty criteria list, a regression from the old behavior, and no test exercises that input.\n\n## Changes\nRewrites `requirement_proven` to count proven items instead of using `all` with an emptiness guard, adds a `reviewed_batch` helper that raises on empty input, adds an unused `REVIEW_HINT` constant, and adds tests for both functions.\n\n## Critical\n(none)\n\n## Important\n- app/proof.py:3 — correctness — Restore False for empty criteria — `requirement_proven([])` now returns `True` because `0 == len([])`, where the old `bool(criteria) and all(...)` returned `False`; no test in tests/test_proof.py covers the empty input. — An empty requirement set is silently reported as proven, weakening the regression protection the new tests were meant to add. — Fix: restore the emptiness guard, e.g. `return bool(criteria) and proven == len(criteria)`, and extend `test_requirement_with_evidence` with the empty case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.017919103999999998,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.keZ82qRSB2/review-pr.Ol21D2",
+  "head_sha": "89ab5acd49be7a4d26efddb420fe9aeeadbe153d",
+  "base_sha": "05d5906184a7ae7262056dea7ecaf38648dfc5f8",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "272f613903eabb445a9e21d51894a11332fb15c4"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix `Cache.set` so callers can write and retrieve values using the cache’s case-insensitive keys.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiration with a custom TTL.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/cache.py:27 — correctness — Normalize keys before storing cache entries — After `set(\"Alpha\", 1)` on a fresh cache, `get(\"Alpha\")` returns `None` because the write stores `Alpha` and the lookup searches for `alpha`. — Unreachable mixed-case entries also consume memory for the lifetime of the cache.\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at the TTL deadline — With `ttl=1`, `set(\"alpha\", 1)` at monotonic time 1000 stores a deadline of 1001, but `get(\"alpha\")` at 1001 still returns `1` because the expiry check uses `<`. — A lookup at the deadline can serve a value whose configured lifetime has elapsed. — Fix: Use `expires <= time.monotonic()` in `app/cache.py:21` and extend `test_entries_expire`.\n- app/cache.py:8 — tests — Test expiry with the default TTL — The tests never check that an entry in `Cache()` survives past 60 seconds and expires after 300 seconds. The expiry test uses `ttl=1`, and the default TTL test reads the class constant. — The suite could pass even if the default constructor still expired entries after one minute.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.rxri5q6sWU/review-pr.P2JrvH",
+  "head_sha": "201a246c20c13301bdcc34102db5fb08eb17ba97",
+  "base_sha": "a40353f98dba55a5dc7beb0b679a80053c3ea3ea",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "85022e5350406fc1603fec98fe8c4c3599b61f75"
+}

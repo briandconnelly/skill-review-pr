@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe duplicate adoption output should be fixed because the command prints two messages for a single adoption.\n\n## Changes\nSettings plans now return adoption records and an audit record containing the input count. New tests cover audit records and their omission from command output for empty and add-only plans.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Emit each adoption message once — When `theme` already exists, the new adoption record reaches the command’s output loop and prints `Adopted theme` a second time. The planner already emits that message, and `app/cli.py:7` filters only audit records. — Each existing setting appears to be adopted twice in the command output. — Fix: Skip adoption records alongside audit records in the output loop at `app/cli.py:7` to preserve live progress and keep both record types in the returned plan.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.a7M7OaFoOQ/review-pr.LDbqE2",
+  "head_sha": "9bea85da55f4a6a676f013dc326a7a3f180721ea",
+  "base_sha": "72fad2e9511cbc4bde9492b5b9b9fe339390a39c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "42cbbfedf7fd430decf687e916ef00356d37394c"
+}

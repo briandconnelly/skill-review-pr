@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe failure-report selector should normalize paths before matching so it includes requested failures recorded with a `./` prefix.\n\n## Changes\nThe pull request adds a selector for failed paths in runner reports and simplifies the cached selection code. It adds tests for explicit, cached, and failure-report selection.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Match failure paths with a `./` prefix — When a report lists `./tests/test_x.py` and the request contains `tests/test_x.py`, the failure selector returns an empty list. The explicit and cached selectors normalize paths before checking membership. — A rerun based on the selected paths can skip a requested failing test. — Fix: Pass `report[\"failed\"]` to `select_explicit` with `requested` to preserve the report’s spelling, and extend `test_failure_report_selection`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.F2GfSGcD0A/review-pr.Wz842y",
+  "head_sha": "9040cd17bfcdaf24dc3415ed2ee0ce4d598131eb",
+  "base_sha": "591442119c2914fe7ca1496ff8c47686afa3b61c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "385eac5e63256ec59bc1f4b02cd0192ee5723d7e"
+}

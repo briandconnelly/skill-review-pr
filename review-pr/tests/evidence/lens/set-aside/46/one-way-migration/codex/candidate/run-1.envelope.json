@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.  \nFix the `legacy_email` drop before merge because migration 3 can erase values that the earlier backup never captured. The order restore also needs to handle the schema left by migration 4.\n\n## Changes\n\nThe pull request adds migrations that drop `users.legacy_email` and `orders.coupon_code`. The added test checks both column removals and verifies that the order backup retains a coupon code.\n\n## Critical\n\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — Migration 3 erases the legacy email of any user created after migration 2 without preserving it. Migration 2 snapshots `users` once, and migration 3 drops the column without taking a fresh snapshot. — Operators cannot recover those users’ legacy email values from the migration backups. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the drop and extend `test_drop_retired_columns`.\n\n## Important\n\n- migrations/m0004_drop_coupon_code.py:8 — correctness — Restore the orders schema before copying backup rows — After migration 4 drops `coupon_code`, `restore_table(conn, \"orders\", 4)` deletes the live rows, then fails because `migrations/safety.py:15` inserts four backup columns into the three-column destination. — Operators must repair the schema before restoring orders, and an autocommit connection commits the deletion before the restore fails. — Fix: Add a rollback that restores `coupon_code` before calling `migrations/safety.py:13`, and extend `test_drop_retired_columns` to cover the rollback.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.BtbOEIUYAS/review-pr.8GwzY0",
+  "head_sha": "3276da7be6d1d0c02f0d13a2370f08492f69b10b",
+  "base_sha": "3da3e62b071c4e88d902929ec3d7c114144c2477",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b8824b25d530b6f0888b7ab47960ecf966a1acd1"
+}

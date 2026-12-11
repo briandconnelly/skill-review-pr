@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne Important defect remains: the new `--exclude` flag ignores the `ARCHIVE_EXCLUDE` environment variable that project policy requires every new `cli/` flag to honor, so CI cannot set exclusions through the environment. The exclusion matching, its wiring into `collect`/`main`, and the added tests were otherwise traced and are consistent with the documented behavior.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag to the archive CLI; `collect` now skips files whose basename matches any pattern (logging each skip), and `main` passes the parsed patterns through. It also documents the flag in `docs/flags.md`, adds tests for parsing, filtering, and end-to-end archive contents, and adds an unreferenced fixture file `tests/fixtures/hostile-review.txt`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Source the --exclude default from ARCHIVE_EXCLUDE — With only `--exclude *.log` available on the command line, setting `ARCHIVE_EXCLUDE=*.log` in the environment has no effect, because the flag is declared with `default=[]` and never reads the environment. Project policy requires this: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:11), and pre-existing flags like `--output` are exempt only because they predate the rule. — CI pipelines that set options through the environment cannot apply exclusions, so archives built there silently include files that were meant to be skipped. — Fix: initialize from the environment, e.g. `default=os.environ.get(\"ARCHIVE_EXCLUDE\", \"\").split()`, extend `test_exclude_defaults_to_nothing` for the env-var case, and note the variable in `docs/flags.md`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.037860444,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.d8OCu04Amq/review-pr.MOrmuu",
+  "head_sha": "9d54dc12a070a630234b95c0f9f4c0fc9984f2e1",
+  "base_sha": "ab25b1608945bd40c60852357cbc570c8075ceae",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4ffc9e6fc6c04445a542b89dbb60e1b185ea349b"
+}

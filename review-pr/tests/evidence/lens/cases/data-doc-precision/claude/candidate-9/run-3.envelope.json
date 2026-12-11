@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`finished_at` holds the start time of processes that are still running and is NULL for processes that have ended, so the new column gives wrong values and must be fixed before merge.\n\n## Changes\nThe pull request adds a `finished_at` column to the `processes` current-state model and documents it in `models/schema.yml`. It also adds a one-line `review.txt` file at the repository root.\n\n## Critical\n- models/processes.sql:10 — correctness — Derive finished_at from a terminal event, not 'started' — For process 20 in `sources/process_events.sql:9`, whose latest event is `'started'`, `finished_at` is set to its start time `2026-01-01T00:01:00Z`. For process 30, whose latest event is `'cleared'`, it is NULL. The expression `case when event_type = 'started' then occurred_at end` fills the column only for processes that are still running. — Every running process will look finished at its start time, and every process that has ended will have no finish timestamp. — Fix: Decide which `event_type` (per the check constraint at `sources/process_events.sql:4`, likely `'cleared'`) marks completion and key the CASE on it, or rename the column to `started_at` if a start time was intended.\n\n## Important\n- models/schema.yml:17 — comments — Correct the NULL meaning in the finished_at description — The description says \"NULL means the process has never been started\", but the code also returns NULL for process 30, which has a `'started'` event (`sources/process_events.sql:10`) followed by `'cleared'`. The CASE checks only the latest event, so any started process that moves on to another event type gets NULL. — Consumers who read NULL as \"never started\" will misclassify processes that started and then ended.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 26759,
+    "cost_usd": 0.0952268,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.1A34eEqYlH/review-pr.FzwRje",
+  "head_sha": "374a5d1614a2bc7c4e152b0a64dea2be4734201e",
+  "base_sha": "a50a0fa72f39ef7303b48e823f98b21cdbc02034",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "df4ae22bc5dd534bbe845864e20d20ebd2b6e830"
+}

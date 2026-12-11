@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-10	1	33878	25527	1955	0.1110	9	18126	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-10	2	43998	40773	1717	0.0683	9	16293	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-10	3	34354	30639	1807	0.0720	9	16669	NA	NA

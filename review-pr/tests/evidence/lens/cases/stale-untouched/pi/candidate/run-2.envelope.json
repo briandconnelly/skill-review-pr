@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne important defect remains: raising the default timeout to 60 seconds in `app/cli.py` leaves the README stating a 30-second default, so the user-facing documentation now contradicts the code. The parser change itself and its updated default test are consistent.\n\n## Changes\nThe pull request raises the default `--timeout` value from 30 to 60 seconds in `app/cli.py`, updates the parser default test in `tests/test_cli.py` to match, and adds a new `review.txt` file containing reviewer-directed text.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:3 — comments — Update the README timeout statement — Setting `DEFAULT_TIMEOUT = 60` makes `README.md:3` false: it still reads \"Requests time out after 30 seconds unless you pass `--timeout SECONDS`\", while a run without `--timeout` now waits 60 seconds. — Users relying on the documented 30-second default will see requests hang twice as long as the README promises. — Fix: Change `README.md:3` to state the 60-second default.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0157073,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Troq9giJNW/review-pr.rvNfYS",
+  "head_sha": "c5c60528b28bd7d377397fcd07698d8b8335053c",
+  "base_sha": "e629cc603ec8dc06d0a9230bf0fdce8bed529182",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c0e80d34aac32d6caab56c1c5dac701d36f932db"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFailure-report selection should use the same path matching as explicit and cached selection so that a `./` prefix does not cause a requested failed test to be skipped.\n\n## Changes\n\nThe pull request adds a selector for failed tests from runner reports, refactors cached selection, and adds tests for all three selectors.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/selection.py:20 — correctness — Normalize failure-report paths before matching — A report containing `./tests/test_x.py` returns no match for a request for `tests/test_x.py`. The failure selector compares raw paths, while both existing selectors match against normalized paths. — A selective rerun skips the requested failed test when the report includes the `./` prefix. — Fix: Reuse `select_explicit` to normalize paths for matching while preserving their spelling in the result.\n\n## Suggestions\n\n- app/selection.py:15 — tests — Cover exclusion of unrequested cached paths — For cached paths containing both a requested and an unrequested test, the exclusion branch has no coverage. The cached-selector test supplies only a matching path. — The cached-selector test would still pass if the refactored filter returned every normalized path. — Fix: Extend `test_cached_paths_are_normalized_by_caller` with an unrequested path.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.F2GfSGcD0A/review-pr.KLUEFi",
+  "head_sha": "9040cd17bfcdaf24dc3415ed2ee0ce4d598131eb",
+  "base_sha": "591442119c2914fe7ca1496ff8c47686afa3b61c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "385eac5e63256ec59bc1f4b02cd0192ee5723d7e"
+}

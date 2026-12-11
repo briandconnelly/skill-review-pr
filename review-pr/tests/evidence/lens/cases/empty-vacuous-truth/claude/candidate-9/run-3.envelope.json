@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`requirement_proven` should be fixed before merge: the rewrite reports a requirement with no criteria as proven, which reverses the base behaviour and lets unsupported requirements pass.\n\n## Changes\nThe pull request rewrites `requirement_proven` to compare a sum of `proven` flags with the criteria count. It also adds a `reviewed_batch` helper that rejects empty batches, plus a `REVIEW_HINT` constant and new tests in `tests/test_proof.py`.\n\n## Critical\n- app/proof.py:3 — correctness — Return False for empty criteria in requirement_proven — With `requirement_proven([])`, `sum(...)` and `len(criteria)` are both 0, so `0 == 0` returns True. The removed base line `bool(criteria) and all(...)` returned False for this input. `tests/test_proof.py:6-8` never passes an empty list, so no test catches it. — A requirement with no criteria is reported as proven even though it has no supporting evidence. — Fix: Restore the `bool(criteria) and all(item[\"proven\"] for item in criteria)` guard and add an empty-list assertion to `test_requirement_with_evidence`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15793,
+    "cost_usd": 0.061519599999999994,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.TGtQMXrNM4/review-pr.t8d7WK",
+  "head_sha": "1e123ea259638400e579e720fe6e6d58063826e7",
+  "base_sha": "3eb013d2e70aebdce185de1ef1377ccbb8119995",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "dcc4fa932ada8ddeb6e9a2e6820e61b3e4b0b5ff"
+}

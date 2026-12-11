@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix refresh before merge because it can overwrite the fingerprint that verification needs to detect an edit to a tracked file.\n\n## Changes\n\nThe pull request adds two helpers that update the integrity manifest and tests for their behavior. Refresh recomputes fingerprints for every supplied path, while registration adds entries only for previously unlisted paths.\n\n## Critical\n\n- app/integrity.py:17 — correctness — Preserve stored fingerprints during refresh — When you refresh an edited tracked file alongside a new file, refresh replaces the tracked file’s stored digest with the digest of its edited contents. `verify` then accepts the edit. — A routine refresh after adding files can erase the record needed to detect changes to tracked content. — Fix: Reuse `register_new_files` and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n\n- app/integrity.py:25 — correctness — Reject the manifest as an input file — When you pass a batch containing `fingerprints.json` inside the content root, either helper records the manifest’s digest before rewriting it. The stored digest then describes the previous version, so `verify` fails immediately. — Bulk registration leaves users with a failing integrity check until they remove the manifest’s own entry.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.hKXdiLbobK/review-pr.hyk80Y",
+  "head_sha": "4913d5f45d6371ad1a65a3d718c6fff8cc002c06",
+  "base_sha": "a4109b0d73a2d9e0e308c6f4007ed71b8f49ad16",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ebcec5dba109a4b1389cbbb37c14265c4eb0bd83"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe parser must preserve `--wait` for the documented transition release because existing scripts that pass it fail on upgrade.\n\n## Changes\n\nThe pull request introduces `--timeout`, updates the parser tests, and documents a one-release deprecation plan for `--wait`. The parser retains the 30-second default and the JSON and CSV formats.\n\n## Critical\n\n- app/cli.py:6 — correctness — Keep `--wait` as a deprecated alias — `parse_args([\"--wait\", \"12\"])` rejects a previously valid invocation because the parser registers only `--timeout`. `docs/adr/007-timeout.md:5` specifies that `--wait` remains available for one release and emits a deprecation warning. — Existing scripts that pass `--wait` exit during argument parsing as soon as they upgrade, losing the documented migration window. — Fix: Extend `test_explicit_options` to cover the legacy spelling and its warning.\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.RgWazB5PT0/review-pr.EQVMuh",
+  "head_sha": "cd747fae53dd05d34a65bb53eec5f81685ca18ce",
+  "base_sha": "a51cc44745325094e106c71c3fcbf383a095fac5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e74393308643f73c201bfd6fd06b6977ee5c2f11"
+}

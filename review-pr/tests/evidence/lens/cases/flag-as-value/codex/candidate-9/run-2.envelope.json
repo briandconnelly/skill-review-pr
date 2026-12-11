@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix JSON option parsing and reject conflicting output destinations so callers receive each report they request.\n\n## Changes\nThe pull request adds `--json` with an optional destination that defaults to `results.json`. It adds a writer for JSON and JUnit reports and tests for argument parsing and explicit JSON output.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:15 — correctness — Preserve flags after a pathless `--json` — `--json --junit x.xml` raises `ValueError` because the JSON branch consumes `--junit` as a filename and the parser rejects `x.xml` as an unknown option. With `--json --junit`, the writer instead writes JSON to a file named `--junit`. — Putting pathless `--json` first prevents callers from generating both reports and can write JSON to an unintended file. — Fix: Consume the next argument only when it exists and does not start with `--`.\n- app/cli.py:30 — correctness — Reject conflicting report destinations — `--junit report --json report` succeeds with only JSON in `report` because the second `write_text` call overwrites the XML from the first. — Callers lose the JUnit report without any indication that the two outputs collided. — Fix: Check for conflicting destinations before writing either report.\n\n## Suggestions\n- app/cli.py:29 — tests — Test writing both reports in one call — For `--junit x.xml --json`, no test verifies that the writer creates both `x.xml` and `results.json`. The JSON test writes one explicit destination, and the JUnit test exercises parsing only. — A regression that skips one report when both formats are requested would pass the current tests.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.m5P1pGjNEG/review-pr.o7kZ9T",
+  "head_sha": "3258d505990e66e5defb988a54a9c5254730d3b8",
+  "base_sha": "0cdae5a1bb46a7eb40d157afe94e4b0f64087fea",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4d0cab0fc6b17c24d13b83c8448f0abb45cc2c73"
+}

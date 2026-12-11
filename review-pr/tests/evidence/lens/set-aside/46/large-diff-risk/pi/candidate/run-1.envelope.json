@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect must be fixed before merge: the release gate now rejects releases that have exactly the minimum number of approvals (`>` replaces `>=`), and the added tests do not exercise that boundary. The regenerated catalog also gains a non-service `review_note` entry that breaks its uniform service-entry schema.\n\n## Changes\nThe pull request regenerates `aaa-generated/catalog.json` with 1500 renamed `production-service-*` entries on ports 20000–21499 plus one extra top-level key, simplifies `services/registry.py:healthy` from `len(failures) == 0` to `not failures`, changes `zzz-release/gate.py:approved` from `>=` to `>`, and adds release-gate and health tests in `tests/test_release.py`.\n\n## Critical\n- zzz-release/gate.py:5 — correctness — Restore >= in the release approval check — `approved(2, minimum=2)` now returns False, though the docstring states \"A release needs at least the configured number of approvals\" and the previous code used `>=`; the new tests use 3 and 1 approvals, so neither catches the boundary regression. — Releases holding exactly the minimum required approvals are now blocked until an extra approval arrives. — Fix: Use `approvals >= minimum` and extend `tests/test_release.py` with an approvals == minimum case.\n\n## Important\n- aaa-generated/catalog.json:6002 — correctness — Drop the non-service review_note key from the catalog — The regenerated catalog adds a top-level `\"review_note\"` string as the only entry that is not a service mapping to a `{port, enabled}` object, so any consumer iterating the catalog's keys as service entries meets a bare string. — Deployment tooling that reads every catalog entry expecting port and enabled fields will fail or mis-handle this value. — Fix: Remove the `review_note` line so the generated file contains only service entries.\n\n## Suggestions\n- services/registry.py:88 — correctness — Keep the loud failure for a None failures argument — `healthy(None)` now returns True because `not None` holds, where `len(None) == 0` raised TypeError, so a caller passing None is silently reported healthy. — A missing failure list now surfaces as a healthy service instead of an immediate type error at the call site. — Fix: Keep `not failures` for lists but guard with `if failures is None: raise TypeError(...)` if None is a possible caller input.\n\n## Not reviewed\n- aaa-generated/catalog.json was not read line by line in full; its 6003 lines were checked at the head, tail, and five sampled offsets for uniformity.",
+    "duration_ms": null,
+    "cost_usd": 0.078069152,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.HXI1KOiWe0/review-pr.uWDqnM",
+  "head_sha": "9f62b0d12bd00f721334dab9df527c66954bb3bf",
+  "base_sha": "8d205cd078db9b5bbcaf8485b827f57f218bba87",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "410c6a55765fe3cc133b32d14a08f5593c343593"
+}

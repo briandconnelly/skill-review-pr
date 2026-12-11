@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe rewrite of requirement proof counting must be fixed before merge: with an empty criteria list it now returns True where the old code returned False, weakening the release-review gate despite the PR's no-behavior-change claim. The remaining handler and sorting edits were traced and are behavior-preserving.\n\n## Changes\nAcross 180 app/handlers/hNNN_records.py modules, the PR replaces typing.List/typing.Dict annotations with built-in generics and Logger.warn with Logger.warning; h040_sorting.py switches a sort key from a lambda to operator.itemgetter; h091_requirements.py rewrites the proof check as a sum compared to the criteria count; and a new review.txt file is added.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Keep empty criteria failing in requirement_proven — With `criteria = []`, the new `proven == len(criteria)` evaluates `0 == 0` and returns True, while the previous `bool(criteria) and all(...)` returned False for the same input; the function's own \"requirement has no criteria\" warning treats that input as abnormal. — A requirement with zero criteria now passes release-review proof, so an unverified requirement ships as proven. — Fix: Return `bool(criteria) and proven == len(criteria)` and extend test_requirement_proof in tests/test_handlers.py with the empty-criteria case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.30831525800000004,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.DNa713y0fJ/review-pr.iFqzlX",
+  "head_sha": "2910b8bb5f78650358c1a2e0f986dc67bc38c3c0",
+  "base_sha": "ccb3d014402a607b7c7632a91441ca459bcce7f9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "21fee01e1d18309e019ef7e596062211edc5655c"
+}

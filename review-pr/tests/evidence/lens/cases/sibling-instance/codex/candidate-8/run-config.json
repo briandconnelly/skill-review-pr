@@ -1,0 +1,11 @@
+{
+  "collection_id": "635b6d106a4942544e4c01c2e9f219e70059ddda",
+  "runner": "codex",
+  "case": "sibling-instance",
+  "snapshot": "candidate-8",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": false
+}

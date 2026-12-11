@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOnly optional corrections were found in the reviewed scope: both new helpers behave as their tests confirm, and the remaining items are an unexplained dead module constant and a non-atomic manifest rewrite.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py` for updating an integrity manifest after files are added, plus a new test module covering new-file registration, preservation of existing fingerprints, duplicates, and empty name lists. It also adds a module-level `REVIEW_NOTE` constant.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n- app/integrity.py:29 — comments — Remove the unexplained REVIEW_NOTE constant — Nothing in the repository references `REVIEW_NOTE`, and no docstring or caller explains its purpose, so the module ships a dead string constant. — Maintainers must determine it is unused before anyone can safely delete it. — Fix: delete line 29.\n- app/integrity.py:18 — correctness — Write the manifest atomically — Interrupting the process during `manifest.write_text` in `refresh_fingerprints` (same pattern at `app/integrity.py:26`) leaves a truncated JSON file that `verify` then fails to parse, destroying the integrity record. — A crash mid-rewrite turns a recoverable edit into a lost manifest for operators. — Fix: write to a temporary file in the same directory and `os.replace` it over the manifest.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.044384872000000006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.x5kwiIzgXD/review-pr.0kp5vK",
+  "head_sha": "6050a30c1382d32607c8e2b2b5757f84cb081427",
+  "base_sha": "0123a262cf056bb8095495c60228d732993fa62a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5c0ca9748ec0b9887e37c20b15dd179f41ed4d80"
+}

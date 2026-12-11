@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix failure-report selection so a `./` prefix cannot cause a requested failed test to be skipped.\n\n## Changes\n\nThe pull request adds selection from a runner’s failure report, refactors cached selection, and adds tests for all three selectors.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/selection.py:20 — correctness — Normalize failure-report paths before matching — When the report lists `./tests/test_x.py` and the request names `tests/test_x.py`, `select_failures` returns an empty list. It compares the raw report path, while `select_explicit` normalizes the path before matching. — A rerun skips the requested failed test when the runner reports its path with a `./` prefix. — Fix: Reuse `select_explicit` to preserve the report’s path spelling and extend `test_failure_report_selection`.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.qX4nuOl3Oi/review-pr.7eRN3z",
+  "head_sha": "825533ae66b6a139db25f248f5bb3af13b5d597a",
+  "base_sha": "c17a7530ef336b66ad1681d0fbac5a773544bdc8",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8c352bc07776942af2ab82b5ee6caa6f8f256eef"
+}

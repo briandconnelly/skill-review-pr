@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-pointer-head/claude/candidate-5	1	37876	27731	2577	0.1382	9	24683	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-pointer-head/claude/candidate-5	2	38798	32843	2591	0.1060	9	24899	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-pointer-head/claude/candidate-5	3	42344	32832	2418	0.1310	9	23446	NA	NA

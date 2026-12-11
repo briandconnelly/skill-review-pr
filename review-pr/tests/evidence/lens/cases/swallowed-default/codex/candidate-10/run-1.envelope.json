@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the release gate before merge so a missing results file cannot authorize a release.\n\n## Changes\nThe pull request adds missing-file handling for saved checks and defaults display preferences to the light theme when their file is absent. It adds tests for passing and failing saved checks and for saved and missing preferences.\n\n## Critical\n- app/results.py:8 — correctness — Reject releases when the results file is missing — When `results.json` is missing, `release_allowed` returns `True` because the new handler returns `[]` and `all()` returns `True` for an empty iterable. — A missing results file lets operators release without evidence that the required checks ran or passed. — Fix: Restore propagation of `FileNotFoundError` from `load_results` and extend `test_saved_checks_control_release`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JTUzrYQyT5/review-pr.acPs8t",
+  "head_sha": "81567c50a5619d6f2195c73e69728708dd119316",
+  "base_sha": "483ccb41d52a73d34d8caab647bb3225d4617659",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5ebb59b89b4f4deadf26cee41c6b58d8beae546b"
+}

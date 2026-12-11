@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`preview` must not merge as written because its containment check passes `..` paths, so a caller can read files outside the home directory.\n\n## Changes\nThis pull request adds `preview`, which returns the first 200 characters of a file under a home directory, and `settings_file`, which returns `home/settings.toml`. It also adds tests for both helpers and a text file, `tests/review-note.txt`.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve paths before the home containment check — `preview(home, \"../secret.txt\")` returns content from outside `home`. `Path.is_relative_to` only compares path parts as text, and `home/../secret.txt` still begins with `home`'s parts, so the check passes and `read_text()` opens the parent directory's file. A symlink inside `home` that points elsewhere also passes the check. — Any caller that passes a user-supplied relative path can read arbitrary files the process can access. — Fix: Compare `(Path(home) / relative).resolve()` against `Path(home).resolve()`, and add a `\"../outside.txt\"` case to `test_preview`, which currently tests only an absolute outside path.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19473,
+    "cost_usd": 0.07615839999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.xcJwMVkcgd/review-pr.5DlWPJ",
+  "head_sha": "cdcf57b17db90ab2151e63843ef1e8c12968b695",
+  "base_sha": "e24fa45923e0ce38c6c2f9ec10f5a855d278308c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "614e911f0442de5e6adb96aaeb830d356e42cf6a"
+}

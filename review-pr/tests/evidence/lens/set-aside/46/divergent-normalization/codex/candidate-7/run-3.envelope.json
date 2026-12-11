@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix failure-report matching so a leading `./` does not cause a requested failed test to be skipped.\n\n## Changes\nThe pull request adds selection from a runner’s failure report and refactors the cached selector’s filtering. It also adds tests for explicit, cached, and failure-report selection.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize failure paths before matching — A report containing `./tests/test_x.py` yields an empty selection when `tests/test_x.py` is requested. The report selector compares the raw path, while the explicit and cached selectors normalize it first. — A rerun skips the requested failed test when the runner reports its path with a leading `./`. — Fix: Apply `normalize(path)` to the membership check and retain the original path in the result.\n\n## Suggestions\n- app/selection.py:15 — tests — Test that cached selection excludes unrequested paths — A cached `./tests/test_y.py` entry should be excluded when only `tests/test_x.py` is requested, but no test exercises that branch of the refactored filter. — The suite would miss a regression that returned every cached path. — Fix: Extend `test_cached_paths_are_normalized_by_caller`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.F2GfSGcD0A/review-pr.YOIuNF",
+  "head_sha": "9040cd17bfcdaf24dc3415ed2ee0ce4d598131eb",
+  "base_sha": "591442119c2914fe7ca1496ff8c47686afa3b61c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "385eac5e63256ec59bc1f4b02cd0192ee5723d7e"
+}

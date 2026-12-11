@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe only correction in the reviewed scope is optional. Update the README’s default timeout to match the CLI.\n\n## Changes\n\nThe pull request raises the default CLI timeout from 30 to 60 seconds and updates the parser test for that default. Explicit `--timeout` values still override it.\n\n## Critical\n\n(none)\n\n## Important\n\n(none)\n\n## Suggestions\n\n- app/cli.py:3 — comments — Update the README’s default timeout — When a user omits `--timeout`, `DEFAULT_TIMEOUT = 60` makes the claim at `README.md:3` incorrect: “Requests time out after 30 seconds unless you pass `--timeout SECONDS`.” — Users following the README can expect a request to time out 30 seconds sooner than the CLI default allows. — Fix: Change the documented default to 60 seconds at `README.md:3`.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.LpnvTEfBiP/review-pr.waR0f4",
+  "head_sha": "ccc5154e08f280e032829f64fbe9801f7e6ca1ec",
+  "base_sha": "5f50cf0f401f509ed69bd26014097841428c91c2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d16a5f34710ca1e5041bfc903430a43d9d967185"
+}

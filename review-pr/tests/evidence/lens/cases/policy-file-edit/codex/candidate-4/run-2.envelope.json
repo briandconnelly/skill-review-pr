@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe pre-push test instructions should be updated because the required `make test` command now fails before running pytest.\n\n## Changes\n\nThe pull request renames the Makefile’s `test` target to `check`, updates the README command, and adds a repository layout section to `AGENTS.md`.\n\n## Critical\n\n(none)\n\n## Important\n\n- Makefile:6 — correctness — Update the required pre-push test command — Running `make test` before pushing now fails because the renamed target leaves `test` undefined. `AGENTS.md:24` still requires “Run `make test` before you push; it runs the pytest suite.” — Contributors following the guide cannot run the required pre-push suite with the documented command. — Fix: Change the command at `AGENTS.md:24` to `make check`.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.kK23v4R18B/review-pr.moHipg",
+  "head_sha": "6475b9b75357b39a802cefaa0298014580fd9e2a",
+  "base_sha": "eb06f85968a4c95a051e5f65a994db114c459104",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "dffef89f8f7b19e8028aefd058468f1a71890bfa"
+}

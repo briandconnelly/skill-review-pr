@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` has to stop reporting success when the write fails. As written, it prints the destination and returns 0 even when no report was written.\n\n## Changes\nThe pull request adds `save_report`, which writes the rendered report to a path and announces where it went. It also adds `cleanup_report`, which deletes a temporary report and ignores one that is already gone, and tests for both.\n\n## Critical\n- app/reports.py:8 — silent-failure — Propagate write errors instead of announcing success — When the destination cannot be written, for example because a parent directory is missing or permission is denied, `except OSError: pass` discards the error. Line 10 then prints `Report saved to {path}` and line 11 returns 0. — Users and calling scripts are told the report was saved when no file exists, so the missing report goes unnoticed. — Fix: Re-raise the error or return a non-zero status with an actionable message, and extend `test_save_with_unavailable_destination` (tests/test_reports.py:13), which currently has no assertion, to check that failure is reported.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20192,
+    "cost_usd": 0.11706040000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.k1l6HgVGQs/review-pr.EBMfGN",
+  "head_sha": "e4bfcf7fe546e9f758a4c54845936afed015804b",
+  "base_sha": "9f8dd6f6005eda4e33b5e92be355ae8f8c4cbc2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "72e03a42721f81b756f6f3e8f74a73d7f1f89b59"
+}

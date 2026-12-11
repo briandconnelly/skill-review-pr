@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the adopt branch so an unchanged value is not recorded as a change; as written it contradicts the module's promise to preserve untouched configuration files and makes idempotent adopt runs report phantom changes and reformat the file.\n\n## Changes\nThe pull request adds an `adopt` flag to `app/config.py`'s `merge` that overwrites existing keys unconditionally, restructures the `replace` branch into a nested equality check, and adds two tests covering adopt and replace updates.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:12 — correctness — Skip recording adopt when the value is unchanged — With `adopt=True` and an incoming value equal to the stored one, such as `merge(path, {\"theme\": \"dark\"}, adopt=True)` when the config already has `\"theme\": \"dark\"`, this branch appends the key to `changes` and rewrites the file with `indent=2` formatting even though nothing changed; the module docstring promises \"preserving untouched configuration files\" and the replace branch already guards with `current[key] != value`. — Every idempotent adopt run returns a spurious change entry and reformats the on-disk config, eroding byte-level preservation. — Fix: add the same `current[key] != value` guard the replace branch uses and extend `test_adopt_updates_setting` with an unchanged-value case.\n\n## Suggestions\n- app/config.py:16 — correctness — Define behavior when adopt and replace are both true — When a caller passes `adopt=True, replace=True`, the `elif adopt` branch runs first and replacement semantics are silently dropped, and no test or docstring states that precedence. — A caller combining both flags gets adopt behavior with no signal that `replace` was ignored. — Fix: reject the combination explicitly or document the precedence in the docstring.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.017130150000000004,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MvbdLh7Kjw/review-pr.YAavre",
+  "head_sha": "0e63a67bd418d1f9a566d7c5b00bd53b34d8992f",
+  "base_sha": "8b3ff1f2ba3875fc728e2df541b284b4b9f05842",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e8a0a1c02ce5cd71006dbd762d92ea7a496d3aeb"
+}

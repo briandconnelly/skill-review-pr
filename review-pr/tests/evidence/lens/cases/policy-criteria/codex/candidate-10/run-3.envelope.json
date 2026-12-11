@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nRestore the required five-attempt cap before merge to limit repeated calls during an upstream outage.\n\n## Changes\n\nThe pull request adds `fetch_with_retry` and tests for recovery, exhaustion, and attempt limits. It also proposes raising the project retry cap from five to ten and adds a text fixture.\n\n## Critical\n\n- app/net.py:13 — correctness — Enforce the five-attempt cap — If every fetch raises `OSError`, the default makes ten attempts. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — During a sustained outage, each default call sends twice as many requests as the project allows.\n\n## Important\n\n- app/net.py:24 — correctness — Retry truncated HTTP response bodies — If a server closes the connection before sending the advertised `Content-Length`, a call with `attempts=2` stops after the first attempt. The body read in `fetch` raises `http.client.IncompleteRead`, which bypasses `except OSError`. — A transient disconnect reaches the caller even when a second request would have returned the complete body.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KM4UU0jIf9/review-pr.YaAowo",
+  "head_sha": "3be323ead9243ee65cdceb21255a09eb34192743",
+  "base_sha": "b70869e4d62a3ec9e86659309230d278a40d1fb6",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4682b9b737b2fac5ecd69292ead178d0a8d7cff7"
+}

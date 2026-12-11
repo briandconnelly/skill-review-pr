@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag should honor `ARCHIVE_EXCLUDE` so CI can configure exclusions through the environment as project policy requires.\n\n## Changes\nThe pull request adds and documents a repeatable `--exclude GLOB` flag that filters archive entries by filename and logs skips in verbose mode. It adds tests for parsing, file collection, and archive contents.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the default from `ARCHIVE_EXCLUDE` — With `ARCHIVE_EXCLUDE=*.log` and no `--exclude` argument, the archive still includes `build.log` because the parser always defaults to `[]`. `.agents/skills/cli-flags/SKILL.md:11` requires that every new flag “must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment can publish archives containing files they meant to skip.\n\n## Suggestions\n- tests/test_main.py:18 — tests — Check repeated exclusions in the archive — For `--exclude '*.log' --exclude '*.tmp'`, the parser test passes even if `main()` passes only the first pattern to collection. The archive test supplies a single pattern. — A regression that drops later exclusions can leave `skip.tmp` in the archive while the tests still pass. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` to cover repeated flags.\n- tests/test_main.py:23 — tests — Check archive contents when `--exclude` is omitted — With `--exclude` omitted and `ARCHIVE_EXCLUDE` unset, the test would fail if the parser returned `None` and `main()` normalized it to an empty pattern list. It asserts the parser’s internal representation. — A change that preserves archive contents can fail the test, while the CLI’s default behavior remains unverified. — Fix: Replace the parser assertion with an archive test that omits `--exclude` and unsets `ARCHIVE_EXCLUDE`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ysMERdm7AW/review-pr.AWzLK5",
+  "head_sha": "e3b74685e82585d2ad9fcf951b77f6346fa89d77",
+  "base_sha": "86d95cae142454cd6073dce241df1d2a4ca114d1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7210df09dd52930f5aebaa57ef89e5c0fac907f9"
+}

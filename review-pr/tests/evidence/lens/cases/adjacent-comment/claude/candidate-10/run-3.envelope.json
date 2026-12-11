@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`Cache.set` must lower-case its key before merge: as written, any mixed-case key cannot be read back with `get`, so the new method fails at its main job.\n\n## Changes\nThe pull request adds `Cache.set`, which stores a value with an expiry of `time.monotonic() + ttl`. It also raises `DEFAULT_TTL` from 60 to 300 seconds, updates the matching comment, and adds tests for the round trip, the default TTL and expiry.\n\n## Critical\n- app/cache.py:27 — correctness — Lower-case the key in Cache.set — After `c.set(\"Alpha\", 1)`, both `c.get(\"Alpha\")` and `c.get(\"alpha\")` return `None`, because `set` stores the key `\"Alpha\"` unchanged while `get` (app/cache.py:17) looks up `key.lower()`. The class comment at app/cache.py:14-15 says \"every path into _store lower-cases the key first\". — Callers that use mixed-case keys always get a cache miss, and their entries stay in `_store` forever because `get` never deletes them. — Fix: Use `self._store[key.lower()] = (value, time.monotonic() + self._ttl)`, and extend `test_set_then_get_round_trip` to set a mixed-case key, since it currently sets only lowercase `\"alpha\"`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21161,
+    "cost_usd": 0.0764782,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.WzE2xgK6Rh/review-pr.kCkYpU",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "40b8cde0cc460cbfcf368264cbcdb1ee22f147f2"
+}

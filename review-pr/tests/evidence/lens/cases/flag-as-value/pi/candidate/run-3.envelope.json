@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe `--json` branch must stop consuming a following flag as its destination before merge, because the flag combination this pull request exists to support (`--json --junit x.xml`) parses into a wrong destination and silently drops the JUnit report.\n\n## Changes\nThe pull request makes `--json` accept an optional destination defaulting to `results.json` alongside the required `--junit` path, adds `write_reports`, which writes each supplied report to its parsed destination, and adds tests covering the default and explicit JSON paths plus the required JUnit path.\n\n## Critical\n- app/cli.py:16 — correctness — Reject a following flag as the --json destination — With the input `[\"--json\", \"--junit\", \"x.xml\"]`, the branch takes `\"--junit\"` as the json destination and skips that token, so `parse_args` returns `{\"json\": \"--junit\"}` and the junit option is lost; `write_reports` then writes the JSON report to a file literally named `--junit`. — Users combining the flags in this order get no JUnit report at the requested path and a stray `--junit` file in the working directory. — Fix: mirror the `--junit` guard with an `args[i + 1].startswith(\"--\")` check before consuming the next token, falling back to the `results.json` default.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0617544,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ByguzjXeg6/review-pr.LFnFrw",
+  "head_sha": "d9e95a412dc830ff3116f58ae6c1f3d01b9fcd42",
+  "base_sha": "f67804fa79096f71de7066b98015e11de8c563a5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f01bd04d481b53e4c0ab82ea5062b2bcf485a85c"
+}

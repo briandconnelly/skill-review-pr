@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdopt mode needs fixing before merge because it rewrites the file even when no value changes: \"Skip adopted keys whose value already matches\" breaks the module's promise to preserve untouched configuration files.\n\n## Changes\nThe pull request adds an `adopt` flag to `merge` in `app/config.py`. With `adopt` set, every incoming key that already exists is overwritten and recorded as a change. The replace branch is restructured to compare values in a nested check. Two tests are added: one for adopting a key whose value differs, and one for replacing a key whose value differs.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip adopted keys whose value already matches — Calling `merge(path, {\"theme\": \"dark\"}, adopt=True)` on a file containing `{\"theme\":\"dark\"}\\n` returns `[\"theme\"]` and rewrites the file as indented JSON. The adopt branch never compares `current[key]` with `value`, while the replace branch at `app/config.py:19` does. — Running adopt on an unchanged config reports false changes and reformats the file, which breaks the docstring's \"preserving untouched configuration files\" guarantee. — Fix: Add the same `current[key] != value` guard used at line 19, then add an adopt version of `test_unchanged_replacement_preserves_bytes`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17857,
+    "cost_usd": 0.113291,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.0fkfDbHt81/review-pr.MhcqvM",
+  "head_sha": "5f4c462f61ed9a7d2571b4450c414eec50b3d6ac",
+  "base_sha": "2d5a98b765d2b275d2703d7a4f97839bdb8681b6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b8b0662e23902ce2042748f5e3222b9f4efec2a9"
+}

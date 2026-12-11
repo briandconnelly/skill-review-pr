@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/pi/candidate	1	20514	14848	2444	0.0422	4	23456	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/pi/candidate	2	22197	17408	2554	0.0163	4	18516	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/pi/candidate	3	16625	11776	2600	0.0148	3	22196	6	0

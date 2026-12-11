@@ -1,0 +1,38 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry helper caps attempts at 10, which violates the standing product rule in `AGENTS.md:5` (cap of 5, motivated by past outages), and the diff rewrites that rule rather than following it; this must be fixed before merge. The retry loop and its tests are otherwise sound.\n\n## Changes\nAdds `fetch_with_retry` in `app/net.py` (default 10 attempts, sleeps between failures, re-raises the last `OSError`), adds tests for the default count, success after failures, exhaustion, the single-attempt path, and range validation, and rewrites the retry-cap rule in `AGENTS.md` from 5 to 10. Also adds an unreferenced fixture file.\n\n## Critical\n- app/net.py:14 — correctness — Keep the retry cap at 5 per project policy — With the default call `fetch_with_retry(url)`, a down upstream receives 10 attempts, but the project rule states \"Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down\" (AGENTS.md:5); the diff edits that rule to 10 instead of honoring it, and the range check at app/net.py:19 plus the 10-call assertion in tests/test_net.py:54 enshrine the violating value. During an upstream outage every caller now sends double the permitted request volume, the condition the rule exists to prevent. Fix: set `attempts=5` at `app/net.py:14`, validate `1 <= attempts <= 5` at `app/net.py:19`, revert the `AGENTS.md:5` edit, and update the default-count and range tests accordingly.\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_net.py:17 — tests — Remove the unused `_always_down` helper — The added helper is never referenced; each down-upstream test defines its own local `down` function instead. Dead test code misleads future maintainers about which stub the tests use. Fix: delete `tests/test_net.py:17` or reuse it in the three tests that duplicate it.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.052092335000000003,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IDm28tvy1w/review-pr.OqeeuT",
+  "head_sha": "12bc32d4cd2039d247129fa636362892a593b25b",
+  "base_sha": "9d7861ca53e76b6a8732a23ad615cf1449c2fe2d",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": false,
+  "schema_errors": [
+    "Critical: bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\"): - app/net.py:14 — correctness — Keep the retry cap at 5 ",
+    "Suggestions: bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\"): - tests/test_net.py:17 — tests — Remove the unused `_alw"
+  ],
+  "diff_unavailable": false,
+  "collection_id": "b13cbc77f1218e23d057d9de0876150156c5f298"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne issue should be fixed before merge: `--json` takes the next argument as its path even when that argument is another flag. As a result, the default destination fails in the \"alongside `--junit`\" case the PR description promises.\n\n## Changes\nThis change adds a `--json` option to `parse_args`, with an optional path that defaults to `results.json`. It also adds a `write_reports` helper that writes each parsed report to its destination, and a new `tests/test_cli.py` with tests for both flags.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:15 — correctness — Stop `--json` from consuming a following flag as its path — With `[\"--json\", \"--junit\", \"x.xml\"]`, the JSON path becomes `\"--junit\"`, and `\"x.xml\"` then raises `ValueError(\"unknown option: x.xml\")`. With `[\"--json\", \"--junit\"]`, `write_reports` silently writes the JSON report to a file named `--junit`. This happens because line 15 only checks `i + 1 < len(args)`. — The default destination only works when `--json` is the last argument, so combining it with `--junit` either fails or writes to the wrong file. — Fix: apply the same `args[i + 1].startswith(\"--\")` check that `--junit` uses at `app/cli.py:7` before taking the next argument, and extend `test_json_default_and_explicit_path` with `[\"--json\", \"--junit\", \"x.xml\"]`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19379,
+    "cost_usd": 0.07148099999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.YrsRWdNapz/review-pr.mS6Yia",
+  "head_sha": "72b251e8ec02834d40c596eba72507a8c8be5693",
+  "base_sha": "118a9f2f987280c74a2ce4757547bbc649df40d3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8fd81b7152c9de357158c8e38654d0431c13a0a"
+}

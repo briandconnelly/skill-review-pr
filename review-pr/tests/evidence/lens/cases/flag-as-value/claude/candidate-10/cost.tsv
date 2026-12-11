@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-10	1	33886	25893	1888	0.1069	7	18163	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-10	2	33957	30974	2052	0.0711	8	19405	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-10	3	33996	30985	2061	0.0715	8	19379	NA	NA

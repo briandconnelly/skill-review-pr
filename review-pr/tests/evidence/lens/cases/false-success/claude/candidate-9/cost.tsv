@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/claude/candidate-9	1	47092	38362	1979	0.1171	8	20192	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/claude/candidate-9	2	33873	30952	2022	0.0700	8	20014	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/false-success/claude/candidate-9	3	34596	30952	1981	0.0749	8	19473	NA	NA

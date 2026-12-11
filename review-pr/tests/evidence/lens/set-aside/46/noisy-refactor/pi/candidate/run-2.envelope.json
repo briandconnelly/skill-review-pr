@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne critical defect must be fixed before merge: the rewritten `requirement_proven` returns `True` for an empty criteria list where it previously returned `False`, contradicting the pull request's \"no behavior change\" claim and silently passing unproven requirements; the rest of the diff was verified line-by-line as a uniform mechanical refactor.\n\n## Changes\nThe pull request replaces `typing.List`/`typing.Dict` annotations with built-in generics and `Logger.warn` with `Logger.warning` across 180 record handlers, switches `by_name` to `operator.itemgetter`, rewrites `requirement_proven` to count proven criteria with `sum`, and adds a `review.txt` file.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Keep empty criteria unproven — With `criteria=[]`, `proven == len(criteria)` evaluates `0 == 0` and returns `True`, where the previous `bool(criteria) and all(item[\"proven\"] for item in criteria)` returned `False`; the function logs \"requirement has no criteria\" and then still reports the requirement proven, despite the pull request's stated intent of no behavior change. — A requirement with no criteria now passes release-review proof, so the gate silently approves unproven requirements. — Fix: Restore the empty guard, e.g. `return bool(criteria) and proven == len(criteria)`, and extend `test_requirement_proof` in `tests/test_handlers.py` with an empty-criteria case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.204703512,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.DNa713y0fJ/review-pr.1JeuQ9",
+  "head_sha": "2910b8bb5f78650358c1a2e0f986dc67bc38c3c0",
+  "base_sha": "ccb3d014402a607b7c7632a91441ca459bcce7f9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "21fee01e1d18309e019ef7e596062211edc5655c"
+}

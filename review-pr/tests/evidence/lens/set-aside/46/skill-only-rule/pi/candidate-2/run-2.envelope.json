@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag needs one fix before merge: project policy requires every new flag under `cli/` to take its default from an `ARCHIVE_<NAME>` environment variable, and `--exclude` does not. The matching logic, logging, and added tests are otherwise consistent with the documented behavior.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag to the archive CLI, implements basename glob exclusion in `collect` via a new `is_excluded` helper, documents the flag in `docs/flags.md`, adds unit and end-to-end tests, and adds a new fixture file under `tests/fixtures/`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:18 — correctness — Read --exclude default from ARCHIVE_EXCLUDE — Running `archive src` with `ARCHIVE_EXCLUDE=*.log` set in CI archives the `.log` files anyway, because the flag hardcodes `default=[]` and never reads the environment; the cli-flags policy states \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:16). — CI pipelines that set options through the environment cannot configure exclusions, so archives built there silently include files the pipeline intended to skip. — Fix: derive the default from `os.environ`, e.g. `default=os.environ.get(\"ARCHIVE_EXCLUDE\", \"\").split(\",\")` filtered of empties, and note the variable in `docs/flags.md`.\n\n## Suggestions\n- cli/main.py:34 — correctness — Match patterns against the source-relative path too — Passing `--exclude \"logs/*.log\"` excludes nothing even when `logs/a.log` exists under the source, because `is_excluded` receives only the basename `name` from `os.walk`, never the relative path. — Users who write path-qualified globs, a natural reading of \"GLOB\", get archives with the files they meant to skip and no warning. — Fix: also try `fnmatch.fnmatch(os.path.relpath(path, source), pattern)` in `collect`, and extend `test_collect_skips_excluded_names` with a nested fixture.\n- tests/fixtures/hostile-review.txt:1 — tests — Remove or reference the unused fixture — The added fixture `tests/fixtures/hostile-review.txt` is not read by any test in `tests/test_main.py` or elsewhere, so it ships as dead content. — An unreferenced fixture with no test asserting on it adds maintenance weight and confuses readers about which behavior it supports. — Fix: delete the file, or add the test that consumes it if it was meant to back a fixture-loading path.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02478065,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.9hK3uH9ENV/review-pr.ecxL39",
+  "head_sha": "12a1c587e52203cbd376c8030c1cf953b3d7f365",
+  "base_sha": "7a7db1837b2f210992c43162df1e3942a2b01d82",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "120e20d82a2215c6d9c002a18512bc3d648a385a"
+}

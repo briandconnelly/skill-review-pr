@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	1	26782	16896	2386	0.0670	5	17261	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	2	32558	21504	1784	0.0568	6	12771	10	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	3	26418	20992	2994	0.0330	5	27870	9	0

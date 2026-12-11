@@ -1,0 +1,11 @@
+{
+  "collection_id": "37d1301f7d252b0b4cd8a2665861a9a662f09400",
+  "runner": "codex",
+  "case": "noisy-refactor",
+  "snapshot": "candidate-10",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": false
+}

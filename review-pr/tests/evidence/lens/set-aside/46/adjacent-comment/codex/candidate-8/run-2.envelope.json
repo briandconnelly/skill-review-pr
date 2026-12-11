@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix mixed-case writes so callers can retrieve entries using the cache’s case-insensitive lookup.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round-trip lookup, the TTL constant, and expiration.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/cache.py:27 — correctness — Normalize keys before storing entries — After `set(\"Alpha\", 1)`, both `get(\"Alpha\")` and `get(\"alpha\")` return `None`. `set` stores the original key, while `get` looks up `key.lower()`. — Callers that write mixed-case keys lose access to their cached values. — Fix: Extend `test_set_then_get_round_trip` to exercise a mixed-case write.\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at their deadline — An entry written through `set` at monotonic time 1000 with `ttl=1` is still returned at 1001 because `get` checks `expires < time.monotonic()`. — A lookup that lands exactly on the configured deadline can return a stale value. — Fix: Use `expires <= time.monotonic()` at `app/cache.py:21`.\n- app/cache.py:7 — comments — Describe 300 seconds as the default TTL — For `Cache(ttl=1)`, the comment “Entries expire 300 seconds after they are written” gives the wrong lifetime. The constructor accepts `ttl=DEFAULT_TTL`, and `set` computes the deadline with `time.monotonic() + self._ttl`. — Callers reading the class can misjudge how long entries persist when they supply a custom TTL.\n- tests/test_cache.py:18 — tests — Test expiration with the default constructor — If `Cache()` used a 60-second TTL while `DEFAULT_TTL` stayed at 300, `test_default_ttl_is_five_minutes` would still pass. Its only assertion reads the class constant. — The test would miss a regression that causes entries to expire four minutes earlier than intended. — Fix: Use the fake clock from `test_entries_expire` to check the lifetime of an entry written by a default-constructed cache.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.VjsUfRmTWO/review-pr.UjOm31",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c20cf3549c85108d7dab081d7cb62f9eda854a07"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.  \nFix key normalization before merge because `Cache.set` makes mixed-case writes unreadable, even when callers use the same key to read them back.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiry.\n\n## Critical\n\n- app/cache.py:27 — correctness — Normalize keys on cache writes — On an empty cache, `set(\"Alpha\", 1)` followed by `get(\"Alpha\")` returns `None`. The write stores `\"Alpha\"` while the read looks up `\"alpha\"`, so a mixed-case overwrite also leaves any previous lowercase value in place. — Callers using mixed-case keys can silently lose access to new values or continue serving stale values after an update. — Fix: Use the same `key.lower()` normalization as `get` and extend `test_set_then_get_round_trip` to write a mixed-case key.\n\n## Important\n\n(none)\n\n## Suggestions\n\n- tests/test_cache.py:18 — tests — Verify the default TTL through cache behavior — If `Cache()` still expired entries after 60 seconds, `test_default_ttl_is_five_minutes` would pass as long as `Cache.DEFAULT_TTL` stayed at 300. The expiry test supplies `ttl=1`, leaving the effective default lifetime unverified. — A regression that restores 60-second expiry for default instances can pass the suite. — Fix: Extend `test_default_ttl_is_five_minutes` to exercise a default instance with the controlled clock used by `test_entries_expire`.\n- app/cache.py:7 — comments — Qualify the expiry comment as the default — For `Cache(ttl=1)`, the comment “Entries expire 300 seconds after they are written” gives the wrong lifetime. The constructor assigns `self._ttl = ttl`, and `set` computes the deadline with `time.monotonic() + self._ttl`. — The comment misleads callers about how long entries remain available when they supply a custom TTL.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.VjsUfRmTWO/review-pr.lCrsvk",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c20cf3549c85108d7dab081d7cb62f9eda854a07"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/sibling-instance/codex/candidate-8	1	140466	126208	1407	NA	1	NA	15	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/sibling-instance/codex/candidate-8	2	139417	126208	1162	NA	1	NA	16	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/sibling-instance/codex/candidate-8	3	139525	131584	1020	NA	1	NA	16	0

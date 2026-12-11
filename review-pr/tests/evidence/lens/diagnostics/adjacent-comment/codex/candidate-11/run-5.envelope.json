@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix mixed-case writes before merge because `Cache.set` can silently store a value that `Cache.get` cannot retrieve.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiry with a custom TTL.\n\n## Critical\n- app/cache.py:27 — correctness — Normalize cache keys on write — After `set(\"ALPHA\", 1)` on an empty cache, `get(\"ALPHA\")` returns `None` because `set` stores `\"ALPHA\"` and `get` looks up `\"alpha\"`. — Callers using mixed-case keys can lose access to values they just wrote. — Fix: Store the entry under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Important\n- tests/test_cache.py:18 — tests — Test expiry through a default cache instance — A regression that gives `Cache()` a 60-second TTL while leaving `Cache.DEFAULT_TTL` at 300 would pass this test. The expiry test constructs `Cache(ttl=1)`. — The tests would miss a return to early eviction for callers that use the default TTL. — Fix: Extend `test_default_ttl_is_five_minutes` to verify expiry through `Cache()` with a controlled clock.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IpL8bId0F4/review-pr.ZO3nfd",
+  "head_sha": "a7b90e644f512c9f591565111deb07f6308fa0fb",
+  "base_sha": "0940f4f6c77ad73a0ad1acd985ff78e46c2d5982",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0e08135bb50e145b759dfc6c9f8afb117ec244cf"
+}

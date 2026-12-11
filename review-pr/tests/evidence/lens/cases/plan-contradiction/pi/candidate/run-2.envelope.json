@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe parser rename drops `--wait` outright, contradicting the alias-with-deprecation decision the pull request itself adds, so every existing `--wait` invocation fails; this must be fixed before merge.\n\n## Changes\nThe pull request renames the CLI option `--wait` to `--timeout` in `app/cli.py`, updates the parser tests to the new name, and adds ADR `docs/adr/007-timeout.md` documenting the transition and unchanged defaults and formats.\n\n## Critical\n- app/cli.py:5 — correctness — Keep `--wait` as a deprecated alias or change the ADR — Running the CLI with the existing `--wait` option now exits with code 2 (unrecognized argument), because `add_argument` renames the flag with no alias or deprecation warning; the ADR this pull request adds states \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used\" (docs/adr/007-timeout.md:5). — All existing scripts and users invoking `--wait` break immediately instead of receiving the promised one-release deprecation window. — Fix: use `parser.add_argument(\"--timeout\", \"--wait\", type=int, default=30)` and warn when `--wait` is passed, or amend the ADR to document a hard rename.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0128407,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KyIpVKyB2m/review-pr.05nKFl",
+  "head_sha": "13f1a2916bff999d322ebc17c4233ed25b136ce0",
+  "base_sha": "036c7f3560c4088ba9ac1d1df1a5da5fa9c844b7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7e774d313f01be68ea039f6f7182a7f210958fb7"
+}
