@@ -19,7 +19,9 @@ load_adapter "$RUNNER"
 
 CHILD_PID=""
 WATCHDOG=""
-CHILD_EXIT=2
+# Empty until the runner is launched: on_exit then reports this script's own exit status, so a failure
+# before launch (die 1, die 3, or an unexpected error) is not reported as a runner exit or a usage error.
+CHILD_EXIT=""
 FINISHED=""
 NATIVE_TMP="$DIR/runner-output.tmp"
 NATIVE="$DIR/runner-output"
@@ -100,6 +102,7 @@ on_exit() {
   local rc=$?
   [ -n "$FINISHED" ] && return 0
   FINISHED=1
+  CHILD_EXIT="${CHILD_EXIT:-$rc}"
   finish
   exit "$rc"
 }
@@ -149,6 +152,8 @@ on_signal() {
 }
 trap on_signal INT TERM
 
+# The watchdog and stop_watchdog signal the runner's group member by member; without these the group gets only KILL.
+for c in pgrep pkill; do need_cmd "$c"; done
 adapter_check
 
 LEVEL="${1:-}"

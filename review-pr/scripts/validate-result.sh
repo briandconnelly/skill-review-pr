@@ -40,7 +40,7 @@ END {
   # Sentinel: first bullet of Not reviewed, nowhere else. It selects which coverage line ## Summary must carry.
   nr=body["Not reviewed"]; nl=split(nr, lines, "\n"); first=""
   for (i=1;i<=nl;i++) if (lines[i] !~ /^[[:space:]]*$/) { first=lines[i]; break }
-  if (first ~ /^- DIFF-UNAVAILABLE: ./) du=1
+  if (first ~ /^- DIFF-UNAVAILABLE: [[:space:]]*[^[:space:]]/) du=1
   # Summary: required observable coverage marker plus non-empty prose.
   if (n>=1 && body["Summary"] ~ /^[[:space:]]*$/) err("Summary is empty")
   sl=split(body["Summary"], summary_lines, "\n"); first_summary=""; checked_count=0; notchecked_count=0; summary_prose=0
@@ -73,7 +73,8 @@ END {
   # A line that opens with the sentinel token, bulleted or not; a mention inside prose is not one.
   SENT="(^|\n)[[:space:]]*(-[[:space:]]+)?DIFF-UNAVAILABLE:([[:space:]]|$)"
   for (k in body) {
-    if (k=="Not reviewed") { rest=nr; sub(/^[[:space:]]*- DIFF-UNAVAILABLE: [^\n]*\n?/, "", rest); if (rest ~ SENT) err("sentinel appears more than once or not first in Not reviewed") }
+    # Only a recognized sentinel, one with a reason, is exempt; a blank-reason one is reported as misplaced.
+    if (k=="Not reviewed") { rest=nr; if (du) sub(/^[[:space:]]*- DIFF-UNAVAILABLE: [^\n]*\n?/, "", rest); if (rest ~ SENT) err("sentinel appears more than once or not first in Not reviewed") }
     else if (body[k] ~ SENT) err("sentinel outside Not reviewed: " k)
   }
   print (du ? "true" : "false")

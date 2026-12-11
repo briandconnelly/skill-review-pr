@@ -118,6 +118,11 @@ cat > "$FAKEBIN/claude" <<'EOF'
 #!/usr/bin/env bash
 if [ "${1:-}" = --version ]; then printf '%s\n' '2.1.251 (Claude Code)'; exit 0; fi
 [ -z "${FAKE_CLAUDE_LOG:-}" ] || printf '%s\n' review >> "$FAKE_CLAUDE_LOG"
+# Held until signalled, with a descendant, so a test can signal the wrapper while the runner works.
+if [ -n "${FAKE_HOLD:-}" ]; then
+  sleep 300 & echo "$! $$ $(pwd -P)" > "$FAKE_HOLD"
+  wait; exit 0
+fi
 result='## Summary
 Lenses checked: correctness, silent-failure, tests, comments.
 Fixture review completed.
@@ -139,7 +144,7 @@ Fixture change summary.
 jq -n --arg result "$result" '{type:"result",is_error:false,result:$result,total_cost_usd:0,duration_ms:1,permission_denials:[]}'
 EOF
 chmod +x "$FAKEBIN/gh" "$FAKEBIN/claude"
-for command in git jq bash sed awk grep tail pkill sleep; do
+for command in git jq bash sed awk grep tail pkill pgrep sleep; do
   path="$(command -v "$command")"
   [ -e "$FAKEBIN/$command" ] || ln -s "$path" "$FAKEBIN/$command"
 done
@@ -152,6 +157,27 @@ rc=0
 err="$("$SRC/review-pr.sh" owner/repo 2>&1 >/dev/null)" || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL: wrapper usage exit $rc"; FAIL=1; }
 grep -qF 'usage: review-pr.sh' <<<"$err" || { echo "FAIL: wrapper usage diagnostic missing"; FAIL=1; }
+
+# A TERM sent to the wrapper alone stops the runner before scratch is removed, and the envelope is still delivered (#45).
+mkdir -p "$S/signal"
+REVIEW_PR_SCRATCH="$S/signal/" FAKE_HOLD="$S/hold" "$SRC/review-pr.sh" owner/repo 12 > "$S/signal.out" 2>"$S/signal.err" &
+wrapper=$!
+waited=0
+while [ ! -s "$S/hold" ] && [ "$waited" -lt 300 ]; do sleep 0.1; waited=$((waited + 1)); done
+if [ -s "$S/hold" ]; then
+  read -r grandchild runner runner_cwd < "$S/hold"
+  kill -TERM "$wrapper"
+  rc=0; wait "$wrapper" || rc=$?
+  [ "$rc" = 143 ] || { echo "FAIL: signalled wrapper exit $rc"; FAIL=1; }
+  ! kill -0 "$runner" 2>/dev/null || { echo "FAIL: runner survived a TERM to the wrapper"; FAIL=1; kill -KILL "$runner" 2>/dev/null || true; }
+  ! kill -0 "$grandchild" 2>/dev/null || { echo "FAIL: runner descendant survived a TERM to the wrapper"; FAIL=1; kill -KILL "$grandchild" 2>/dev/null || true; }
+  [ ! -e "$runner_cwd" ] || { echo "FAIL: scratch left behind after a TERM to the wrapper"; FAIL=1; }
+  [ -z "$(find "$S/signal" -mindepth 1 -maxdepth 1)" ] || { echo "FAIL: scratch entries left: $(ls -A "$S/signal")"; FAIL=1; }
+  jq -e '.exit == 130' "$S/signal.out" >/dev/null 2>&1 || { echo "FAIL: no interrupted envelope after a TERM to the wrapper: $(cat "$S/signal.out")"; FAIL=1; }
+else
+  echo "FAIL: held runner never started: $(cat "$S/signal.err")"; FAIL=1; kill -KILL "$wrapper" 2>/dev/null || true
+fi
+: > "$FAKE_GH_LOG"
 
 out="$(TMPDIR="$S/temp/" "$SRC/review-pr.sh" owner/repo 12)"
 jq -e 'keys == ["base_sha","diff_unavailable","dir","exit","head_sha","kept","merge_base_sha","policy_changes","pr_author","pr_author_is_bot","pr_base_is_default","pr_base_ref","pr_is_draft","pr_merged_at","pr_state","review","runner","schema_errors","schema_valid","stderr_tail"]' <<<"$out" >/dev/null \

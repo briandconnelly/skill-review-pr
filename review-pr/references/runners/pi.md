@@ -7,6 +7,7 @@ The generic security and result requirements have their only normative definitio
 ## Prerequisites
 
 - PI1: The adapter requires pi 1.8.0 or newer.
+  Its model listing also needs `pgrep` to stop the listing's descendants, beside the `pgrep` and `pkill` every runner needs.
 - PI2: The supported review levels are `low`, `medium`, and `high`, passed to pi as `--thinking`.
   `xhigh` and `max` are refused before any spend: pi clamps them to what the model supports without saying so, its model listing says only whether a model thinks, and PI10 would then discard the paid review.
 

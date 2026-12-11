@@ -7,6 +7,21 @@
 - A `pi` runner (`REVIEW_PR_RUNNER=pi`) reviews through the pi coding agent CLI 1.8.0 or newer, using the exact `provider/id` model set in `REVIEW_PR_PI_MODEL`, at review level `low`, `medium` or `high`.
   It cannot confine the reviewer's file reads, does not enforce `REVIEW_PR_BUDGET` or `REVIEW_PR_MAX_TURNS`, and does not read `.pi/skills/` or pi project system prompts; see `references/runners/pi.md`.
 
+### Changed
+
+- Checkout no longer fetches a linked issue from a repository other than the one under review, since the fetch uses the reviewer's GitHub credentials; such an issue is recorded as `unavailable`.
+  Set `REVIEW_PR_CROSS_REPO_ISSUES=1` to fetch them.
+- `pgrep` and `pkill` are now listed and checked as prerequisites; a missing one stops the review with exit code 3 before the runner starts.
+- On a case-insensitive checkout, a pull request that changes a case variant of a policy file name, such as `claude.md`, is now refused instead of escaping policy isolation.
+
+### Fixed
+
+- A TERM or INT sent only to `review-pr.sh` now stops the runner and waits for it before removing the scratch directory, and the interrupted envelope is still delivered; `checkout-pr.sh` likewise lets a running clone or fetch finish before removing its partial job.
+- The result envelope now reports the script's real exit status for a failure before the runner starts, such as a missing review lens (3), instead of always reporting 2.
+- A normalized runner result must now be exactly one JSON object; a file with several documents is rejected instead of validating one review and delivering another.
+- The result validator no longer accepts a `DIFF-UNAVAILABLE` sentinel whose reason is blank.
+- A warning that GitHub CLI writes to stderr on a successful `gh pr view` no longer corrupts the pull-request metadata or reads as a moved pull-request head.
+
 ## [0.2.0] - 2026-12-05
 
 ### Changed
