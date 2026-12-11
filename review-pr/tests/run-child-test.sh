@@ -304,7 +304,7 @@ for missing in pgrep pkill; do
   NOBIN="$REVIEW_PR_SCRATCH/no-$missing"; mkdir -p "$NOBIN"
   for d in "$FAKEBIN" /usr/bin /bin; do
     for f in "$d"/*; do
-      b="${f##*/}"; [ "$b" = "$missing" ] || [ -e "$NOBIN/$b" ] || ln -s "$f" "$NOBIN/$b"
+      b="${f##*/}"; [ "$b" = "$missing" ] || [ -e "$NOBIN/$b" ] || [ -L "$NOBIN/$b" ] || ln -s "$f" "$NOBIN/$b"
     done
   done
   J="$(mkjob)"
