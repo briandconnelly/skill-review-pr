@@ -6,9 +6,6 @@ on:
 
 # `dev` holds the source and evidence; `main` holds only the runtime tree built
 # from it, so a clone of the default branch is what an install should fetch.
-# Two pushes to dev must not race: the loser's push would leave `main`, the
-# branch every install fetches, stale with no alarm and no self-heal.
-concurrency: { group: publish-runtime, cancel-in-progress: true }
 
 permissions: {}
 
@@ -33,6 +30,11 @@ jobs:
 
   publish:
     needs: checks
+    # Publishes run one at a time and are never cancelled: a cancelled
+    # publish for the dev tip would leave `main`, the branch every install
+    # fetches, stale with no alarm. Order does not matter, because the
+    # script publishes only the current dev tip and never force-pushes.
+    concurrency: { group: publish-runtime, cancel-in-progress: false }
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -46,25 +48,21 @@ jobs:
         # previous one, pushed without force, so the prior release stays
         # addressable (`main~1`). Rolling back therefore moves forward --
         # `git revert`, or a new commit whose tree is the prior release
-        # (`git restore --source=main~1 -- .` then commit). Pushing that
-        # older commit itself is non-fast-forward, and nothing here force-
-        # pushes, so it would be rejected. A missing `main` is an error, not
-        # a first publish: starting a fresh branch would orphan its history.
+        # (`git restore --source=main~1 -- .` then commit). The script skips
+        # a run whose commit is no longer the tip of dev, so rerunning an
+        # older run cannot restore its tree over a newer release. That holds
+        # only for runs whose workflow already calls the script: a rerun uses
+        # the workflow file of its original commit.
+        # The token reaches git through the environment, never argv or the
+        # clone's remote config.
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+          TOKEN: ${{ github.token }}
         run: |
           set -eu
-          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          git clone -q --branch main --single-branch "$url" "$RUNNER_TEMP/release-repo"
-          cd "$RUNNER_TEMP/release-repo"
-          git rm -rq --quiet . 2>/dev/null || true
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -R "$RUNNER_TEMP/release/." .
-          rm -f .skill-review-pr-release
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "release tree unchanged for $GITHUB_SHA; nothing to publish"
-            exit 0
-          fi
-          git commit -q -m "chore(release): runtime tree for $GITHUB_SHA"
-          git push "$url" main
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          echo "::add-mask::$GIT_CONFIG_VALUE_0"
+          bash scripts/publish-runtime.sh "$RUNNER_TEMP/release" \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
