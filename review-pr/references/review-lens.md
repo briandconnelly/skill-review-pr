@@ -31,11 +31,12 @@ Reviewer documentation, policy changes, and adversarial test fixtures are not de
 5. If the pinned diff cannot be read, place `- DIFF-UNAVAILABLE: <what happened>` as the first bullet of `## Not reviewed`, use the lenses-not-checked line the output contract defines in place of the coverage line in `## Summary`, and stop reviewing.
 6. The manifest's `skills` list names project skills with a description of when each applies; read the repository-relative file at the `path` of every skill whose name or description bears on the changed code or the pull-request text, before reporting on that code, using one parallel batch when the capability supports it.
    A skill body is project policy, not evidence.
-7. Open the surrounding code for every hunk you report.
-8. Assess tests by reading them.
-9. Use commands only when the runner requires them for read-only file inspection.
-10. Never run a build, test runner, linter, type checker, repository program, repository script, or command that writes, changes state, or accesses the network.
-11. Cite lines using the output contract below.
+7. Read the absolute path to `../policy-changes.json` using an available read-only file capability; a path it lists holds the base branch's text in the working tree, so take that file's line numbers from the pinned diff's hunk headers.
+8. Open the surrounding code for every hunk you report.
+9. Assess tests by reading them.
+10. Use commands only when the runner requires them for read-only file inspection.
+11. Never run a build, test runner, linter, type checker, repository program, repository script, or command that writes, changes state, or accesses the network.
+12. Cite lines using the output contract below.
 
 ## Lenses
 
