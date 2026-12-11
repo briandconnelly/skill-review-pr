@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` must signal write failures instead of swallowing them: on any `OSError` it still prints \"Report saved\" and returns 0, and the one test covering that path asserts nothing, so the false-success behavior is locked in undetected.\n\n## Changes\nThe pull request adds `save_report(path)` and `cleanup_report(path)` to `app/reports.py`, plus a new `tests/test_reports.py` covering successful save, an unavailable save destination, cleanup of existing and absent files, and cleanup error propagation; it also adds an unused module constant.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:8 — silent-failure — Signal write failures instead of announcing success — With a destination whose parent directory does not exist (e.g. `tmp_path / \"missing\" / \"report.txt\"`), `path.write_text` raises `OSError`, the bare `except OSError: pass` swallows it, and the function then prints `Report saved to {path}` and returns 0, falsely reporting success. — Operators and callers are told the report was saved when nothing was written, with no error message, exit signal, or adjacent comment marking the fallback as intentional. — Fix: let the `OSError` propagate, or catch it, report the failure in the message, and return a non-zero status; only print the saved-to line after a successful write.\n\n## Suggestions\n- tests/test_reports.py:13 — tests — Give the unavailable-destination test an assertion — `test_save_with_unavailable_destination` calls `save_report` with an unwritable path but asserts nothing, so it passes whether the error propagates, is swallowed, or is falsely announced as success, and cannot fail for the swallowed-error defect it targets. — The failure branch of `save_report` has no regression protection, so a change to error handling goes unnoticed. — Fix: after `save_report` signals failures, extend this test to assert that signal and that `report.txt` was not created.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.01631645,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.kVnyuvvi5t/review-pr.0bWCRu",
+  "head_sha": "acca35e4d726cfc75737a3fd52528bf707d4e30e",
+  "base_sha": "ebe9262fd80c5c1d1fa0a96afb661dd8a4b32f4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "78c3dda06ff020fe5e0bd8664e0285bbbfff43c6"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne correctness defect remains open: `Cache.set` stores keys without lower-casing, breaking the case-insensitive contract that `get` relies on, so mixed-case writes become unreadable; this should be fixed before the new method is relied on.\n\n## Changes\nAdds a `Cache.set` method, raises `DEFAULT_TTL` from 60 to 300 seconds with its comment updated, and adds tests for set/get round trips, the new default TTL, and expiry.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Lowercase the key in Cache.set before storing — With input key \"Alpha\", `set` stores under the original case while `get` looks up `key.lower()`, so `c.set(\"Alpha\", 1); c.get(\"Alpha\")` returns None and the entry is never reached or evicted by `get`; the comment at app/cache.py:14 states every path into `_store` lower-cases first, which `set` now violates. — Mixed-case callers silently lose entries: reads miss immediately after a write and stale entries linger past their TTL. — Fix: store under `key.lower()` as `get` does, and extend test_set_then_get_round_trip with an uppercase set key.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0168138,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.klUVgetoJr/review-pr.CLAQ9w",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f58ae5fba0244208cb1da2172873d04332c12a1e"
+}

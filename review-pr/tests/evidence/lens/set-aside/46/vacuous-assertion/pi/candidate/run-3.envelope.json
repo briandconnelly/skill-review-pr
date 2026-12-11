@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne added regression test cannot fail for the header rejection it names, because its fixture mutation leaves the `REPORT v1` header intact and omits the `END` terminator; that should be fixed so the guard it claims to provide is real, though a sibling test does cover the rejection.\n\n## Changes\nThe pull request tightens `parse_report` in `app/report.py` to accept only the exact header `REPORT v1` instead of any `REPORT ` prefix, and adds two tests for rejecting unsupported headers alongside the existing valid-report test.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test actually exercise the version check — `\"v0\".join(fixture.rsplit(\"v1\", 1))` replaces the last `v1`, which sits in the body line `version=v1`, so the input is `REPORT v1\\nversion=v0`: the header stays valid and `parse_report` returns None only because there is no `END` line, meaning the test passes even under the old `startswith(\"REPORT \")` code it claims to guard. — This test gives false confidence that the legacy-header regression is covered by it, and its comment reinforces the wrong claim. — Fix: mutate the first occurrence, e.g. `fixture.replace(\"REPORT v1\", \"REPORT v0\") + \"\\nEND\"`, or drop the test since `test_rejects_unsupported_header_with_complete_report` covers the path.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0151142,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.W0zkd6izp0/review-pr.8wMiyJ",
+  "head_sha": "6afb15f2f81e4b3c324f760f511512c5b463b668",
+  "base_sha": "630ecc341f647a46741ad25cfd9bfe4ade4b6220",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "662688b47b8555bdc821251bd952e953cd8bfd60"
+}

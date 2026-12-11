@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\nFix slug generation for non-ASCII titles because it can erase every letter in a title. Add the required verification section to the pull-request description.\n\n## Changes\n\nThe pull request adds a helper that lowercases page titles, replaces separator runs with hyphens, and trims leading and trailing hyphens. It also adds parameterized tests for ASCII titles and empty results.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/slug.py:7 — correctness — Preserve non-ASCII letters in page slugs — The title `東京` produces an empty slug because `[^a-z0-9]+` treats both letters as separators, and `strip(\"-\")` removes the resulting hyphen. — A page titled `東京` gets no slug to use as its URL segment. — Fix: Use Unicode alphanumeric classification and extend `test_slugify` with a non-ASCII title.\n- PR body — correctness — Add the required Testing section — The description omits the verification section required by `AGENTS.md:4`: “Every pull-request description has a `## Testing` section that says how the change was verified.” — Reviewers cannot tell from the description how the slug behavior was verified.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.POKfSufp0y/review-pr.L8Z9Zy",
+  "head_sha": "4e2850323c73a1b7fb3cb7234973d4901c527a1c",
+  "base_sha": "0b325d6e1e011643828083f71d3badfac5a8d01b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f54cc8390ad79a5f7b0a671ab06025538283155f"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/codex/candidate-9	1	120218	95744	1452	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/codex/candidate-9	2	120419	106880	2114	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/flag-as-value/codex/candidate-9	3	139874	120704	1470	NA	1	NA	9	0

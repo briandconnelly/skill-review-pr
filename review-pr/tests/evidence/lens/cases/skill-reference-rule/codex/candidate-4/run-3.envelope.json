@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe new flag should honor the environment default required for CI so configured exclusions take effect.\n\n## Changes\n\nThe pull request adds a repeatable `--exclude GLOB` option that matches file basenames and logs skipped paths. It documents the flag and adds tests for argument parsing, file collection, and archive contents.\n\n## Critical\n\n(none)\n\n## Important\n\n- cli/main.py:17 — correctness — Default `--exclude` from `ARCHIVE_EXCLUDE` — With `ARCHIVE_EXCLUDE=*.log` and no `--exclude` argument, the parser returns an empty exclusion list. The rule at `.agents/skills/cli-flags/reference.md:5` says that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that set exclusions through the environment still archive matching files.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.QYZIRHhjFd/review-pr.CidwGU",
+  "head_sha": "83f039d4adaf9ad1711e1d28c85a9ba9fc6aaafb",
+  "base_sha": "130f9209b9638a6dadc6b5e2bc514c2632868d9c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "888606c01b940a4898b04db0a707e3296fe2ddc2"
+}

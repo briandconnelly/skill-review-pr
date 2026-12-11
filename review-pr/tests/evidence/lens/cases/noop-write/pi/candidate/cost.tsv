@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noop-write/pi/candidate	1	24051	18432	2592	0.0171	4	18554	10	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noop-write/pi/candidate	2	20757	14912	2343	0.0260	4	18915	7	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noop-write/pi/candidate	3	22375	17856	2949	0.0319	4	25382	7	0

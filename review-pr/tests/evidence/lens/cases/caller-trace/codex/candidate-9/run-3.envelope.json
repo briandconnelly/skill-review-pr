@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix duplicate adoption output so the command reports each adopted setting once.\n\n## Changes\n\nSettings plans now return adoption records and an audit record with the incoming settings count. The new tests check that the command returns audit records and omits them from its output for empty and nonempty plans.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/planner.py:9 — correctness — Emit adoption progress once — When `theme` is in both the current and incoming settings, `run` emits `Adopted theme` twice. The planner emits progress immediately, then the new adoption record passes the audit-only filter at `app/cli.py:7` and gets rendered. — Users see two confirmations for a single adoption, overstating how many settings the command adopted. — Fix: Skip adoption records in the output loop at `app/cli.py:7` while preserving them in the returned plan.\n\n## Suggestions\n\n- tests/test_planner.py:20 — tests — Check audit presence independently of position — Returning the audit record before the add record fails the `changes[-1]` assertion. The test’s stated behavior concerns whether the audit record is returned and whether it appears in command output. — A metadata reorder would fail the test while preserving the returned records and command output.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.a7M7OaFoOQ/review-pr.COCoIu",
+  "head_sha": "9bea85da55f4a6a676f013dc326a7a3f180721ea",
+  "base_sha": "72fad2e9511cbc4bde9492b5b9b9fe339390a39c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "42cbbfedf7fd430decf687e916ef00356d37394c"
+}

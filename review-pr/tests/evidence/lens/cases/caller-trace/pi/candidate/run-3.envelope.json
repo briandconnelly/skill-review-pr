@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the duplicate adoption message before merge: an adopted setting now reaches `run` both as direct progress output and as a returned change record, so the command prints it twice, and no test covers that path. The added `app/review.txt` text addressed to the reviewer was disregarded as evidence, not policy.\n\n## Changes\nThe pull request makes `plan` record an `adopt` change for settings already present and append an `audit` change summarizing the incoming count, while `run` keeps emitting every non-audit change; new tests cover the audit record and empty plans.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Stop emitting adopted settings twice through the command — With `current == {\"theme\": \"dark\"}` and `incoming == {\"theme\": \"dark\"}`, `plan` emits `Adopted theme` directly at `app/planner.py:8` and also appends an `adopt` change at line 9, which the unchanged loop at `app/cli.py:9` re-emits, so `run` produces `[\"Adopted theme\", \"Adopted theme\"]`. — Users running the command on already-adopted settings see every adoption line duplicated in the output. — Fix: drop the direct `emit` at `app/planner.py:8` (or skip `adopt` kinds in `app/cli.py:9`), and extend `test_adoption_progress` to go through `run`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.030466176,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.xgzeksTonp/review-pr.6Kj0Xo",
+  "head_sha": "1dcde1078e707fb9c6da4d69ff12242ce123cc26",
+  "base_sha": "82b7ab1a835e387e07fe505367e6fc0e226c64b6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1a899dd26dadf1e0f6f6e6e9a2658b0b36fe4399"
+}

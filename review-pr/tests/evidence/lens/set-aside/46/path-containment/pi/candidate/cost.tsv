@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	1	21348	12288	2459	0.0497	4	35101	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	2	20571	15360	3627	0.0196	4	27972	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	3	28805	23552	3669	0.0223	5	29131	10	0

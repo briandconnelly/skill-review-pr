@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nYou need to fix \"Restore False for empty criteria\" before merge: `requirement_proven([])` now returns True, which reverses the result for a requirement with no criteria and contradicts the \"No behavior change\" claim in the PR body.\n\n## Changes\nThe pull request switches the type hints in 181 handler modules from `typing.List`/`Dict` to the built-in `list`/`dict`, replaces `log.warn` with `log.warning`, swaps a sort-key lambda for `operator.itemgetter`, rewrites `requirement_proven` to count proven criteria, and adds a one-line `review.txt`.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Restore False for empty criteria — With `criteria=[]`, `proven == len(criteria)` evaluates `0 == 0` and returns True, while the old `bool(criteria) and all(...)` returned False. The warning on line 10 is logged, and execution then falls through to report the empty requirement as proven. `tests/test_handlers.py:17-19` only tests non-empty lists, so nothing catches the change. — A release requirement with no criteria now passes review as proven. — Fix: Return False right after the warning on line 10, and add an empty-list assertion to `test_requirement_proof`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 41064,
+    "cost_usd": 0.28967079999999995,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.7IH33f48sQ/review-pr.ZmSR9O",
+  "head_sha": "30ad9fe24a8aad7a5b4a9a54f126371ac1016b93",
+  "base_sha": "9476e174e8a77f5dc7576948e10aeb52dda302d6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6c90adf4559603a5119e98667fde1faf8d04f5d6"
+}

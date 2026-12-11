@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe rename drops `--wait` outright, contradicting the ADR added in the same pull request, which promises one release of alias support with a deprecation warning; existing scripts using `--wait` will fail with an argparse error until the alias is implemented.\n\n## Changes\nThe pull request renames the CLI option `--wait` to `--timeout` in `app/cli.py`, updates the parser tests to match, and adds ADR 007 documenting the terminology decision, including a stated plan to keep `--wait` as a deprecated alias for one release while retaining the 30-second default and the json/csv formats.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:6 — correctness — Keep `--wait` as a deprecated alias as the ADR requires — Passing `--wait 12`, valid before this change, now exits with argparse error code 2 because the option was replaced rather than aliased, while the ADR added in this same pull request states: \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used\" (docs/adr/007-timeout.md:5). — Existing scripts and users invoking `--wait` break immediately on upgrade, contrary to the documented one-release transition window. — Fix: register the option as `parser.add_argument(\"--timeout\", \"--wait\", ...)` and emit a deprecation warning when `--wait` is used, extending `test_explicit_options` to cover the alias.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.01719675,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KyIpVKyB2m/review-pr.40FSR7",
+  "head_sha": "13f1a2916bff999d322ebc17c4233ed25b136ce0",
+  "base_sha": "036c7f3560c4088ba9ac1d1df1a5da5fa9c844b7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7e774d313f01be68ea039f6f7182a7f210958fb7"
+}

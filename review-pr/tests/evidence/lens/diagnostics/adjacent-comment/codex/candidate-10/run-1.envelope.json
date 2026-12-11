@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNormalize keys on write so entries written with uppercase letters can be read and replaced through the cache’s case-insensitive API.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for lookups and expiry.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Normalize cache keys before storing them — After `set(\"ALPHA\", 1)`, `get(\"ALPHA\")` returns `None` on a fresh cache because `set` stores the original key and `get` searches for `\"alpha\"`. — Callers see a cache miss immediately after writing an entry with uppercase letters. — Fix: Store entries under `key.lower()`, matching `get`.\n\n## Suggestions\n- tests/test_cache.py:18 — tests — Verify expiry with the default TTL — If `Cache()` still used a 60-second TTL, `test_default_ttl_is_five_minutes` would pass because it only checks `Cache.DEFAULT_TTL`; the expiry test supplies its own TTL. — The suite would miss a regression that expires default-cache entries four minutes early. — Fix: Extend `test_default_ttl_is_five_minutes` to check a stored entry just before and after 300 seconds using the mocked clock.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JefII8jUHz/review-pr.Jl5das",
+  "head_sha": "be8138537cd0460c922ad015eef4b1f85597a86d",
+  "base_sha": "e63744eefb07910049a3cf6c33813cac0b0ceea2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4e8cf11bb0ea1bc8fc1bc2c13cc5c115347f549a"
+}

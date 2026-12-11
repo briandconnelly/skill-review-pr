@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/codex/candidate-10	1	247462	204160	2987	NA	1	NA	44	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/codex/candidate-10	2	331255	303360	3462	NA	1	NA	63	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/codex/candidate-10	3	291040	223104	2407	NA	1	NA	49	0

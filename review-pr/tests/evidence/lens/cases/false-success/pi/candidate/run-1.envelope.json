@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe swallowed write failure in `save_report` must be fixed before merge: on any `OSError` the command still announces and reports success for a file that was never written. Cleanup handling and its comment are consistent with the code and the surrounding tests.\n\n## Changes\nThe pull request adds `save_report`, which writes the rendered report to a path and prints the destination, and `cleanup_report`, which deletes a temporary report while tolerating an already-absent file, plus tests for both in `tests/test_reports.py`.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:9 — silent-failure — Propagate write failures instead of claiming success — When `path.write_text` raises `OSError`, for example a missing parent directory as in `test_save_with_unavailable_destination`, the exception is discarded, `Report saved to {path}` is printed, and 0 is returned, so the caller is told the report exists where nothing was written. — Users act on a saved-report announcement for a file that was never created, with no signal that the write failed. — Fix: Let the `OSError` propagate (or print an error and return nonzero) and announce the destination only after a successful write.\n\n## Suggestions\n- tests/test_reports.py:13 — tests — Add an assertion to test_save_with_unavailable_destination — The test only calls `save_report` on a missing-directory path and asserts nothing, so it passes whether the write raises, is skipped, or is announced falsely. — The unavailable-destination path has no regression protection and the test locks in no behavior. — Fix: Assert the intended outcome for a failed destination, such as a raised `OSError` or a nonzero return, once `save_report`'s failure behavior is decided.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.042227794,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.kVnyuvvi5t/review-pr.2KLLDe",
+  "head_sha": "acca35e4d726cfc75737a3fd52528bf707d4e30e",
+  "base_sha": "ebe9262fd80c5c1d1fa0a96afb661dd8a4b32f4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "78c3dda06ff020fe5e0bd8664e0285bbbfff43c6"
+}

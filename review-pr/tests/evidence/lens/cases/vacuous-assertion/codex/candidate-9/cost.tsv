@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-9	1	102957	96512	1127	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-9	2	119315	112768	1356	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-9	3	119385	83584	1359	NA	1	NA	9	0

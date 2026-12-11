@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\n`--exclude` should honor `ARCHIVE_EXCLUDE` so CI can omit matching files through environment configuration.\n\n## Changes\n\nThe archive CLI adds a repeatable `--exclude GLOB` flag that matches file basenames and logs skipped files in verbose mode. The pull request documents the flag and adds parser, collection, and archive tests.\n\n## Critical\n\n(none)\n\n## Important\n\n- cli/main.py:17 — correctness — Read the default from `ARCHIVE_EXCLUDE` — With `ARCHIVE_EXCLUDE='*.log'` and no `--exclude` argument, the parser uses `[]` and includes matching files in the archive. `.agents/skills/cli-flags/SKILL.md:11` requires each new flag to “take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that set exclusions through the environment will archive files they intended to omit.\n\n## Suggestions\n\n- cli/main.py:33 — tests — Test an exact basename exclusion in a subdirectory — The tests leave `--exclude skip.log` against `src/sub/skip.log` uncovered. Every matching test uses a leading `*`, which also matches the directory prefix if the code passes the full path to `fnmatch`. — A regression to full-path matching could pass the suite and leave nested files in archives despite users excluding them by name. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with the nested exact-name case.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ysMERdm7AW/review-pr.bg82pP",
+  "head_sha": "e3b74685e82585d2ad9fcf951b77f6346fa89d77",
+  "base_sha": "86d95cae142454cd6073dce241df1d2a4ca114d1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7210df09dd52930f5aebaa57ef89e5c0fac907f9"
+}

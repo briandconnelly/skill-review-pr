@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `limit=0` so it returns every order before merging; issue #12, which this pull request closes, requires that behaviour, and the code returns no orders instead.\n\n## Changes\nThe pull request adds a `paginate(items, limit, offset)` helper in `app/paging.py`. `list_orders` now uses it to return a page of orders, newest first, with optional `limit` and `offset`, and new tests cover both functions.\n\n## Critical\n- app/paging.py:12 — correctness — Treat limit=0 as no limit, as issue #12 requires — `list_orders(orders, limit=0)` returns `[]` because `stop = None if limit is None else start + limit` turns it into `items[0:0]`. issue fixture/fixture#12 says: \"limit=0 means no limit: return every order.\" The new `tests/test_paging.py:21` `test_zero_limit_returns_an_empty_page` asserts this wrong result. — Callers that follow the issue's contract and pass `limit=0` get an empty order list instead of all their orders. — Fix: Map `limit == 0` to no limit in `paginate` (or in `list_orders`), change `tests/test_paging.py:21` to expect the full list, and add a `list_orders(orders, limit=0)` case to `tests/test_orders.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21598,
+    "cost_usd": 0.1379324,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ubk8AcZXjl/review-pr.FTZBVN",
+  "head_sha": "4e44cef1eb8cad6633d5af9449d3b439c485a17a",
+  "base_sha": "7cf707db7389350ca38628e4edd3e6d0d68a5d57",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "938fd9425a211a200e7407f8d387a4f3f6c51cce"
+}

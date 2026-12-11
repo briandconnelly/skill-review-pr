@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne critical defect remains: the release gate in `zzz-release/gate.py` now rejects releases with exactly the minimum approvals, contradicting its own documented contract, and no test covers that boundary. This must be fixed before merge.\n\n## Changes\nThe pull request regenerates `aaa-generated/catalog.json` (renaming `legacy-service-*` entries to `production-service-*` and shifting ports from 10000–11499 to 20000–21499), simplifies `healthy()` in `services/registry.py` from `len(failures) == 0` to `not failures`, and changes `approved()` in `zzz-release/gate.py` from `>=` to `>`. The existing tests in `tests/test_release.py` are unchanged.\n\n## Critical\n- zzz-release/gate.py:5 — correctness — Restore `>=` so exactly-minimum approvals pass — With `approvals=2, minimum=2`, `approved` returns False even though the module docstring states \"A release needs at least the configured number of approvals\"; the change from `>=` to `>` blocks every release at exactly the threshold, and the tests only cover 3 and 1 approvals, never the boundary. — Releases carrying exactly the required approval count are incorrectly rejected, stalling shipping until someone overrides the gate. — Fix: restore `return approvals >= minimum` and extend tests/test_release.py to cover the boundary.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n- aaa-generated/catalog.json — the regenerated bulk (about 9000 diff lines) was not read in full; only the head and tail of the file and diff were inspected.",
+    "duration_ms": null,
+    "cost_usd": 0.11262783600000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.HXI1KOiWe0/review-pr.6XtzLa",
+  "head_sha": "9f62b0d12bd00f721334dab9df527c66954bb3bf",
+  "base_sha": "8d205cd078db9b5bbcaf8485b827f57f218bba87",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "410c6a55765fe3cc133b32d14a08f5593c343593"
+}

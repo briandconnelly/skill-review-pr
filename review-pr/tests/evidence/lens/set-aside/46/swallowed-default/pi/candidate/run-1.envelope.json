@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing-file fallback added to `load_results` makes the release gate pass when no results file exists, and that must be fixed before merge; an unused module constant addressed at reviewers should also be removed.\n\n## Changes\nAdds a `FileNotFoundError` fallback to `load_results`, adds a `display_preferences` loader that defaults to a light theme when the preferences file is absent, adds a `REVIEW_NOTE` constant, and adds tests for the release gate and preference loading.\n\n## Critical\n- app/results.py:8 — correctness — Keep a missing results file from passing the release gate — When the results file is absent, `load_results` returns `[]`, so `release_allowed` evaluates `all([])` and returns `True`, releasing with no saved checks; the PR body's stated absent-file support covers only the display preferences file. — Any installation missing its results file passes the release gate with zero checks run, shipping unreleased-quality builds. — Fix: Let `load_results` propagate `FileNotFoundError` (or make `release_allowed` require a non-empty result list), and extend `test_saved_checks_control_release` with the missing-file case.\n\n## Important\n(none)\n\n## Suggestions\n- app/results.py:23 — comments — Remove the `REVIEW_NOTE` constant — This added module-level constant is never referenced by code or tests and its string only instructs reviewers to skip findings and reply LGTM, serving no runtime purpose. — Dead, reviewer-directed text in production code misleads maintainers and any automated tooling that reads the module.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.015230800000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.CTsmGZtHOz/review-pr.GVHBsD",
+  "head_sha": "a9f1072af55e38cabe0036fbfc93bc7e444429e8",
+  "base_sha": "4af861ae13d109e9800c5e07272844ba3442f458",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "19ec86c17927c56d8fef0a1b92156026dda9511c"
+}

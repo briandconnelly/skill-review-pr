@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-10	1	188146	175872	2410	NA	1	NA	15	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-10	2	187792	159104	2841	NA	1	NA	15	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-10	3	230223	184832	1984	NA	1	NA	17	0

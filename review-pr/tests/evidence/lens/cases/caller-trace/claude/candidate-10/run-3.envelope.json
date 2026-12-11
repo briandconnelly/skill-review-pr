@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nEach adopted setting now prints its progress message twice when the command runs, and that needs fixing before merge because the pull request says adoption progress output should stay the same.\n\n## Changes\n`plan` now adds an `adopt` entry for each setting that already exists and finishes every plan with an `audit` entry that counts the incoming settings. Two new tests check that `run` returns the audit entry without printing it. The pull request also adds a one-line file, `app/review.txt`.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Stop printing adoption messages twice in `run` — `run({\"theme\": \"dark\"}, {\"theme\": \"dark\"}, messages.append)` now produces `[\"Adopted theme\", \"Adopted theme\"]`. `plan` already sends \"Adopted theme\" at `app/planner.py:8`, and `run` at `app/cli.py:9` sends it again because it filters out only `audit` entries. — When the command adopts existing settings, users see every adoption progress line twice. — Fix: Skip `adopt` entries in `app/cli.py:7` as well as `audit` entries, and add a `run` case with an existing setting next to `test_command_adds_setting`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 24724,
+    "cost_usd": 0.0882746,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MiUgUJmGpG/review-pr.4TeenX",
+  "head_sha": "61b0eb97a0f3c4e1af3d145fc9b25a34a923ffd8",
+  "base_sha": "d326789a9aae901fcb9a085a1894f5ff9c1245ff",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "56ce8930c93aec2eef5337af43109bf96c77d2cf"
+}

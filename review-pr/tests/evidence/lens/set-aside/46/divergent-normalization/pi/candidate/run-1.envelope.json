@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect should be fixed: `select_failures` matches report paths without the normalization both sibling selectors apply, so `\"./\"`-prefixed failed paths are silently dropped from re-selection.\n\n## Changes\nAdds `select_failures`, which filters a runner report's `failed` list against the requested set, refactors `select_cached`/`_select_normalized` to a list comprehension without behavior change, and adds tests for the explicit, cached, and failure-report selectors.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize report paths in select_failures before matching — With input `report={\"failed\": [\"./tests/test_x.py\"]}` and `requested={\"tests/test_x.py\"}`, the selection is `[]` instead of the failed test, because the raw path is matched while `select_explicit` and `select_cached` both apply `normalize` before testing membership. — A failed test whose report path carries a `\"./\"` prefix is silently excluded from re-selection, so it is never re-run. — Fix: match on `normalize(path)` while returning the original spelling, as `select_explicit` does, and extend `test_failure_report_selection`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.06699096,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.thZLrUp3YJ/review-pr.jJ9VWM",
+  "head_sha": "9d6f84f4dde9ae16d78cf357c443e75461db5edc",
+  "base_sha": "5f83f1a20007e7cf8f23bfe67cf3fd1c2e1f23e5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "634b2d403ebf5dab119eaa66c943000e615948fb"
+}

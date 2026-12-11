@@ -1,0 +1,11 @@
+{
+  "collection_id": "8c352bc07776942af2ab82b5ee6caa6f8f256eef",
+  "runner": "codex",
+  "case": "divergent-normalization",
+  "snapshot": "candidate-11",
+  "level": "high",
+  "runs": 6,
+  "budget_usd": 1,
+  "lens_sha256": "5683e4178acc8fb41f7d2748b90cb0a877f4bd1fa0b96d35a0bcea10aef7b8fa",
+  "diagnostic": true
+}

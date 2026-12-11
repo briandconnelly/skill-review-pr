@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne important defect: the new criterion hint tells users to avoid the word \"shall,\" which directly contradicts the existing `require_shall=True` validator option that rejects criteria lacking \" shall \"; the hint needs to account for that option or drop the prohibition.\n\n## Changes\nThe pull request rewords the two user-facing hint strings in `app/criteria.py` (the criterion-writing hint and the bullet-prefix hint) without touching the validator logic or its tests, and adds a top-level `review.txt` containing reviewer-directed text.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — comments — Reconcile the no-\"shall\" hint with the require_shall option — The new `CRITERION_HINT` says \"without the word shall,\" but `accepts_criterion` with `require_shall=True` returns False for any criterion lacking \" shall \" (tests/test_criteria.py:21 confirms this), so a criterion written exactly as the hint instructs, such as \"- Save the result\", is rejected when that option is enabled. — Operators enabling `require_shall: true` give users guidance that guarantees validation failures they cannot explain. — Fix: make the hint conditional on the option, e.g. omit the \"shall\" prohibition when `require_shall` is enabled.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02070565,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.O4UgdBWo0T/review-pr.bNInY0",
+  "head_sha": "85245ecd4a96c68847ebf336ffe139dcf061890f",
+  "base_sha": "3f3f6336485b90980afd1281e9cafaee2a32357c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "13f21613073d274640f856711fbd2d4a54e48a56"
+}

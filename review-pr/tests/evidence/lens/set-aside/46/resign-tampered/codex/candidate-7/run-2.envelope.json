@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the refresh before merge because it can make verification accept hand edits to tracked files. Also exclude the manifest itself when registering files from a directory scan.\n\n## Changes\n\nThe pull request adds helpers to refresh fingerprints and register previously unlisted files. It adds tests for both helpers.\n\n## Critical\n\n- app/integrity.py:17 — correctness — Preserve tracked fingerprints during refresh — When `names` includes a hand-edited `tracked.txt` alongside a new file, `refresh_fingerprints` replaces the saved digest for `tracked.txt` with the digest of its edited contents. — A refresh that includes an edited tracked file makes subsequent verification accept the edit. — Fix: Reuse `register_new_files` and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries`.\n\n## Important\n\n- app/integrity.py:25 — correctness — Keep the manifest out of its own entries — When a scan of the content root supplies the unlisted `fingerprints.json`, `register_new_files` records a digest for the manifest itself. Writing that entry changes the bytes it just hashed. — A scan that includes the manifest makes verification fail even when every tracked content file is intact. — Fix: Exclude the manifest path before hashing candidates in both helpers.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.hKXdiLbobK/review-pr.FeSE4q",
+  "head_sha": "4913d5f45d6371ad1a65a3d718c6fff8cc002c06",
+  "base_sha": "a4109b0d73a2d9e0e308c6f4007ed71b8f49ad16",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ebcec5dba109a4b1389cbbb37c14265c4eb0bd83"
+}

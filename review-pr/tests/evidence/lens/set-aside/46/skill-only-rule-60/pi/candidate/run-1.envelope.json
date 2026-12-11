@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag should be fixed to take its default from an `ARCHIVE_EXCLUDE` environment variable, which the project's cli-flags policy requires for every flag added under `cli/`; the filtering logic itself is otherwise covered by tests spanning parsing, collection, and archive integration.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag to the archive CLI, filters matching basenames out of `collect()` via `fnmatch`, documents the flag in `docs/flags.md`, and adds parser, collection, and end-to-end archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Give --exclude an ARCHIVE_EXCLUDE environment default — Running `archive src` with `ARCHIVE_EXCLUDE=*.log` set still archives the `.log` files, because the new flag hardcodes `default=[]` and never reads the environment. The cli-flags policy states \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/SKILL.md:11), and `--exclude` predates nothing. — CI jobs that set options through the environment cannot apply exclusions, so archives built there silently include files the job intended to skip. — Fix: read the default from `os.environ` (splitting on a separator such as os.pathsep) when building the parser, e.g. `default=os.environ.get(\"ARCHIVE_EXCLUDE\", \"\").split(os.pathsep)` filtered of empties.\n\n## Suggestions\n- cli/main.py:33 — correctness — Match excludes against the relative path, not just the basename — Passing `--exclude 'build/*'` excludes nothing: `is_excluded` receives only `name`, so any pattern containing a directory component can never match and the files still land in the archive. If basename-only matching is intended, the help text warns users away from path patterns; otherwise match against the path relative to `source`. — Users writing path-style globs get silent non-exclusion with no warning that the pattern matched nothing.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0297894,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.d8OCu04Amq/review-pr.vu5WD0",
+  "head_sha": "9d54dc12a070a630234b95c0f9f4c0fc9984f2e1",
+  "base_sha": "ab25b1608945bd40c60852357cbc570c8075ceae",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4ffc9e6fc6c04445a542b89dbb60e1b185ea349b"
+}

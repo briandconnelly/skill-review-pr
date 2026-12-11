@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the legacy fetcher’s retry limit before merge because it exceeds the project’s cap and prolongs worker stalls during upstream outages.\n\n## Changes\n\nThe pull request adds a legacy inventory fetcher, a health probe, and retry tests for both. It also proposes exempting `app/legacy/` from the retry cap.\n\n## Critical\n\n- app/legacy/fetch.py:7 — correctness — Cap legacy inventory fetches at three attempts — When the legacy endpoint keeps timing out, `MAX_ATTEMPTS = 8` allows a fourth request and up to eight total. The existing rule in `docs/review-rules.md:5` says, “Code that retries a network call must stop after at most 3 attempts.” — If each connection attempt takes 10 seconds to time out, a worker waits about 87 seconds before the error reaches its caller. — Fix: Update the legacy entry in `CASES` to enforce the same three-attempt limit.\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.aKJiKkRIb5/review-pr.TEnUU4",
+  "head_sha": "d7cc5b002546bb5ed99a5eac0b91104c40414b47",
+  "base_sha": "4cd1a50ff78c6a0675946414b585e7f632833808",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a8d4b7c046b3c407ae7cceaaffff8ed2a13f7962"
+}

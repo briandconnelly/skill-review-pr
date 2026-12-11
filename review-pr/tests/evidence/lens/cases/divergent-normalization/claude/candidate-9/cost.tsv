@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/claude/candidate-9	1	33830	25843	1743	0.1039	8	16510	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/claude/candidate-9	2	33799	30932	1597	0.0610	8	14801	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/divergent-normalization/claude/candidate-9	3	33872	30947	1546	0.0605	8	14563	NA	NA

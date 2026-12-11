@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/codex/candidate-11	1	269010	227712	3045	NA	1	NA	29	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/codex/candidate-11	2	182361	142848	2313	NA	1	NA	44	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/codex/candidate-11	3	166149	148864	2258	NA	1	NA	28	0

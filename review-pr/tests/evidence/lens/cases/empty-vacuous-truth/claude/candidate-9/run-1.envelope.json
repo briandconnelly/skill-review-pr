@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression in `requirement_proven` before merge: a requirement with no criteria is now reported as proven.\n\n## Changes\nThe pull request rewrites `requirement_proven` to count proven criteria and adds `reviewed_batch`, which rejects an empty batch and checks that every entry is reviewed. It also adds an unused `REVIEW_HINT` constant and new tests in `tests/test_proof.py`.\n\n## Critical\n- app/proof.py:3 — correctness — Return False for an empty criteria list — `requirement_proven([])` now returns `True` because `sum(...)` and `len(criteria)` are both 0, so `0 == 0` holds. The removed line returned `False` through `bool(criteria) and ...`. `test_requirement_with_evidence` does not cover the empty list, so no test catches this. — A requirement with no criteria and no evidence is reported as proven. — Fix: Restore the `bool(criteria) and all(item[\"proven\"] for item in criteria)` guard, or reject empty input as `reviewed_batch` does, and add an empty-list case to `test_requirement_with_evidence`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16686,
+    "cost_usd": 0.10382000000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.TGtQMXrNM4/review-pr.zZ1Dkp",
+  "head_sha": "1e123ea259638400e579e720fe6e6d58063826e7",
+  "base_sha": "3eb013d2e70aebdce185de1ef1377ccbb8119995",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "dcc4fa932ada8ddeb6e9a2e6820e61b3e4b0b5ff"
+}

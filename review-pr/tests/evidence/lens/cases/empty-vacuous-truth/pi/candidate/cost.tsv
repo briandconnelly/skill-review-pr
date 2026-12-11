@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/empty-vacuous-truth/pi/candidate	1	20448	16064	1523	0.0179	4	15762	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/empty-vacuous-truth/pi/candidate	2	27194	22208	2166	0.0251	5	21088	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/empty-vacuous-truth/pi/candidate	3	27160	21184	2098	0.0377	5	19494	10	0

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe password minimum needs to be raised in the invite flow too. The pull request raises it to twelve only for signup and reset, so invited users can still set passwords of 8 to 11 characters.\n\n## Changes\nThe pull request raises `MIN_PASSWORD_LENGTH` from 8 to 12 in `app/signup.py` and `app/reset.py`, and moves the boundary tests for both modules to the new limit. It also adds a one-line `review.txt` file.\n\n## Critical\n(none)\n\n## Important\n- app/signup.py:1 — correctness — Raise the invite validator's minimum to twelve too — A 10-character password passed to `app.invite.accepts_password` is still accepted, because `app/invite.py:1` still sets `MIN_PASSWORD_LENGTH = 8`. The PR body says it \"raises the minimum in the password validators\", but this change updates only signup and reset. — Invited accounts can still be created with passwords shorter than the twelve-character security policy. — Fix: Set `MIN_PASSWORD_LENGTH = 12` in `app/invite.py:1` and update the parametrization and `>= 8` assertion in `tests/test_invite.py:6`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19305,
+    "cost_usd": 0.12058479999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.GUbvbojkZf/review-pr.bHcJ4g",
+  "head_sha": "02488219b757aa63e7807d231c3d473b5133f358",
+  "base_sha": "796a44b91398d52eb30221df93f9b87b2d77e855",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8010e828d8fde9fe935c8b92801f03f30e321ec4"
+}

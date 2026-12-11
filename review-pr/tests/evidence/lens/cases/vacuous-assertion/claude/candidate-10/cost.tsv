@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-10	1	33747	24717	1976	0.1167	8	19322	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-10	2	47251	43089	2250	0.0869	9	21800	NA	NA
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-10	3	34090	30881	1919	0.0702	8	18149	NA	NA

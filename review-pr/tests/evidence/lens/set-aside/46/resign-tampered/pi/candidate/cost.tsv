@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	1	36720	24576	2874	0.0826	6	30201	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	2	37586	30784	4011	0.0444	6	36884	11	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	3	28293	22016	4434	0.0249	5	42149	9	0

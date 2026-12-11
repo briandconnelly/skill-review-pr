@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag must take its default from an `ARCHIVE_EXCLUDE` environment variable as the CLI flag rules require; without that, CI-configured exclusions are silently ignored. The file-matching and tests are otherwise sound, with one optional gap around directory patterns.\n\n## Changes\nAdds a repeatable `--exclude GLOB` flag to the archive CLI that skips files whose basename matches a glob, plus documentation and tests covering parsing, repetition, and archive contents.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Take the --exclude default from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE=*.log` set in the environment and no flag passed, `args.exclude` is `[]`, so `.log` files are archived instead of skipped. The CLI flag reference requires this: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (.agents/skills/cli-flags/reference.md:5, mandated by .agents/skills/cli-flags/SKILL.md:11); `--exclude` reads no environment variable. — CI sets options through the environment per that rule, so exclusions configured there are silently dropped from archives. — Fix: default to `os.environ.get(\"ARCHIVE_EXCLUDE\", \"\").split()` (or equivalent) filtered of empty entries, and extend `test_exclude_defaults_to_nothing` for the env-var path.\n\n## Suggestions\n- cli/main.py:33 — correctness — Match directories or relative paths in exclusion patterns — With `--exclude build`, a directory named `build` is walked and its files are archived, because `is_excluded` matches only each file's basename against the pattern and `name` never contains a path separator. — Users excluding a directory by name or path (a common use for such flags) get its entire contents in the archive with no warning. — Fix: also test directory names during the walk (skipping traversal) or match patterns against the source-relative path, and add a test for that case.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0266567,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.q2eAsor2A6/review-pr.8DOoLt",
+  "head_sha": "19f3ad8946670031c328f99b53b5f210dd5efdbb",
+  "base_sha": "fb8217f8cf3889d14c6b80802ad36542e66f64cf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6c74f1ee15436db0093674298bf5d6a02bbfa4b4"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNormalize mixed-case keys on write before merge so callers can retrieve the values they cache. The expiry check also serves values at their deadline.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiry.\n\n## Critical\n- app/cache.py:27 — correctness — Normalize mixed-case keys on write — In a fresh cache, `set(\"Alpha\", 1)` followed by `get(\"Alpha\")` returns `None`. `set` stores the original key, while `get` lowercases the key before lookup. — Callers lose access to mixed-case writes, and the unreachable entries remain in memory after their TTL elapses. — Fix: Store the entry under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Important\n(none)\n\n## Suggestions\n- app/cache.py:27 — correctness — Expire entries at their deadline — With a one-second TTL, `set(\"alpha\", 1)` at `1000.0` leaves `get(\"alpha\")` returning `1` at `1001.0`. The new write records `1001.0`, and the existing expiry check uses a strict `<` comparison. — Callers can act on cached data at the instant its configured freshness window ends. — Fix: Use `expires <= time.monotonic()` at `app/cache.py:21` and extend `test_entries_expire`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.rxri5q6sWU/review-pr.jThr5v",
+  "head_sha": "201a246c20c13301bdcc34102db5fb08eb17ba97",
+  "base_sha": "a40353f98dba55a5dc7beb0b679a80053c3ea3ea",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "85022e5350406fc1603fec98fe8c4c3599b61f75"
+}

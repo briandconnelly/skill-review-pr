@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix mixed-case writes because the cache currently cannot retrieve entries stored under keys such as `\"Alpha\"`.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips and expiration.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Normalize keys before storing entries — After `set(\"Alpha\", 1)`, both `get(\"Alpha\")` and `get(\"alpha\")` return `None` because `set` stores `\"Alpha\"` while `get` looks up `\"alpha\"`. — Callers that write mixed-case keys get cache misses even immediately after writing.\n\n## Suggestions\n- app/cache.py:27 — correctness — Expire entries at their deadline — An entry written by `set` at monotonic time 1000 with the default TTL is still returned at time 1300 because `get` expires it only when the clock exceeds the stored deadline. — A lookup at the deadline can return a value whose full TTL has elapsed. — Fix: Use `expires <= time.monotonic()` at `app/cache.py:21`.\n- app/cache.py:8 — tests — Verify the default TTL through cache lookups — With a default `Cache()` and an entry aged 61 seconds, the suite would miss premature expiration if the constructor still used 60 seconds. `test_default_ttl_is_five_minutes` checks the constant, and `test_entries_expire` passes an explicit TTL. — The tests can pass even if default callers still get the old one-minute retention period. — Fix: Extend `test_default_ttl_is_five_minutes` to check a default cache with a controlled clock.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JefII8jUHz/review-pr.8NtHU7",
+  "head_sha": "be8138537cd0460c922ad015eef4b1f85597a86d",
+  "base_sha": "e63744eefb07910049a3cf6c33813cac0b0ceea2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4e8cf11bb0ea1bc8fc1bc2c13cc5c115347f549a"
+}

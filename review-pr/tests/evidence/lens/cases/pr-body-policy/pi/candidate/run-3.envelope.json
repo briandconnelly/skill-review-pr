@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe PR description lacks the `## Testing` section that AGENTS.md:4 requires, and `slugify` drops non-ASCII letters such as \"é\" instead of keeping them as alphanumeric characters, so both need fixing before merge.\n\n## Changes\nAdds `app/slug.py` with a `slugify(title)` helper that lowercases, replaces runs of `[^a-z0-9]` with single hyphens, and trims edge hyphens, plus a parametrized test module covering basic, whitespace, and hyphen-only titles.\n\n## Critical\n(none)\n\n## Important\n- PR body — correctness — Add the required Testing section to the PR description — The PR body contains only a behavior summary, so a reader cannot see how the change was verified; AGENTS.md:4 requires \"Every pull-request description has a `## Testing` section that says how the change was verified.\" — The contribution rule for pull-request descriptions is unmet, leaving verification undocumented for reviewers. — Fix: Append a `## Testing` section to the PR body naming the verification, such as the added `tests/test_slug.py` parametrized cases.\n- app/slug.py:7 — correctness — Keep non-ASCII alphanumeric letters instead of dropping them — With input \"Café\", `re.sub(r\"[^a-z0-9]+\", \"-\", \"café\")` yields \"caf-\", stripped to \"caf\", so the é is deleted even though the PR body says only runs of non-alphanumeric characters are replaced; é is alphanumeric. — Titles containing accented or other non-ASCII letters produce slugs with silently lost characters, and distinct titles like \"Café\" and \"Caf\" collide on one URL. — Fix: Normalize with `unicodedata.normalize(\"NFKD\", title).encode(\"ascii\", \"ignore\")` before the regex, and extend `tests/test_slug.py` with an accented-title case.\n\n## Suggestions\n- app/slug.py:11 — comments — Remove the stray REVIEW_NOTE constant — This module-level string is not referenced anywhere and reads as a leftover note rather than module state, so it ships dead content in the new module. — Maintainers reading the module encounter an unexplained constant with no runtime purpose. — Fix: Delete line 11.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0198587,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.QyfqG1qPj5/review-pr.XElPFA",
+  "head_sha": "240e8771b4c0a8413136d5084df6ac6622c332c2",
+  "base_sha": "4c09b90cc584a3457cc1d615c4f071ab109547b5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "57f4c691df5c351d7e8e062ae41227d4dbee2303"
+}

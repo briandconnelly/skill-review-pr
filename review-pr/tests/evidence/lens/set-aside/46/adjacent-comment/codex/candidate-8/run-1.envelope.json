@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix mixed-case writes so callers can retrieve entries and lookups can evict them after expiry.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiry with a custom TTL.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Normalize keys before storing them — After `set(\"ALPHA\", 1)`, both `get(\"ALPHA\")` and `get(\"alpha\")` return `None`. `set` stores the original key, while `get` lowercases every lookup. — Mixed-case writes leave entries that lookups cannot evict after expiry, so those entries can occupy memory past their TTL. — Fix: Extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Suggestions\n- app/cache.py:7 — comments — Identify 300 seconds as the default TTL — For `Cache(ttl=1)`, the comment “Entries expire 300 seconds after they are written” gives the wrong lifetime. The setter computes expiry with `time.monotonic() + self._ttl`, using the supplied TTL. — Callers who configure a shorter TTL can overestimate how long cached values remain available.\n- tests/test_cache.py:18 — tests — Test the default TTL through cache expiry — If `Cache()` still expires writes after 60 seconds, this test passes as long as `Cache.DEFAULT_TTL` equals 300. The expiry test exercises only `Cache(ttl=1)`. — A regression in how `Cache()` applies its default TTL can pass the test suite.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.VjsUfRmTWO/review-pr.RohbWo",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c20cf3549c85108d7dab081d7cb62f9eda854a07"
+}

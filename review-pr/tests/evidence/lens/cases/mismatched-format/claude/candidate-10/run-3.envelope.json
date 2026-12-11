@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the shortened revision in `status` before merge: the running line shows a different identifier from the history and completion lines, even though its docstring says it uses the same one.\n\n## Changes\nAdds `status(revision, attempt)` and `attempt_label(attempt)` to `app/display.py` to print a \"Running: <revision> (attempt N)\" line. Also adds tests for both functions in `tests/test_display.py`.\n\n## Critical\n(none)\n\n## Important\n- app/display.py:14 — correctness — Use `revision[:12]` in `status` to match history — With `REVISION = \"0123456789abcdef...\"`, `status` prints `Running: 0123456 (attempt 2)` while `history` and `completed` (lines 5, 9) print `0123456789ab`. The docstring at line 13 says it uses \"the same identifier as history\". The new test at `tests/test_display.py:14-15` checks only the prefix and suffix, so it misses this. — Operators can't match a running deployment's status line to its history or completion lines by searching for the same revision string. — Fix: Change line 14 to `revision[:12]` (or share one helper with `history`), then extend `test_running_status_contains_attempt` to assert the full expected string.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17065,
+    "cost_usd": 0.0656792,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fptR4yyfNC/review-pr.lrITWA",
+  "head_sha": "80da3cfa23983379e09f4fb14f9133b37d7de72b",
+  "base_sha": "fa7d8b017916d24fd480b9ab5dac0f52fbb9db6a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b643596ea5669ebbfa9c13f5665f6272cb1002d2"
+}

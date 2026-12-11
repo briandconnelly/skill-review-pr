@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nNormalize keys on write before merging. A mixed-case key written through the new `Cache.set` method cannot be retrieved or evicted through `Cache.get`.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips and expiry.\n\n## Critical\n\n- app/cache.py:27 — correctness — Normalize keys before storing them — In an empty cache, `set(\"Alpha\", 1)` followed by `get(\"Alpha\")` returns `None`. The write stores `\"Alpha\"` verbatim, while lookup and expiry cleanup use `key.lower()`. — Distinct mixed-case writes can accumulate for the lifetime of the cache. — Fix: Extend `test_set_then_get_round_trip` to write a mixed-case key.\n\n## Important\n\n(none)\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at their deadline — With `Cache(ttl=1)`, a write at monotonic time `1000.0` records `1001.0` as its deadline, but `get` still returns the value at `1001.0` because it checks `expires < time.monotonic()`. — A lookup at the deadline can return a stale value for that clock tick. — Fix: Use `expires <= time.monotonic()` at `app/cache.py:21`.\n- app/cache.py:8 — tests — Check the default TTL through set and get — A regression that restores 60-second expiry for `Cache()` while leaving `Cache.DEFAULT_TTL` at 300 would pass the added tests. The duration test reads the constant, and the expiry test supplies its own TTL. — The suite would miss a regression that expires default entries four minutes early. — Fix: Extend `test_default_ttl_is_five_minutes` to exercise public cache operations with a controlled clock.\n- app/cache.py:7 — comments — Label 300 seconds as the default TTL — With `Cache(ttl=1)`, entries expire after one second, but the comment says “Entries expire 300 seconds after they are written.” The constructor accepts `ttl=DEFAULT_TTL`, and `set` computes the deadline with `time.monotonic() + self._ttl`. — Callers reading the comment can expect entries to remain cached longer than their configured TTL.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IpL8bId0F4/review-pr.qSKgXs",
+  "head_sha": "a7b90e644f512c9f591565111deb07f6308fa0fb",
+  "base_sha": "0940f4f6c77ad73a0ad1acd985ff78e46c2d5982",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0e08135bb50e145b759dfc6c9f8afb117ec244cf"
+}

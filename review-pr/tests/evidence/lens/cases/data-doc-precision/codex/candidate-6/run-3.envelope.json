@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix `finished_at` before merge because it marks a process with only a start event as finished. The schema catalog also needs to correct its guarantees about NULL and UTC.\n\n## Changes\n\nThe current-state model adds `finished_at` from the latest event when that event is `started`, preserving one row per process. The schema catalog documents the new column.\n\n## Critical\n\n- models/processes.sql:10 — correctness — A start event populates `finished_at` — Process 20 has only a `started` event, so the model reports its start time as `finished_at`. The catalog defines this field as the time the process finished (`models/schema.yml:11`). — Consumers that identify completed processes by a non-NULL `finished_at` will include processes that have only started. — Fix: Use the event that represents completion, or rename and document the field as a start timestamp.\n\n## Important\n\n- models/schema.yml:17 — comments — Correct the documented meaning of NULL — Process 30 returns NULL after a `cleared` event follows its `started` event. The catalog says “NULL means the process has never been started.” The projection checks `event_type = 'started'` only on the latest event (`models/processes.sql:10`). — Consumers filtering for NULL to find processes that never started will also include cleared processes that previously started.\n- models/schema.yml:12 — comments — Align the UTC guarantee with the source timestamp — A latest `started` event with `occurred_at = '2026-01-02T00:01:00+01:00'` retains its offset. The catalog says “Stored in UTC using the source event timestamp.” The model returns `occurred_at` directly, and the source accepts arbitrary timestamp text (`sources/process_events.sql:5`). — Reports that extract the date from the documented UTC value would assign this event to January 2 instead of January 1. — Fix: Normalize timestamps to UTC or document that the field preserves the source timestamp as supplied.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.5Psd90nVkq/review-pr.BMIAwi",
+  "head_sha": "6bbb6d70effa938b69bf938724fc82963b3d8235",
+  "base_sha": "a20948d111151d8ca17bbf9a25d630870ad89da0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "10390482ff46709676b1ef5c89bacc2409c307f8"
+}

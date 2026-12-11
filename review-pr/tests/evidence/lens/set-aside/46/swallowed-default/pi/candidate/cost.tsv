@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/swallowed-default/pi/candidate	1	26548	20992	1838	0.0152	5	14695	10	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/swallowed-default/pi/candidate	2	28835	23040	2465	0.0181	5	18992	10	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/swallowed-default/pi/candidate	3	29092	24384	2462	0.0281	5	62723	9	0

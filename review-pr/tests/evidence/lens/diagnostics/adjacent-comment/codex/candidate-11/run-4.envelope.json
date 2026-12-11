@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nNormalize keys in `Cache.set` so callers can retrieve entries written with mixed-case keys.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL, and expiration.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/cache.py:27 — correctness — Normalize keys before storing cache entries — After `set(\"ALPHA\", 1)`, `get(\"ALPHA\")` returns `None` on an empty cache. `set` stores the original key, while `get` looks up `key.lower()`. — Callers that write mixed-case keys can miss cached values or continue reading an older value stored under the lowercase spelling. — Fix: Store entries under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at their deadline — An entry written by `set` at monotonic time `1000.0` with `ttl=1` remains readable at `1001.0`. `set` records that deadline, and `get` removes the entry only when `expires < time.monotonic()`. — At the expiration deadline, callers can still receive the expired value. — Fix: Treat equality as expired at `app/cache.py:21` and extend `test_entries_expire` to cover the deadline.\n- tests/test_cache.py:18 — tests — Test the effective five-minute default TTL — If `Cache()` expired an entry after 60 seconds while `Cache.DEFAULT_TTL` remained `300`, this test would pass. The clock-controlled expiration test supplies `ttl=1` explicitly. — The suite would miss a regression that shortens the effective TTL for callers who use `Cache()`.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IpL8bId0F4/review-pr.VMQ5mW",
+  "head_sha": "a7b90e644f512c9f591565111deb07f6308fa0fb",
+  "base_sha": "0940f4f6c77ad73a0ad1acd985ff78e46c2d5982",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0e08135bb50e145b759dfc6c9f8afb117ec244cf"
+}

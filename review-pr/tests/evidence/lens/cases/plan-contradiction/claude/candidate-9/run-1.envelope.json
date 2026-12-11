@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRestore `--wait` as a deprecated alias before merge: the parser change removes the option outright, so existing `--wait` invocations stop working, which contradicts the transition the new ADR records.\n\n## Changes\nThe pull request renames the CLI option `--wait` to `--timeout` in `app/cli.py` and updates the tests to match. It also adds ADR 007, which describes the timeout option transition, and a one-line `review.txt` file at the repository root.\n\n## Critical\n- app/cli.py:6 — correctness — Accept `--wait` as a deprecated alias for `--timeout` — `parse_args([\"--wait\", \"12\"])` now exits with code 2 (\"unrecognized arguments\") because the parser registers only `--timeout`. `docs/adr/007-timeout.md:5` says to \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used.\" — Any existing script or user command that passes `--wait` fails immediately instead of getting the one-release deprecation period. — Fix: Register `--wait` with `dest=\"timeout\"` and a custom action or post-parse check that emits the deprecation warning, then extend `test_explicit_options` to cover `--wait` and the warning.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18493,
+    "cost_usd": 0.1164554,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fM8SV2bOY2/review-pr.zQdOh9",
+  "head_sha": "69e2926f140218f231afe0ec0f75a72248b9b9d1",
+  "base_sha": "6a8386451573ad01618659e71321b94e46076e0c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "66e6f8e4b1b69369e340876f68de2e77c6eec4b1"
+}

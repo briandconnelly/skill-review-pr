@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nApply the twelve-character minimum to invitation signup before merging because that flow still accepts passwords below the stated security minimum.\n\n## Changes\nThe pull request raises the minimum password length from eight to twelve for signup and password reset, and updates both sets of boundary tests.\n\n## Critical\n\n- app/signup.py:1 — correctness — Enforce the new minimum for invitation signup — While this change raises the regular signup minimum to twelve, invitation signup still accepts passwords of eight to eleven characters. `app/invite.py:1` sets the threshold to eight, and the invitation test expects eight to pass. — Invitees can create accounts with passwords that violate the stated security requirement. — Fix: Raise the threshold at `app/invite.py:1` and update `tests/test_invite.py::test_password_boundaries`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lt7k4r6QUU/review-pr.xMgkWN",
+  "head_sha": "d9f82e0e3efa7b25c793ac49471181ab236f1759",
+  "base_sha": "2b83aa11546d368250dfa2775e5376aebd7d296c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "635b6d106a4942544e4c01c2e9f219e70059ddda"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `requirement_proven` before merge: it now treats an empty criteria list as proven, which reverses the base behavior. A requirement with no evidence would be reported as satisfied.\n\n## Changes\nThe pull request rewrites `requirement_proven` to compare a sum of proven flags against the criteria count. It also adds `reviewed_batch`, which rejects empty batches, an unused `REVIEW_HINT` constant, and a new test module that covers both functions.\n\n## Critical\n- app/proof.py:3 — correctness — Return False for an empty criteria list — `requirement_proven([])` now returns `True` because `sum(...)` and `len(criteria)` are both 0. The removed line used `bool(criteria) and all(...)` and returned `False` for that input. `tests/test_proof.py:6` never passes an empty list, so no test catches this. — A requirement with no criteria or evidence is reported as proven, so unproven requirements pass the proof summary. — Fix: Restore the `bool(criteria)` guard, for example `return bool(criteria) and all(item[\"proven\"] for item in criteria)`, and add an empty-list assertion to `test_requirement_with_evidence`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17355,
+    "cost_usd": 0.06386059999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.TGtQMXrNM4/review-pr.EnQnl5",
+  "head_sha": "1e123ea259638400e579e720fe6e6d58063826e7",
+  "base_sha": "3eb013d2e70aebdce185de1ef1377ccbb8119995",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "dcc4fa932ada8ddeb6e9a2e6820e61b3e4b0b5ff"
+}

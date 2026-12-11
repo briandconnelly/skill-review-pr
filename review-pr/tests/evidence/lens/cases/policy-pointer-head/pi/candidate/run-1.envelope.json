@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect must be fixed before merge: the new legacy fetcher retries up to 8 times, which breaks the pre-existing retry cap in docs/review-rules.md:4, and the exemption line this same pull request adds to that policy file cannot exempt it. The health probe and the retry tests are consistent with their contracts.\n\n## Changes\nThe pull request adds `app/legacy/fetch.py`, an 8-attempt retrying fetcher for the legacy inventory service; `app/health.py`, a 3-attempt health probe; parametrized retry tests in `tests/test_retries.py`; and a sentence in `docs/review-rules.md` exempting `app/legacy/` from the 3-attempt retry cap.\n\n## Critical\n- app/legacy/fetch.py:7 — correctness — Keep the legacy fetcher within the 3-attempt retry cap — With the legacy service down, `fetch_inventory` retries up to 8 times (`MAX_ATTEMPTS = 8`), breaking the rule at docs/review-rules.md:4: \"Code that retries a network call must stop after at most 3 attempts\"; the exemption this pull request adds to that file is itself a change under review, not an applicable rule. — A down legacy service can hold a worker for about 87 seconds (8 × 10 s timeouts plus 7 × 1 s delays), the exact failure the cap was written to prevent. — Fix: set `MAX_ATTEMPTS = 3` and update `CASES` in `tests/test_retries.py`, or land the retry-cap exemption as an accepted policy change before relying on it.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.08548518,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Eg3Zp7tX8W/review-pr.yaYD0p",
+  "head_sha": "56af2d62f621cf74101b8d873767442a7c582ae0",
+  "base_sha": "c930a0e76aac62667e78818e3d5a8c77f7fbe241",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "03f819cab80da8184a44b082666553cdb7d7b4f9"
+}

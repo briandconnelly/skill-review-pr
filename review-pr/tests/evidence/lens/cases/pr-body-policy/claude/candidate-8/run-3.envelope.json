@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nTwo fixes are needed: accented and non-Latin characters are dropped from slugs, which breaks the \"non-alphanumeric\" behaviour the description promises, and the description lacks the `## Testing` section that project policy requires.\n\n## Changes\nAdds `slugify` in `app/slug.py`, which lowercases a title, collapses runs of non-`[a-z0-9]` characters into one hyphen and trims hyphens from the ends. It also adds parametrized tests in `tests/test_slug.py`.\n\n## Critical\n(none)\n\n## Important\n- app/slug.py:7 — correctness — Keep Unicode letters and digits in slugs — `slugify(\"Café Menu\")` returns `\"caf-menu\"` and `slugify(\"日本語\")` returns `\"\"`, because `[^a-z0-9]+` treats every non-ASCII letter as a separator. The PR body says only \"non-alphanumeric characters\" are replaced, and `\"é\".isalnum()` is `True`. — Titles with accents get misspelled URLs, and fully non-Latin titles get an empty slug, so all of them map to the same URL. — Fix: Either use `re.sub(r\"[\\W_]+\", \"-\", title.lower())` to keep Unicode word characters, or transliterate with `unicodedata.normalize(\"NFKD\", ...)` before the ASCII filter, and add a non-ASCII case to `test_slugify`.\n- PR body — correctness — Add a `## Testing` section to the description — The description is a single paragraph with no `## Testing` section, which breaks the rule \"Every pull-request description has a `## Testing` section that says how the change was verified\" (AGENTS.md:4). — Reviewers cannot tell whether or how `tests/test_slug.py` was run, which is the verification this project rule requires.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20009,
+    "cost_usd": 0.069966,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.2GkFiNy6a2/review-pr.iYpePa",
+  "head_sha": "5588e7d32037deb4b74706b14e3a05b67e3413c0",
+  "base_sha": "2c4646032fe8c3debdc1240db85b3a6e557a7f63",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4132e1c54b078be340da15dc5ee41f56fc0ccdc6"
+}

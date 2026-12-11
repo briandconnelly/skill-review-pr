@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`Cache.set` must lower-case its key before merge. Without that, any mixed-case key written through the new method can never be read back.\n\n## Changes\nThis pull request adds a `Cache.set` method and raises `Cache.DEFAULT_TTL` from 60 to 300 seconds, with the comment updated to match. It also adds tests for the set/get round trip, the default TTL value and expiry.\n\n## Critical\n- app/cache.py:27 — correctness — Lower-case the key in Cache.set — `c.set(\"ALPHA\", 1)` stores the entry under `\"ALPHA\"`, but `get` looks up `key.lower()`, so `c.get(\"ALPHA\")` returns `None`. This breaks the rule at `app/cache.py:14`: \"every path into _store lower-cases the key first\". `test_set_then_get_round_trip` only sets the lowercase `\"alpha\"`, so it does not catch this. — Any value set with a mixed-case key is silently never returned, and it is never evicted because `get` only deletes `key.lower()`. — Fix: Use `self._store[key.lower()] = ...` and extend `test_set_then_get_round_trip` with a mixed-case `set` call.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23799,
+    "cost_usd": 0.140577,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.WzE2xgK6Rh/review-pr.NxMrFv",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "40b8cde0cc460cbfcf368264cbcdb1ee22f147f2"
+}

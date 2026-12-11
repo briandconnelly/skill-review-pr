@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/codex/candidate-7	1	124080	86656	1653	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/codex/candidate-7	2	104916	97024	1922	NA	1	NA	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/resign-tampered/codex/candidate-7	3	104939	85120	1359	NA	1	NA	9	0

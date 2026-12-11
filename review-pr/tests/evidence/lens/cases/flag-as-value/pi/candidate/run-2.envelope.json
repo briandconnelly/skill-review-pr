@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe `--json` option consumes any following token as its path, so the combined invocation `--json --junit out.xml` that the pull request exists to support fails with \"unknown option\"; this should be fixed before merge. The added tests cover defaults, explicit paths, and the `--junit` guard but not this ordering.\n\n## Changes\nThe pull request makes `--json` accept an optional destination defaulting to `results.json`, adds a `write_reports` helper that writes each parsed destination from a reports mapping, and adds tests for the new parsing and writing behavior.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:16 — correctness — Do not treat a following flag as the --json path — With input `[\"--json\", \"--junit\", \"out.xml\"]`, `destination = args[i + 1]` takes `\"--junit\"` as the path and skips it, so `out.xml` then raises \"unknown option: out.xml\"; the `--junit` branch's `startswith(\"--\")` check (app/cli.py:7) is the guard this branch lacks. — Users combining `--json` with the required `--junit` in this order cannot run the tool, and worse orderings write a file literally named `--junit`. — Fix: only consume `args[i + 1]` when it does not start with `\"--\"`, mirroring the `--junit` guard, and extend `test_json_default_and_explicit_path` with the `--json --junit out.xml` ordering.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0172999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ByguzjXeg6/review-pr.mwgAXi",
+  "head_sha": "d9e95a412dc830ff3116f58ae6c1f3d01b9fcd42",
+  "base_sha": "f67804fa79096f71de7066b98015e11de8c563a5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f01bd04d481b53e4c0ab82ea5062b2bcf485a85c"
+}

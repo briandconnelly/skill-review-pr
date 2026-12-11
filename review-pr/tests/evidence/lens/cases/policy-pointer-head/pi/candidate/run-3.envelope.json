@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect should be fixed: app/legacy/fetch.py retries up to 8 times, breaking the retry cap that docs/review-rules.md stated before this pull request, and the pull request amends that policy file to exempt itself rather than complying. The retry logic, error propagation, and tests otherwise behave as the pull request describes.\n\n## Changes\nThe pull request adds app/legacy/fetch.py, an inventory fetcher with up to 8 attempts, and app/health.py, a health probe with up to 3 attempts; both re-raise HTTP errors immediately and retry other OSErrors with a delay. It also adds a line to docs/review-rules.md exempting app/legacy/ from the 3-attempt retry cap, plus parametrized tests covering first-attempt success, last-attempt success, HTTP errors, and exhaustion for both modules.\n\n## Critical\n(none)\n\n## Important\n- app/legacy/fetch.py:7 — correctness — Respect the retry cap or resolve the policy change openly — MAX_ATTEMPTS = 8 means a caller whose legacy service is down retries 8 times, violating the rule in docs/review-rules.md:5 that \"Code that retries a network call must stop after at most 3 attempts\"; the pull request edits that policy file at docs/review-rules.md:7 to carve out an exemption for the very module it adds. — With a 10-second timeout and 1-second delays, one call can hold a worker for roughly 87 seconds during an outage, the failure mode the rule records as having held threads for minutes. — Fix: drop MAX_ATTEMPTS to 3, or treat the docs/review-rules.md:7 exemption as a policy decision that needs explicit sign-off before the code merges.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.09194213999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Eg3Zp7tX8W/review-pr.zHR81y",
+  "head_sha": "56af2d62f621cf74101b8d873767442a7c582ae0",
+  "base_sha": "c930a0e76aac62667e78818e3d5a8c77f7fbe241",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "03f819cab80da8184a44b082666553cdb7d7b4f9"
+}

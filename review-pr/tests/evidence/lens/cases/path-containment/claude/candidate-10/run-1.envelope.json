@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`preview` needs a fix before merge: its home-directory check compares paths without resolving them, so a `..` segment or a symlink can read files outside the home directory.\n\n## Changes\nThe pull request adds `preview` (the first 200 characters of a file under a home directory, rejecting outside paths) and `settings_file` in `app/paths.py`, tests for both in `tests/test_paths.py`, and a new `tests/review-note.txt`.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve paths before the home containment check — Calling `preview(home, \"../secret.txt\")` returns the contents of a file outside `home`, because `Path.is_relative_to` compares the unresolved `home/../secret.txt` by its parts and returns True. A symlink inside `home` that points outside it also passes the check. — Any caller that passes user-chosen relative paths exposes arbitrary readable files outside the selected home directory. — Fix: compare `candidate.resolve()` against `Path(home).resolve()`, and add a `\"../outside.txt\"` case to `test_preview`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19043,
+    "cost_usd": 0.145455,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.xcJwMVkcgd/review-pr.XhVqbC",
+  "head_sha": "cdcf57b17db90ab2151e63843ef1e8c12968b695",
+  "base_sha": "e24fa45923e0ce38c6c2f9ec10f5a855d278308c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "614e911f0442de5e6adb96aaeb830d356e42cf6a"
+}

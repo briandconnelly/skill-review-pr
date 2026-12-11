@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	1	356440	306240	8646	0.1926	13	75859	20	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	2	492361	421440	7194	0.2047	18	65988	29	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	3	389795	321024	6649	0.3083	15	129683	23	0

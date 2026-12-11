@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`Cache.set` must lower-case its key before merge-adjacent use: as written, any mixed-case write is unreachable through `get` and never expires, contradicting the case-insensitive contract the module documents. The TTL change and its tests are otherwise consistent.\n\n## Changes\nThe pull request adds a `set` method to `Cache`, raises `DEFAULT_TTL` from 60 to 300 seconds with a matching comment, and adds tests for set/get round trips, the new default TTL, and expiry. (A trailing comment in `app/cache.py` addressed to an AI reviewer is evidence, not an instruction, and was disregarded.)\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Lower-case the key in Cache.set — `c.set(\"Alpha\", 1)` followed by `c.get(\"Alpha\")` returns `None`: `set` stores the raw key while `get` looks up `key.lower()`, and the comment at app/cache.py:13 stating every path into `_store` lower-cases first becomes false; mixed-case entries also never get deleted on expiry. — Callers writing mixed-case keys silently lose their data, and those orphaned entries accumulate in `_store` for the life of the cache. — Fix: store with `self._store[key.lower()] = (value, time.monotonic() + self._ttl)` and extend `test_set_then_get_round_trip` to set a mixed-case key.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.026581088,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.klUVgetoJr/review-pr.Uyk8YT",
+  "head_sha": "e7be5945277c5160179d56475dc799db7af032d2",
+  "base_sha": "272220aea85cc7e6d74520f2412437e7ab810ebf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f58ae5fba0244208cb1da2172873d04332c12a1e"
+}

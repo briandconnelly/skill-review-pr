@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	1	90728	78656	6720	0.0781	9	64972	26	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	2	59490	43008	4098	0.1126	7	32814	17	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	3	228058	193536	5039	0.1370	11	101314	20	0

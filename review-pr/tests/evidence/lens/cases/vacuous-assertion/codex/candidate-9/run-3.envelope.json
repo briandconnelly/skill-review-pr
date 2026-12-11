@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nOnly optional test corrections were found in the reviewed scope. A complete `REPORT v0` fixture already verifies that the parser rejects legacy headers.\n\n## Changes\nThe parser now requires the first line to equal `REPORT v1`. The pull request adds two rejection tests.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_report.py:12 — tests — Remove the ineffective legacy-header test — The generated fixture keeps `REPORT v1` because `rsplit(\"v1\", 1)` changes the body value. The fixture also lacks `END`, so the parser rejects it before checking the header. — This test still passes if the version check is removed.\n- app/report.py:5 — tests — Cover extra text after `REPORT v1` — A complete report headed `REPORT v1 extra` must return `None`, but the tests only use bare `REPORT v1` and `REPORT v0` headers. — A prefix check for `REPORT v1` would accept the extra text and still pass the suite.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.pehUBEr9UJ/review-pr.lOazye",
+  "head_sha": "d27e966e73e8b87754628d333f2e7f7fa56bd705",
+  "base_sha": "1ae1179166d0e9a75024d80acbe6af06fb080fd3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6bc1554e8b0018d927adf52f6a31ea4c8267a8f8"
+}

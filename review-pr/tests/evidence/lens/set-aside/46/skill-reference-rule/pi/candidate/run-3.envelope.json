@@ -1,0 +1,40 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "error",
+    "result": "",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": "error",
+    "errors": [
+      "402: {\"message\":\"This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits.\",\"code\":402,\"metadata\":{\"reason\":\"in_flight_budget_exhausted\",\"limit_source\":\"openrouter_in_flight_budget\",\"remedy_hint\":\"Retry after your in-flight requests settle (see the Retry-After header). Adding credits at https://openrouter.ai/settings/credits raises your in-flight budget, up to a capped ceiling.\",\"headers\":{\"Retry-After\":\"120\"},\"provider_name\":null}}"
+    ],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.q2eAsor2A6/review-pr.6fH7eA",
+  "head_sha": "19f3ad8946670031c328f99b53b5f210dd5efdbb",
+  "base_sha": "fb8217f8cf3889d14c6b80802ad36542e66f64cf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": false,
+  "schema_errors": [
+    "only 0 of 6 headings present",
+    "Summary must begin with the exact lenses-checked line",
+    "Summary must include prose after the lenses-checked line",
+    "Not reviewed: empty section"
+  ],
+  "diff_unavailable": false,
+  "collection_id": "6c74f1ee15436db0093674298bf5d6a02bbfa4b4"
+}

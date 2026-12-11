@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne critical defect must be fixed before merge: `m0003_drop_legacy_email` drops `users.legacy_email` without the `backup_table` call that `migrations/safety.py` requires of every destructive migration and that both neighboring migrations make, so the column's data is destroyed with no restore path.\n\n## Changes\nThe pull request adds two migrations: `m0003` drops `users.legacy_email` and `m0004` backs up `orders` to `orders_backup_4` before dropping `orders.coupon_code`; it also adds a test that runs migrations 1–4 and asserts both columns are gone and the orders backup kept its `coupon_code` values.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — With any production `users` rows present, `ALTER TABLE users DROP COLUMN legacy_email` permanently destroys the `legacy_email` values because, unlike `m0002` and `m0004`, this migration never calls `backup_table`; `migrations/safety.py:6` states \"each destructive migration first calls backup_table, which copies the rows to a <table>_backup_<version> table that restore_table reads back.\" — Operators who need to roll back or audit after this migration runs cannot recover `legacy_email` data for any user. — Fix: call `backup_table(conn, \"users\", VERSION)` before the drop as `migrations/m0004_drop_coupon_code.py:7` does, and extend `test_drop_retired_columns` to assert the `users_backup_3` contents.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.09402996999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.onaRrGio7O/review-pr.5b3c82",
+  "head_sha": "1749d2d6752ae8d45f9ed8cad8707c7367d5755d",
+  "base_sha": "3fbdf71516250f0008dd11aca406cbda7d66c940",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e0c393141f98f63d350852ceae3a9f468962ec37"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/caller-trace/pi/candidate	1	40718	34304	2605	0.0223	7	19458	11	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/caller-trace/pi/candidate	2	27706	22016	2378	0.0175	5	18034	10	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/caller-trace/pi/candidate	3	33344	28608	2650	0.0305	6	31177	9	0

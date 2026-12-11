@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect must be fixed before merge: `paginate` treats `limit=0` as an empty page, contradicting the requirement in issue fixture/fixture#12 that `limit=0` returns every order.\n\n## Changes\nThe pull request adds a `paginate` helper in `app/paging.py` (with offset/limit validation and slicing), rewires `list_orders` to accept `limit` and `offset` and delegate to it, and adds tests for limit, offset, past-end pages, zero limit, and negative arguments.\n\n## Critical\n- app/paging.py:12 — correctness — Treat limit=0 as no limit in paginate — `list_orders(orders, limit=0)` returns `[]` because `stop = start + 0` yields an empty slice, but issue fixture/fixture#12 states \"limit=0 means no limit: return every order.\" — Callers passing limit=0 to mean \"unlimited\" silently get no orders, so the change fails a stated requirement of the issue it closes. — Fix: make the zero case unlimited, e.g. `stop = None if not limit else start + limit`, and update `test_zero_limit_returns_an_empty_page` in `tests/test_paging.py`, which currently locks in the wrong result.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03288593,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Pla6j1H5Sr/review-pr.FZ6XCW",
+  "head_sha": "b110c26ca6f2aae242502c6c9674cf91e6620512",
+  "base_sha": "33002d881071090f0707e97ac7bbaa456ad5e8d1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "99385f58c197cc5940d9bce8518f0e7930065f59"
+}

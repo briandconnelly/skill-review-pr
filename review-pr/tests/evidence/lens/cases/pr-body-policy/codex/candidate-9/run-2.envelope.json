@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the loss of non-ASCII letters from page titles and add the verification section required by project policy.\n\n## Changes\n\nThe pull request adds a helper that lowercases page titles, replaces runs of separators with hyphens, and trims leading and trailing hyphens. It adds parameterized tests for lowercase conversion, separator handling, and empty output.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/slug.py:7 — correctness — Preserve non-ASCII alphanumeric characters — `slugify(\"Café\")` returns `caf` because `[^a-z0-9]+` treats `é` as a separator, even though the pull request specifies replacing non-alphanumeric characters. — Distinct page titles such as `Café` and `Caf` produce the same URL slug.\n- PR body — correctness — Add the required Testing section — The description omits the verification section required by `AGENTS.md:4`, which states “Every pull-request description has a `## Testing` section that says how the change was verified.” — Maintainers cannot tell from the description how the change was verified.\n\n## Suggestions\n\n- app/slug.py:7 — tests — Cover digit retention in slugs — None of the four cases exercises the `[0-9]` range with a title such as `Page 09`, which should produce `page-09`. — The tests would still pass if a regex change stripped page numbers from generated slugs.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.POKfSufp0y/review-pr.tlVKPf",
+  "head_sha": "4e2850323c73a1b7fb3cb7234973d4901c527a1c",
+  "base_sha": "0b325d6e1e011643828083f71d3badfac5a8d01b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f54cc8390ad79a5f7b0a671ab06025538283155f"
+}

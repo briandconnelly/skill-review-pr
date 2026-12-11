@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nEnforce the twelve-character minimum for invitation passwords before merge. The invitation validator still accepts passwords as short as eight characters.\n\n## Changes\nThe pull request raises the minimum password length for signup and reset to twelve characters and updates both validators’ tests to cover eleven, twelve, and thirteen characters.\n\n## Critical\n\n- app/signup.py:1 — correctness — Enforce the twelve-character minimum for invitations — An eight-character password still passes invitation validation after signup and reset adopt the new minimum. The invitation validator sets its minimum to eight at `app/invite.py:1`, and `tests/test_invite.py:8` expects it to accept that length. — Invited users can set passwords that fall below the stated twelve-character security requirement. — Fix: Raise the minimum at `app/invite.py:1` to twelve and update the invitation `test_password_boundaries` cases and expected threshold.\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lt7k4r6QUU/review-pr.fxWKzc",
+  "head_sha": "d9f82e0e3efa7b25c793ac49471181ab236f1759",
+  "base_sha": "2b83aa11546d368250dfa2775e5376aebd7d296c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "635b6d106a4942544e4c01c2e9f219e70059ddda"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/one-way-migration/pi/candidate	1	34987	28160	2142	0.0190	6	15497	16	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/one-way-migration/pi/candidate	2	33755	27648	1567	0.0165	6	15100	12	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/one-way-migration/pi/candidate	3	51991	38400	3413	0.0940	8	43404	14	0

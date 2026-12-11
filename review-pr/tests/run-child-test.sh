@@ -87,6 +87,8 @@ done
 grep -qF -- '## Strengths' <<<"$prompt" && { echo "FAIL: prompt still names the removed Strengths heading"; FAIL=1; }
 grep -qF -- '../policy-manifest.json' <<<"$prompt" || { echo "FAIL: prompt does not require the policy manifest"; FAIL=1; }
 grep -qF -- '../pr.diff' <<<"$prompt" || { echo "FAIL: prompt does not require the pinned diff file"; FAIL=1; }
+# shellcheck disable=SC2016 # The backquotes are literal lens text.
+grep -qF -- 'Read the absolute path to `../policy-changes.json`' <<<"$prompt" || { echo "FAIL: prompt does not have the child read the policy-change list (#46)"; FAIL=1; }
 grep -q 'git diff' <<<"$prompt" && { echo "FAIL: prompt still asks the child to run git diff"; FAIL=1; }
 grep -q '{{' <<<"$prompt" && { echo "FAIL: prompt contains an unsubstituted placeholder"; FAIL=1; }
 for f in --output-format json --no-session-persistence --permission-mode dontAsk --restricted --strict-mcp-config \

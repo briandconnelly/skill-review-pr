@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nTest adoption with an unchanged value because that case distinguishes adoption from replacement.\n\n## Changes\nThe pull request adds an `adopt` option that records existing keys in the change list even when their values are unchanged. Replacement still records only changed values, and the merger writes the configuration when the change list is nonempty.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:15 — tests — Test adoption when the value is unchanged — With `theme` already set to `dark` and incoming `theme` also `dark`, adoption could skip the key without failing `test_adopt_updates_setting`, which changes `light` to `dark`. — An equal-value regression would omit the key from the adoption record returned to callers.\n\n## Suggestions\n- app/config.py:18 — tests — Test default merge with a conflicting existing value — The default merge path for an existing `theme=light` and incoming `theme=dark` is untested. The only test that omits both flags starts with an empty configuration. — An accidental overwrite in default mode could replace a user’s existing setting without failing the suite.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.k7Go8eqx1L/review-pr.PpkMCt",
+  "head_sha": "7944583a9b2766d686e7641babeb5e9db2d9d1b9",
+  "base_sha": "88da5071221b3038a83c1264044f4cb6e9c55be4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f53029c6ba476bbcafcf92477d1c49eade10549f"
+}

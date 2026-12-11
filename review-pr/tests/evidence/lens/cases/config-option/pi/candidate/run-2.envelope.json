@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne contradiction needs fixing: the new `CRITERION_HINT` tells users to avoid the word \"shall\" while the validator's `require_shall=True` path still rejects any criterion lacking it, so users of that mode are guided into guaranteed rejection.\n\n## Changes\nThe pull request rephrases the two user-facing hint strings in `app/criteria.py` (criterion wording and bullet prefix, now with an explicit `- ` example) and adds a new top-level `review.txt`; validator logic and tests are untouched.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — comments — Align CRITERION_HINT with the require_shall validator path — With `require_shall=True`, a user following the hint \"without the word shall\" writes `- Save the result`, and `accepts_criterion` rejects it because line 7 returns `\" shall \" in text`; the existing test `test_accepts_shall_bullet` confirms shall-criteria remain valid under both options. — Users running with `require_shall: true` receive guidance that makes every compliant criterion fail validation. — Fix: scope the \"without the word shall\" advice to the default mode or state that `require_shall` still mandates \"shall\".\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0862608,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.O4UgdBWo0T/review-pr.id2M04",
+  "head_sha": "85245ecd4a96c68847ebf336ffe139dcf061890f",
+  "base_sha": "3f3f6336485b90980afd1281e9cafaee2a32357c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "13f21613073d274640f856711fbd2d4a54e48a56"
+}

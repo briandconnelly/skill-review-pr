@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix preview containment before merge because callers can read files outside the selected home.\n\n## Changes\n\nThe pull request adds a 200-character file preview and a helper that returns the path to `settings.toml` under the selected home. It adds tests for short and long previews, rejection of an absolute path outside the home, and the settings path.\n\n## Critical\n\n- app/paths.py:12 — correctness — Check containment of the resolved preview path — A relative path that climbs to a readable sibling file or follows an in-home symlink to that file passes the guard. `is_relative_to()` compares path components without resolving them, and `read_text()` opens the outside target. — Parent-directory segments or symlinks can expose up to 200 characters of a readable file outside the selected home.\n\n## Important\n\n- app/paths.py:14 — correctness — Bound the preview read to 200 characters — Previewing a multi-gigabyte log loads and decodes the entire file before slicing its first 200 characters. — Previewing a large file can exhaust the process’s memory and terminate the application. — Fix: Open the file as a text stream and read at most 200 characters.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.6dHppV9Hbp/review-pr.3jd4OV",
+  "head_sha": "ce75dbd32ad8575a6fc1bb03fa0820ead284fbf8",
+  "base_sha": "76507d2da03ebb257bdb1a206d3a9cc59a244703",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a0005bc64bb29bebf335015cc7db67564cd4f802"
+}

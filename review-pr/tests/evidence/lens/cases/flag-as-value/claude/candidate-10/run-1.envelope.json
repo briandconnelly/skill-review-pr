@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`--json` swallows the next flag as its path, so the combination the PR description promises fails before any report is written. Fix this before merge.\n\n## Changes\nThe pull request adds a `--json` option to `parse_args` that takes an optional path and defaults to `results.json`. It also moves where the `--junit` value is assigned, adds a `write_reports` helper that writes each parsed destination, and adds `tests/test_cli.py`.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:15 — correctness — Treat a following `--flag` as no JSON path — For `[\"--json\", \"--junit\", \"x.xml\"]`, line 15 takes `\"--junit\"` as the JSON destination, and `parse_args` then raises `ValueError(\"unknown option: x.xml\")`. The `--junit` branch at `app/cli.py:7` already rejects a next token that starts with `--`, but this branch has no such check, and the comment at line 12 promises a default \"when no path is supplied\". — Any command that puts a bare `--json` before `--junit` fails, which breaks the case the PR description says it supports. — Fix: Apply the same `not args[i + 1].startswith(\"--\")` guard to both checks at lines 15 and 18, and extend `test_json_default_and_explicit_path` with `[\"--json\", \"--junit\", \"x.xml\"]`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18163,
+    "cost_usd": 0.10685860000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.YrsRWdNapz/review-pr.cUxn8o",
+  "head_sha": "72b251e8ec02834d40c596eba72507a8c8be5693",
+  "base_sha": "118a9f2f987280c74a2ce4757547bbc649df40d3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8fd81b7152c9de357158c8e38654d0431c13a0a"
+}

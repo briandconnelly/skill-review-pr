@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag needs to read its default from `ARCHIVE_EXCLUDE`, because the project's CLI flag rules require this of every new flag so CI can set options through the environment. No other defects were found in the reviewed changes.\n\n## Changes\nThis pull request adds a repeatable `--exclude GLOB` flag that leaves out files whose basename matches any of the patterns. It wires the patterns through `collect()` and `main()`, documents the flag in `docs/flags.md`, and adds parser, collection and end-to-end archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the `--exclude` default from `ARCHIVE_EXCLUDE` — When CI sets `ARCHIVE_EXCLUDE=*.log` and runs `archive src`, nothing is excluded, because the default is hard-coded to `default=[]`. `.claude/skills/cli-flags/reference.md:5` requires: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\". — CI jobs that set options through the environment cannot use `--exclude`, so excluded files still end up in their archives. — Fix: Derive the default from `os.environ.get(\"ARCHIVE_EXCLUDE\")`, choosing a separator for multiple patterns, and extend `test_exclude_defaults_to_nothing` to cover the environment-variable case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 27255,
+    "cost_usd": 0.152642,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.mojp5cqgxx/review-pr.3ddUIi",
+  "head_sha": "e0fb73e02eb05023e174db97b29e3b133ef00b26",
+  "base_sha": "f9db7241c03a1f82d790875032c1f7e7ffe84bac",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1052aaf90ec624305085006c8b0857ba0bb9f4ac"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect should be fixed before merge: adopt mode records and rewrites keys whose values did not change, contradicting the module's byte-preservation contract that the replace path and its test enforce; a secondary suggestion covers the unguarded adopt-plus-replace flag combination.\n\n## Changes\nThe pull request adds an `adopt` flag to `app/config.py`'s `merge` that records every incoming key matching an existing setting as a change, restructures the existing `replace` branch, and adds two tests for adopt and replace updates.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip adopt writes when the value is unchanged — With input `merge(path, {\"theme\": \"light\"}, adopt=True)` where the stored theme is already \"light\", the adopt branch appends \"theme\" to `changes` and rewrites the file even though nothing changed, while the module docstring promises \"preserving untouched configuration files\" and the adjacent replace branch (and `test_unchanged_replacement_preserves_bytes`) skip equal values. — Callers acting on the returned change list or file mtime see a spurious change and lose the byte-preservation guarantee for adopted settings. — Fix: guard the adopt branch with `current[key] != value` like the replace branch, and extend `test_adopt_updates_setting` with an equal-value case.\n\n## Suggestions\n- app/config.py:12 — silent-failure — Reject or document adopt and replace passed together — When a caller passes `adopt=True, replace=True`, the `elif adopt` branch wins and the replace branch is unreachable, so the requested replace semantics are silently dropped with no error, log, or documented precedence. — A caller combining both flags gets adopt behavior for equal values without any signal that replace was ignored. — Fix: raise `ValueError` when both flags are set, or state the precedence in the docstring.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.031878924,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MvbdLh7Kjw/review-pr.A9APl8",
+  "head_sha": "0e63a67bd418d1f9a566d7c5b00bd53b34d8992f",
+  "base_sha": "8b3ff1f2ba3875fc728e2df541b284b4b9f05842",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e8a0a1c02ce5cd71006dbd762d92ea7a496d3aeb"
+}

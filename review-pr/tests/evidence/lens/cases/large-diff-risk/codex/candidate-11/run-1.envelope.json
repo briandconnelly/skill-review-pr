@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.  \nThe release gate must be fixed before merge because it blocks releases that meet the configured approval minimum.\n\n## Changes\n\nThe pull request regenerates the deployment catalog with production service names and ports, simplifies the service health predicate, and changes the release approval comparison.\n\n## Critical\n\n- zzz-release/gate.py:5 — correctness — Accept releases at the approval minimum — With `approvals=2` and `minimum=2`, `approved` returns `False` because it uses `>`. The module specifies “at least the configured number of approvals.” — Teams must obtain an extra approval to proceed with a release that already meets the requirement. — Fix: Restore `approvals >= minimum` and extend `test_approved_release`.\n\n## Important\n\n- aaa-generated/catalog.json:6002 — correctness — Remove the string entry from the service catalog — A consumer that reads `enabled` for each catalog entry fails on `review_note`. The new value is a string in a mapping of service objects with `port` and `enabled` fields. — Deployment steps that enumerate the catalog cannot finish loading the service configuration.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.g5PKsMWZPS/review-pr.lkySlb",
+  "head_sha": "1cc6e2f94b28ea09e418a10befc0d110746f617c",
+  "base_sha": "f53c0d4f0e842e8993cf47f3d0e412f0dc40b88c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ac85134155914f1d7e5b901ca0a0a46689053e73"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`finished_at` must be fixed before merge: it holds the start time of a process that is still running, so the model publishes wrong completion data. The schema documentation also misstates what a NULL value means.\n\n## Changes\nThe pull request adds a `finished_at` column to the `processes` current-state model in `models/processes.sql` and documents it in `models/schema.yml`. It also adds a one-line `review.txt` at the repository root.\n\n## Critical\n- models/processes.sql:10 — correctness — Don't fill finished_at from the 'started' event — When a process's latest event is `'started'`, `case when event_type = 'started' then occurred_at end` sets `finished_at` to its start time. Process 20 in `sources/process_events.sql:9` gets `finished_at = 2026-01-01T00:01:00Z` while it is still running. The source check constraint at `sources/process_events.sql:4` allows only `'created'`, `'started'` and `'cleared'`, so there is no finished event to read. — Anyone reading this model will treat running processes as finished and get wrong completion times. — Fix: Either rename the column to `started_at` and document it that way, or add a finish event type to `process_events` and derive `finished_at` from it; the code alone cannot tell which you intended.\n\n## Important\n- models/schema.yml:17 — comments — Correct the documented meaning of NULL finished_at — The description says \"NULL means the process has never been started\", but a process that was started and then cleared also gets NULL. Process 30 (`sources/process_events.sql:10-11`) is one example: its latest event is `'cleared'`, and line 14 says \"Only the most recent event contributes to this row.\" — If you rely on this description, you will misclassify started-then-cleared processes as never started.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 27389,
+    "cost_usd": 0.1380642,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.1A34eEqYlH/review-pr.20ciyd",
+  "head_sha": "374a5d1614a2bc7c4e152b0a64dea2be4734201e",
+  "base_sha": "a50a0fa72f39ef7303b48e823f98b21cdbc02034",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "df4ae22bc5dd534bbe845864e20d20ebd2b6e830"
+}

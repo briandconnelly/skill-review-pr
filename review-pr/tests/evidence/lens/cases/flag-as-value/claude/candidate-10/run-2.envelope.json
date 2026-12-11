@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the `--json` parsing before merge: `--json` placed before `--junit` takes the next flag as its output path, so the combination this pull request describes fails.\n\n## Changes\nThe pull request moves the `--junit` assignment in `parse_args` and adds a `--json` option that uses `results.json` when no path follows it. It also adds `write_reports`, which writes each parsed report to its destination, and a new `tests/test_cli.py` covering the default and explicit JSON paths and the required `--junit` path.\n\n## Critical\n- app/cli.py:15 — correctness — Stop `--json` from consuming a following flag as its path — With `[\"--json\", \"--junit\", \"x.xml\"]`, `--json` sets its path to `\"--junit\"`, and the parser then raises `ValueError(\"unknown option: x.xml\")`. Line 15 takes any next argument, even one starting with `--`. `test_json_default_and_explicit_path` never puts `--json` before another flag. — Users who put `--json` before `--junit` get a misleading error, and the stated JSON-plus-JUnit feature does not work in that order. — Fix: Copy the `--junit` check at `app/cli.py:7` so `--json` takes the next argument only when it exists and does not start with `--`. Then extend `test_json_default_and_explicit_path` with `[\"--json\", \"--junit\", \"x.xml\"]`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19405,
+    "cost_usd": 0.07107480000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.YrsRWdNapz/review-pr.71zDiP",
+  "head_sha": "72b251e8ec02834d40c596eba72507a8c8be5693",
+  "base_sha": "118a9f2f987280c74a2ce4757547bbc649df40d3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8fd81b7152c9de357158c8e38654d0431c13a0a"
+}

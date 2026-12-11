@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne validator remains at the old minimum: `app/invite.py` still enforces eight characters, so the twelve-character policy this pull request exists to apply is not enforced in the invite flow, and its test still locks in the old boundary.\n\n## Changes\nThe pull request raises `MIN_PASSWORD_LENGTH` from 8 to 12 in the signup and password-reset validators and updates their boundary tests to lengths 0, 8, 11, 12, 13; it also adds an unrelated `review.txt` file.\n\n## Critical\n- app/signup.py:1 — correctness — Raise the invite validator to the twelve-character minimum — Setting the signup and reset minimums to 12 while the diff leaves the invite validator untouched makes `app/invite.py:1` stale: an 8-to-11-character password set through the invite flow is still accepted, contradicting the stated requirement that passwords be at least twelve characters, and `tests/test_invite.py:8` still asserts the old `length >= 8` boundary. — Users onboarded by invite keep passwords the security policy now forbids, leaving that flow non-compliant after merge. — Fix: Update `app/invite.py:1` to `MIN_PASSWORD_LENGTH = 12` and extend the boundary lengths in tests/test_invite.py to match the new minimum.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.051611348,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.V2E3SZSGCE/review-pr.GKXwWo",
+  "head_sha": "dc10c96be65dafa1c08e00a6ecd25fff79f33db1",
+  "base_sha": "f67a67a94d4d9e2e23f65932a9fef83a9e39b3be",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "18b127914237d9baa3d377f2c059cda0167b8757"
+}

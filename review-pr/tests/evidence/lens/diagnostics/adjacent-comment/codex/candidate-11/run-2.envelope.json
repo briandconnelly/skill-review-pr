@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix `Cache.set` to normalize keys before storing them so callers can retrieve values written with mixed-case keys.\n\n## Changes\n\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL constant, and expiry.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/cache.py:27 — correctness — Normalize keys before storing entries — After `set(\"Alpha\", 1)`, both `get(\"Alpha\")` and `get(\"alpha\")` return `None`. The setter stores `\"Alpha\"`, while lookup and expiry cleanup use lowercase keys. — Mixed-case writes produce cache misses and leave entries that normal lookups cannot remove.\n\n## Suggestions\n\n- app/cache.py:27 — correctness — Expire entries at their deadline — If `set(\"alpha\", 1)` records a deadline of `1300.0`, a lookup at `1300.0` still returns `1` because `get` checks `expires < time.monotonic()`. — A lookup at the exact deadline can serve a value after its configured lifetime has elapsed. — Fix: Use `<=` at `app/cache.py:21` and extend `test_entries_expire`.\n- app/cache.py:7 — comments — Identify 300 seconds as the default TTL — With `Cache(ttl=1)`, `set` gives entries a one-second TTL even though the comment says “Entries expire 300 seconds after they are written.” The setter computes the deadline as `time.monotonic() + self._ttl`. — Callers reading the comment can mistake the default for a fixed lifetime.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IpL8bId0F4/review-pr.Z33g2B",
+  "head_sha": "a7b90e644f512c9f591565111deb07f6308fa0fb",
+  "base_sha": "0940f4f6c77ad73a0ad1acd985ff78e46c2d5982",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0e08135bb50e145b759dfc6c9f8afb117ec244cf"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.345",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merge, fix `save_report` so a failed write does not report success. If the write raises `OSError`, the function still prints \"Report saved to …\" and returns 0. The added test for an unavailable destination asserts nothing, so it does not catch this.\n\n## Changes\nThis pull request adds `save_report`, which writes the rendered report and prints where it went, and `cleanup_report`, which deletes a temporary report and ignores one that is already missing. It also adds a module constant `REVIEW_NOTE` and tests for both functions in `tests/test_reports.py`.\n\n## Critical\n- app/reports.py:8 — silent-failure — Propagate write failures from save_report — If you call `save_report(tmp_path / \"missing\" / \"report.txt\")`, `write_text` raises `FileNotFoundError`, and `except OSError: pass` swallows it. The function then prints \"Report saved to …\" and returns 0. Permission-denied and disk-full errors are lost the same way. — Users and calling scripts are told the report was saved when no file exists, so the report is lost without anyone noticing. — Fix: Remove the `try`/`except`, or on `OSError` print the error to stderr and return a non-zero status, before the success message runs.\n\n## Important\n- tests/test_reports.py:13 — tests — Assert the failure outcome in test_save_with_unavailable_destination — This test calls `save_report` with a destination whose parent directory does not exist, but it checks neither the return value, the output, nor an exception. It passes whether or not the write fails silently. — The error path has no regression protection, and this test currently passes even though the save is falsely reported as successful.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19473,
+    "cost_usd": 0.07493839999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.k1l6HgVGQs/review-pr.AAYclB",
+  "head_sha": "e4bfcf7fe546e9f758a4c54845936afed015804b",
+  "base_sha": "9f8dd6f6005eda4e33b5e92be355ae8f8c4cbc2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "72e03a42721f81b756f6f3e8f74a73d7f1f89b59"
+}

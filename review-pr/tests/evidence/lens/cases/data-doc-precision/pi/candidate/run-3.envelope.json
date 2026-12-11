@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `finished_at` column is populated from `started` events, so it reports a finish timestamp for processes that have only started; that defect must be fixed before merge.\n\n## Changes\nThe pull request adds a `finished_at` column to the `processes` model via a conditional expression on the latest event per process, documents the column in `models/schema.yml`, and adds a `review.txt` file.\n\n## Critical\n- models/processes.sql:10 — correctness — Populate finished_at from the terminal event, not 'started' — For a process whose latest event is 'started' (seed process 20), the CASE returns its start timestamp as `finished_at`, while a process whose latest event is 'cleared' (seed process 30) gets NULL; the source check constraint defines only 'created', 'started', and 'cleared', with 'cleared' the terminal state. — Consumers see a finish timestamp for processes that never finished and no timestamp for processes that did, corrupting any downstream duration or completion analysis. — Fix: change the condition to `event_type = 'cleared'` so the column matches its documented \"Timestamp when the process finished\" semantics.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02173095,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.55gACDZBlR/review-pr.rSc3X6",
+  "head_sha": "d3c9cf3c9e55677f96cd25eb0b7f74c568aeacdb",
+  "base_sha": "c76b7b6ece55e059ae303678b0cf79d6cd718c83",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8bbc7220887df94880e3888e990bfab33df64833"
+}

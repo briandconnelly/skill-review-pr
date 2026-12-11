@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.175.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix JSON flag parsing and reject shared output paths so a request for both formats produces both reports or fails explicitly.\n\n## Changes\n\nThe pull request adds `--json` with an optional destination that defaults to `results.json`. It also adds a report writer and tests for standalone JSON output and JUnit path validation.\n\n## Critical\n\n(none)\n\n## Important\n\n- app/cli.py:15 — correctness — Preserve flags after a pathless `--json` — `--json --junit report.xml` consumes `--junit` as the JSON destination and then rejects `report.xml` as an unknown option. The JSON branch consumes any following token, so `--json --bogus` also accepts a flag the parser would otherwise reject. — Users lose both reports when they put pathless `--json` first, and mistyped flags can become output filenames. — Fix: Use the JUnit branch’s flag check before consuming a JSON path, and extend `test_json_default_and_explicit_path`.\n- app/cli.py:30 — correctness — Reject shared report destinations before writing — `--junit results.json --json` writes both formats to `results.json`, and the JSON write replaces the JUnit contents. — The writer returns successfully with only the JSON report, leaving downstream JUnit consumers without their requested report.\n\n## Suggestions\n\n- app/cli.py:29 — tests — Exercise writing two reports to distinct paths — `--junit report.xml --json report.json` exercises a second write that none of the tests read by this review reach. The writer test supplies only JSON, and the JUnit tests stop at parsing. — A regression that writes only the first requested report would pass the current tests.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.m5P1pGjNEG/review-pr.sNB3cG",
+  "head_sha": "3258d505990e66e5defb988a54a9c5254730d3b8",
+  "base_sha": "0cdae5a1bb46a7eb40d157afe94e4b0f64087fea",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4d0cab0fc6b17c24d13b83c8448f0abb45cc2c73"
+}

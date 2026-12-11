@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/plan-contradiction/pi/candidate	1	28745	23040	2205	0.0172	5	21088	9	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/plan-contradiction/pi/candidate	2	20736	15360	1661	0.0128	4	14726	8	0
+/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/plan-contradiction/pi/candidate	3	29448	24064	2490	0.0184	5	20129	12	0

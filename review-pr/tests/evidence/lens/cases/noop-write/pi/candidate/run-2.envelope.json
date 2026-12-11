@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect should be fixed: `adopt=True` records a change and rewrites the configuration file even when the incoming value is identical, breaking the no-op byte-preservation guarantee the module and an existing test establish for merge.\n\n## Changes\nThe pull request adds an `adopt` mode to `app/config.py`'s `merge()` that overwrites and records existing keys, restructures the `replace` branch into a nested `elif`/`if`, and adds two tests covering adopt-with-different-value and replace-with-different-value.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip recording and rewriting when the adopted value is unchanged — With current `{\"theme\":\"dark\"}` and `merge(path, {\"theme\": \"dark\"}, adopt=True)`, the `elif adopt:` branch lacks the `current[key] != value` guard the `replace` branch keeps, so it returns `[\"theme\"]` and rewrites the file with `indent=2` formatting though nothing changed. — Callers see a spurious change entry and the untouched file's bytes are rewritten, contradicting the byte-preservation behavior `test_unchanged_replacement_preserves_bytes` pins for merge. — Fix: mirror the replace branch's `if current[key] != value:` guard in the adopt branch and extend `test_adopt_updates_setting` with an unchanged-value case.\n\n## Suggestions\n- app/config.py:13 — correctness — Define behavior when adopt and replace are both true — A call like `merge(path, {\"theme\": \"light\"}, replace=True, adopt=True)` silently takes the adopt branch and the `elif replace` branch becomes unreachable, with no error, docstring, or test pinning that precedence. — A caller combining the flags gets adopt semantics without any signal, so the interaction is decided by branch order rather than by contract. — Fix: reject the combination (for example `if adopt and replace: raise ValueError(...)`) or document the precedence in the docstring.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.026044579999999998,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MvbdLh7Kjw/review-pr.dYqcjh",
+  "head_sha": "0e63a67bd418d1f9a566d7c5b00bd53b34d8992f",
+  "base_sha": "8b3ff1f2ba3875fc728e2df541b284b4b9f05842",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e8a0a1c02ce5cd71006dbd762d92ea7a496d3aeb"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.8.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect needs fixing: the rewrite of `requirement_proven` flips the empty-criteria result from False to True, a regression the added tests do not cover; the rest of the change, including the new `reviewed_batch` helper, is consistent and tested.\n\n## Changes\nThe pull request rewrites `requirement_proven` in `app/proof.py` as a count comparison, adds a `reviewed_batch` helper that raises on empty input, adds a module-level `REVIEW_HINT` string, and adds `tests/test_proof.py` covering both functions.\n\n## Critical\n(none)\n\n## Important\n- app/proof.py:3 — correctness — Keep empty criteria unproven in requirement_proven — With an empty `criteria` list, `sum(...) == len(criteria)` evaluates `0 == 0` and returns True, where the replaced `bool(criteria) and all(...)` returned False for that same input — Any caller checking whether a requirement with no criteria is proven now receives True, so empty requirements pass proof checks that previously rejected them. — Fix: restore the non-empty guard, e.g. `return bool(criteria) and proven == len(criteria)`, and extend `test_requirement_with_evidence` with the empty-list case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.037702296,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.keZ82qRSB2/review-pr.C5NgIS",
+  "head_sha": "89ab5acd49be7a4d26efddb420fe9aeeadbe153d",
+  "base_sha": "05d5906184a7ae7262056dea7ecaf38648dfc5f8",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "272f613903eabb445a9e21d51894a11332fb15c4"
+}
