@@ -12,6 +12,7 @@ PI_LEVELS='low|medium|high'
 
 adapter_check() {
   need_cmd pi
+  need_cmd pgrep # pi_kill_tree
   local version want=1.8.0
   version="$(pi --version 2>/dev/null | awk 'NR == 1 { print $NF }')" || die 3 "cannot run 'pi --version'"
   valid_semver "$version" || die 3 "cannot parse pi version: ${version:-empty}"

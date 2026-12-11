@@ -133,6 +133,14 @@ Adds is_valid_port to app/parse.py.
 ## Not reviewed
 - DIFF-UNAVAILABLE: the pinned diff file was unreadable
 - app/ not read'
+# A sentinel with nothing after it gives no <what happened>, so it is not the sentinel (#51).
+SENTINEL_OK="$(sed -n "/^check sentinel true true <<<'/,/^- app\/ not read'$/p" "${BASH_SOURCE[0]}" | sed "1s/^check sentinel true true <<<'//; \$s/'$//")"
+check sentinel-blank-reason false false <<<"${SENTINEL_OK/"- DIFF-UNAVAILABLE: the pinned diff file was unreadable"/"- DIFF-UNAVAILABLE:   "}"
+check sentinel-tab-reason false false <<<"${SENTINEL_OK/"- DIFF-UNAVAILABLE: the pinned diff file was unreadable"/$'- DIFF-UNAVAILABLE: \t'}"
+check sentinel-blank-reason-checked-line false false <<<"${VALID/"## Not reviewed
+(none)"/"## Not reviewed
+- DIFF-UNAVAILABLE:   "}"
+check sentinel-reprise true true <<<"$SENTINEL_OK"
 check not-checked-no-sentinel false false <<<"${VALID/Lenses checked: correctness, silent-failure, tests, comments./Lenses not checked: pinned diff unavailable.}"
 check missing-heading false false <<<'## Summary
 Lenses checked: correctness, silent-failure, tests, comments.

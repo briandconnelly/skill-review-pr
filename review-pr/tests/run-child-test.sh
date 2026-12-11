@@ -290,11 +290,59 @@ mkdir -p "$job/repo"
 git -C "$job/repo" init -q
 J="$(jq -n --arg d "$job" '{dir:$d,runner:"claude",base_sha:"b",head_sha:"h",policy_changes:[]}')"
 rc=0
-err="$(printf '%s' "$J" | "$SRC/run-child.sh" 2>&1 >/dev/null)" || rc=$?
+out="$(printf '%s' "$J" | "$SRC/run-child.sh" 2>"$REVIEW_PR_SCRATCH/no-pr.stderr")" || rc=$?
+err="$(cat "$REVIEW_PR_SCRATCH/no-pr.stderr")"
 [ "$rc" = 1 ] || { echo "FAIL: missing PR number exit $rc"; FAIL=1; }
+# A failure before the runner starts reports this script's own status, not a usage error (#47).
+jq -e '.exit == 1' <<<"${out:-null}" >/dev/null 2>&1 || { echo "FAIL: missing PR number envelope exit is not 1: $out"; FAIL=1; }
 [ ! -e "$job" ] || { echo "FAIL: missing PR number leaked the job"; FAIL=1; }
 grep -qF 'cannot determine PR number' <<<"$err" \
   || { echo "FAIL: missing PR number diagnostic absent: $err"; FAIL=1; }
+
+# pgrep and pkill are prerequisites: without them the runner is not launched, and the envelope reports 3 (#48).
+for missing in pgrep pkill; do
+  NOBIN="$REVIEW_PR_SCRATCH/no-$missing"; mkdir -p "$NOBIN"
+  for d in "$FAKEBIN" /usr/bin /bin; do
+    for f in "$d"/*; do
+      b="${f##*/}"; [ "$b" = "$missing" ] || [ -e "$NOBIN/$b" ] || [ -L "$NOBIN/$b" ] || ln -s "$f" "$NOBIN/$b"
+    done
+  done
+  J="$(mkjob)"
+  dir="$(jq -r .dir <<<"$J")"
+  rc=0
+  out="$(printf '%s' "$J" | PATH="$NOBIN" FAKE_ARGV="$REVIEW_PR_SCRATCH/no-$missing.argv" "$SRC/run-child.sh" 2>/dev/null)" || rc=$?
+  [ "$rc" = 3 ] || { echo "FAIL: missing $missing exit $rc"; FAIL=1; }
+  jq -e --arg m "$missing" '.exit == 3 and (.stderr_tail | contains("missing required command: " + $m))' <<<"${out:-null}" >/dev/null 2>&1 \
+    || { echo "FAIL: missing $missing envelope: $out"; FAIL=1; }
+  [ ! -e "$REVIEW_PR_SCRATCH/no-$missing.argv" ] || { echo "FAIL: runner launched without $missing"; FAIL=1; }
+  [ ! -e "$dir" ] || { echo "FAIL: missing $missing leaked the job"; FAIL=1; }
+done
+
+# A missing lens is a prerequisite failure: both the script and its envelope report 3 (#47).
+J="$(mkjob)"
+dir="$(jq -r .dir <<<"$J")"
+rc=0
+out="$(printf '%s' "$J" | REVIEW_PR_LENS="$REVIEW_PR_SCRATCH/no-such-lens.md" "$SRC/run-child.sh" 2>/dev/null)" || rc=$?
+[ "$rc" = 3 ] || { echo "FAIL: missing lens exit $rc"; FAIL=1; }
+jq -e '.exit == 3 and (.stderr_tail | contains("review lens not found"))' <<<"${out:-null}" >/dev/null 2>&1 \
+  || { echo "FAIL: missing lens envelope does not report exit 3: $out"; FAIL=1; }
+[ ! -e "$dir" ] || { echo "FAIL: missing lens leaked the job"; FAIL=1; }
+
+# A normalized result is exactly one object: a stream of documents is refused whatever its last one is (#43).
+one='{"engine":"claude","engine_version":null,"status":"completed","result":"R","duration_ms":null,"cost_usd":null,"subtype":null,"errors":[],"denials":[]}'
+check_normalized() { # check_normalized NAME WANT(0|1) CONTENT
+  printf '%s\n' "$3" > "$REVIEW_PR_SCRATCH/normalized.json"
+  local got=0
+  # shellcheck disable=SC1091
+  ( . "$SRC/lib.sh"; validate_normalized_result "$REVIEW_PR_SCRATCH/normalized.json" ) || got=1
+  [ "$got" = "$2" ] || { echo "FAIL: normalized $1: validator returned $got, want $2"; FAIL=1; }
+}
+check_normalized single 0 "$one"
+check_normalized null-then-object 1 "null
+$one"
+check_normalized two-objects 1 "$one
+$one"
+check_normalized empty 1 ""
 
 # Contract-valid, unavailable-diff, and missing native results are distinguished.
 VALID_RESULT='## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nLooks sound.\n\n## Changes\nFixture change summary.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)\n'

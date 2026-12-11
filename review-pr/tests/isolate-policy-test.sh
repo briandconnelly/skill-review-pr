@@ -599,5 +599,33 @@ for prefix in docs .github; do
   alias_case "head-sub-$prefix" "$prefix" head submodule
 done
 
+
+# A case variant of a policy name is refused on a case-insensitive checkout, before anything is touched (#50).
+C="$S/case"; mkdir -p "$C"
+git -C "$C" init -q -b main; git -C "$C" config user.email t@example.com; git -C "$C" config user.name t
+echo x > "$C/src.txt"; git -C "$C" add -A; git -C "$C" commit -qm base
+CB="$(git -C "$C" rev-parse HEAD)"
+echo '# canonical' > "$C/AGENTS.md"; git -C "$C" add -A; git -C "$C" commit -qm canonical
+CC="$(git -C "$C" rev-parse HEAD)"
+echo evil > "$C/agents.MD.txt"; mkdir -p "$C/sub"; echo evil > "$C/sub/claude.md"; git -C "$C" add -A; git -C "$C" commit -qm alias
+CA="$(git -C "$C" rev-parse HEAD)"
+for runner in claude pi codex; do
+  for ic in true false; do
+    git -C "$C" config core.ignorecase "$ic"
+    git -C "$C" checkout -q -f --detach "$CA"
+    rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$C" "$CB" "$CA" 2>&1 >/dev/null)" || rc=$?
+    want=0; [ "$ic" = true ] && [ "$runner" != codex ] && want=1   # codex does not treat CLAUDE.md as policy
+    [ "$rc" = "$want" ] || { echo "FAIL: $runner ignorecase=$ic case alias exit $rc, want $want: $err"; FAIL=1; }
+    if [ "$want" = 1 ]; then
+      grep -qF 'sub/claude.md' <<<"$err" || { echo "FAIL: $runner case alias diagnostic: $err"; FAIL=1; }
+      [ -e "$C/AGENTS.md" ] && [ -e "$C/sub/claude.md" ] || { echo "FAIL: $runner refused after touching the tree"; FAIL=1; }
+    fi
+  done
+  # Known negative: canonical names alone pass on a case-insensitive checkout.
+  git -C "$C" config core.ignorecase true
+  git -C "$C" checkout -q -f --detach "$CC"
+  rc=0; "$SRC/isolate-policy.sh" "$runner" "$C" "$CB" "$CC" >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 0 ] || { echo "FAIL: $runner refused canonical policy names on a case-insensitive checkout (exit $rc)"; FAIL=1; }
+done
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"
