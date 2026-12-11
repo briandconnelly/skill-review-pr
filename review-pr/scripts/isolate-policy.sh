@@ -47,6 +47,19 @@ changes="$(
     | nul_paths_json
 )"
 
+# Policy paths match case-sensitively, but on a case-insensitive checkout a changed path such as `sub/claude.md` or
+# `.Claude/settings.json` opens under its policy name, carrying head text past isolation and policy_changes. Such a
+# path is refused, not admitted: matching case-insensitively would leave two Git paths naming one file to remove and
+# restore. Unchanged paths hold base text, so only changed ones are checked. Nothing has been removed yet.
+if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
+  while IFS= read -r -d '' p; do
+    is_policy_change "$p" && continue
+    if (shopt -s nocasematch; adapter_is_policy_path "$p"); then
+      die 1 "the pull request changes $p, which this case-insensitive checkout would open as a policy file; it would escape policy isolation, so this review is refused"
+    fi
+  done < "$WORK/changed"
+fi
+
 HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
 # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
 { rm -f "$HEAD_POLICY"; while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done; } < "$HEAD_POLICY"

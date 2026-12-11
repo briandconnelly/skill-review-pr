@@ -26,12 +26,13 @@ semver_at_least "${GIT_VERSION:-0}" 2.41 || die 3 "git 2.41 or newer is required
 require_jq
 require_gh
 
-# Only github.com is supported: qualify every gh call with the host so GH_HOST cannot redirect it.
+# gh's stderr is left on this script's stderr, never captured: on a successful call a warning there would corrupt
+# the JSON metadata. Only github.com is supported: qualify every gh call with the host so GH_HOST cannot redirect it.
 REPO="github.com/$SLUG"
 gh auth status --hostname github.com >/dev/null 2>&1 || die 3 "gh is not authenticated to github.com (run: gh auth login)"
 
-META="$(gh pr view "$N" -R "$REPO" --json number,title,body,baseRefName,baseRefOid,headRefOid,headRepository,headRefName,isCrossRepository,url,state,isDraft,mergedAt,author,closingIssuesReferences 2>&1)" \
-  || die 1 "gh pr view failed: $META"
+META="$(gh pr view "$N" -R "$REPO" --json number,title,body,baseRefName,baseRefOid,headRefOid,headRepository,headRefName,isCrossRepository,url,state,isDraft,mergedAt,author,closingIssuesReferences)" \
+  || die 1 "gh pr view failed for $SLUG#$N (gh's message is above)"
 BASE_SHA="$(jq -r .baseRefOid <<<"$META")"
 HEAD_SHA="$(jq -r .headRefOid <<<"$META")"
 HEAD_REPO="$(jq -r '.headRepository.nameWithOwner' <<<"$META")"
@@ -47,6 +48,10 @@ CLONE="$JOB/repo"
 cleanup_on_fail() { keep_requested || { scratch_guard "$JOB" && rm -rf "$JOB"; }; }
 # shellcheck disable=SC2154 # rc is assigned by this same trap string; shellcheck doesn't track it.
 trap 'rc=$?; if [ $rc -ne 0 ]; then cleanup_on_fail; fi; exit $rc' EXIT
+# Trapping INT and TERM, rather than dying on them, defers the exit until the foreground command finishes, so the
+# EXIT trap never removes the job while a clone, fetch or isolation step is still writing into it.
+trap 'trap "" INT TERM; exit 130' INT
+trap 'trap "" INT TERM; exit 143' TERM
 
 # --no-checkout: the default branch of a third-party repository is untrusted too, so only the
 # git_wt checkout below may populate the working tree (and run any .gitattributes filters).
@@ -75,9 +80,10 @@ pinned_diff "$CLONE" "$BASE_SHA" "$HEAD_SHA" > "$JOB/pr.diff" \
 # An empty diff leaves nothing to review; stopping here spends no runner budget on it.
 [ -s "$JOB/pr.diff" ] || die 1 "the pinned diff from merge base $MERGE_BASE_SHA to $HEAD_SHA is empty; nothing to review"
 printf '%s\n' "$META" > "$JOB/pr.json"
-write_linked_issues "$JOB/pr.json" "$JOB/issues.json" "$MAX_ISSUES"
-NOW_HEAD="$(gh pr view "$N" -R "$REPO" --json headRefOid -q .headRefOid 2>&1)" \
-  || die 1 "gh pr view failed: $NOW_HEAD"
+write_linked_issues "$JOB/pr.json" "$JOB/issues.json" "$MAX_ISSUES" "$SLUG"
+# gh's stderr is not captured: a warning on a successful call would otherwise read as a moved head.
+NOW_HEAD="$(gh pr view "$N" -R "$REPO" --json headRefOid -q .headRefOid)" \
+  || die 1 "gh pr view failed re-checking the head of $SLUG#$N (gh's message is above)"
 [ "$NOW_HEAD" = "$HEAD_SHA" ] || die 1 "PR head changed during checkout ($HEAD_SHA -> $NOW_HEAD); re-run"
 
 # The policy-changes array is PR-sized, so it reaches jq as a file, never as an argument.

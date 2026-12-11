@@ -75,8 +75,11 @@ require_gh() {
   semver_at_least "$version" "$want" || die 3 "GitHub CLI $want or newer is required, found $version"
 }
 
+# Exactly one document: jq -e on a stream reports only the last one, and finish reads every document's .result
+# while the envelope takes the first, so a second document could validate one review and deliver another.
 validate_normalized_result() { # validate_normalized_result FILE
-  jq -e '
+  jq -es '
+    length == 1 and (.[0] |
     type == "object" and
     (.engine | type == "string" and length > 0) and
     (.engine_version == null or (.engine_version | type == "string")) and
@@ -86,7 +89,7 @@ validate_normalized_result() { # validate_normalized_result FILE
     (.cost_usd == null or (.cost_usd | type == "number")) and
     (.subtype == null or (.subtype | type == "string")) and
     (.errors | type == "array") and
-    (.denials | type == "array")
+    (.denials | type == "array"))
   ' "$1" >/dev/null 2>&1
 }
 
@@ -140,11 +143,14 @@ refuse_standards_alias() {
   done <<<"$modes"
 }
 
-# write_linked_issues META OUTPUT MAX -> writes RC16's issues.json from the closingIssuesReferences in the PR metadata
+# write_linked_issues META OUTPUT MAX REPO -> writes RC16's issues.json from the closingIssuesReferences in the PR metadata
 # file META, fetching at most MAX issues. A failed fetch is recorded, never fatal: the issues are evidence, not policy,
 # and a review without them is still a review. Issue bodies reach jq as files, never as arguments.
+# A reference outside REPO, the reviewed OWNER/NAME, is recorded as unavailable without a fetch unless
+# REVIEW_PR_CROSS_REPO_ISSUES=1: the fetch runs with the reviewer's credentials, which may read an issue the
+# pull-request author cannot, and the child could quote it. GitHub names are case-insensitive, so the match is too.
 write_linked_issues() {
-  local meta="$1" out="$2" max="$3" work i=0 total slug num rc
+  local meta="$1" out="$2" max="$3" repo="$4" work i=0 total slug num rc
   work="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-issues.XXXXXX")" || die 1 "cannot create issue workspace"
   total="$(jq '(.closingIssuesReferences // []) | length' "$meta")" || { rm -rf "$work"; die 1 "cannot read closingIssuesReferences"; }
   while [ "$i" -lt "$total" ] && [ "$i" -lt "$max" ]; do
@@ -153,7 +159,12 @@ write_linked_issues() {
     num="$(jq -r --argjson i "$i" '.closingIssuesReferences[$i] | try (.number // "") catch ""' "$meta")"
     if [[ "$slug" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "$num" =~ ^[1-9][0-9]*$ ]]; then
       rc=0
-      gh issue view "$num" -R "github.com/$slug" --json title,body,state,url > "$work/raw" 2>/dev/null || rc=$?
+      # nocasematch in a subshell: no external command whose failure could make two slugs compare equal.
+      if [ "${REVIEW_PR_CROSS_REPO_ISSUES:-}" != 1 ] && ! (shopt -s nocasematch; [[ "$slug" == "$repo" ]]); then
+        rc=1
+      else
+        gh issue view "$num" -R "github.com/$slug" --json title,body,state,url > "$work/raw" 2>/dev/null || rc=$?
+      fi
       if [ "$rc" = 0 ] && jq -e '(.title | type == "string") and (.body | type == "string")' "$work/raw" >/dev/null 2>&1; then
         jq --arg repo "$slug" --argjson n "$num" '{repository:$repo, number:$n, status:"fetched", url, state, title, body}' "$work/raw" > "$work/$i.json"
       else

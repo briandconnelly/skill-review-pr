@@ -1,7 +1,7 @@
 ---
 name: review-pr
 description: Use when asked to review a GitHub pull request from any directory through a tested runner adapter, with pinned evidence, a fixed four-lens contract, and no posted comments or applied fixes.
-compatibility: Requires Bash, Git 2.41+, GitHub CLI 2.72.0+ authenticated to github.com, jq 1.6+, cmp, and a supported review runner listed in references/runners/. Needs network access to github.com.
+compatibility: Requires Bash, Git 2.41+, GitHub CLI 2.72.0+ authenticated to github.com, jq 1.6+, cmp, pgrep and pkill, and a supported review runner listed in references/runners/. Needs network access to github.com.
 ---
 
 # Review PR
@@ -150,6 +150,7 @@ Runner references state whether the selected adapter can enforce the budget and 
 `REVIEW_PR_SCRATCH` optionally selects its parent directory and otherwise uses the operating system temporary directory.
 
 `REVIEW_PR_MAX_ISSUES` caps how many linked issues the checkout fetches as evidence and defaults to `10`.
+Linked issues in other repositories are not fetched unless `REVIEW_PR_CROSS_REPO_ISSUES=1`, since the fetch uses the reviewer's GitHub credentials (RC16).
 
 `REVIEW_PR_MAX_POLICY_FILES` and `REVIEW_PR_MAX_SKILL_INDEX` control the policy-manifest safety bounds described by RC9 in [references/runner-contract.md](references/runner-contract.md).
 

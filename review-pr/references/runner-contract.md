@@ -27,6 +27,8 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC2: The child must receive the review lens without runner-specific tool names.
 - RC3: The child must be unable to modify files, access the network, start subagents, request approval, or load project-supplied executable configuration.
 - RC4: Reviewer instructions and passive review resources must come from the pinned base commit rather than the pull-request head.
+  Policy paths are matched case-sensitively, so on a checkout whose `core.ignorecase` is true, a pull request that changes a path that is policy only when letter case is ignored, such as `sub/claude.md`, is refused before anything is removed or restored: the filesystem would open it under its policy name with head text.
+  A changed path already reported as a policy change, such as the target of a base policy symlink, is exempt from that check, so a target whose name is a case variant of a policy name keeps its head text on such a checkout.
 - RC5: The adapter must reject an unsupported review level rather than silently changing its meaning.
 - RC6: The adapter must normalize native output into the result envelope before the calling session reads it.
 - RC7: Each adapter reference must name its offline interface test, runner-backed hostile-fixture test, and multi-run review-quality gate, and every named gate must pass before the adapter is advertised as supported.
@@ -64,6 +66,8 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC16: The checkout must write `issues.json` beside `pr.diff` as `{"version": 1, "total": N, "issues": [...]}`, where `total` counts the pull request's closing-issue references and `issues` holds at most `REVIEW_PR_MAX_ISSUES` of them, which defaults to 10, in GitHub's order.
   Each entry is `{"repository", "number", "status": "fetched", "url", "state", "title", "body"}`, or `{"repository", "number", "status": "unavailable"}` when the issue cannot be fetched, or `{"repository": null, "number": null, "status": "invalid"}` for a malformed reference.
   A failed fetch never fails the checkout.
+  A reference to a repository other than the one under review is recorded as `unavailable` without a fetch, unless `REVIEW_PR_CROSS_REPO_ISSUES=1`: the fetch runs with the reviewer's credentials, which may read an issue the pull-request author cannot.
+  Repository names are compared without regard to letter case.
   The issues are authored outside the base commit and are therefore evidence, not policy.
 
 ## Normalized result envelope

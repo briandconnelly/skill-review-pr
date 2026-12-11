@@ -6,7 +6,7 @@ See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
 
 ## Requirements
 
-- Bash, Git 2.41 or newer, and `cmp`
+- Bash, Git 2.41 or newer, `cmp`, `pgrep` and `pkill`
 - [GitHub CLI](https://cli.github.com/) 2.72.0 or newer, authenticated to github.com
 - [jq](https://jqlang.org/) 1.6 or newer
 - A supported runner: Claude Code, Codex CLI, or pi (with `REVIEW_PR_PI_MODEL` set to an exact `provider/id`), at the versions listed under Prerequisites in [`review-pr/references/runners/`](review-pr/references/runners/)
