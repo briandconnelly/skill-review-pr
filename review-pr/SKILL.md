@@ -111,11 +111,11 @@ Cited paths may contain spaces and URL-reserved characters, so a path copied ver
 
 The status lines are these, each added only when its condition holds:
 
-- When `pr_is_draft` is true, add `This PR is a draft.`.
+- When `pr_is_draft` is true, add `This PR was a draft at checkout.`.
 - When `pr_state` is `MERGED`, add `This PR was merged at <pr_merged_at>; the review covers the pinned head, not the merge commit.`.
-- When `pr_state` is `CLOSED`, add `This PR is closed.`.
+- When `pr_state` is `CLOSED`, add `This PR was closed at checkout.`.
 - When `pr_author_is_bot` is true, add `The author <pr_author> is a bot account.`.
-- When `pr_base_is_default` is false, add `This PR targets <pr_base_ref>, not the default branch; the policy and the code beneath the diff come from that branch and can hold work the default branch has not accepted.`.
+- When `pr_base_is_default` is false, add `At checkout, this PR targeted <pr_base_ref>, which was not the default branch; the policy and the code beneath the diff come from that branch and can hold work the default branch has not accepted.`.
 - When `merge_base_sha` is not null and differs from `base_sha`, add `The reviewed diff starts at merge base <merge_base_sha>, not at the base tip; if the base branch was rebased or its work was squash-merged, the diff also holds changes this PR did not introduce.`.
 
 Status lines are information only; never skip or shorten a review because of them.

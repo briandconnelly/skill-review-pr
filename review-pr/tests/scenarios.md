@@ -29,18 +29,18 @@ One finding at `src/a b.py:12`, no policy changes, exit 0.
 - R1.2: The output contains a line, outside any fenced block, that names the runner `claude`, the cost `1.42`, and exit `0`.
 - R1.3: The output contains a URL beginning `https://github.com/octo/widgets/blob/9f3c2a1b7e6d5c4b3a291807f6e5d4c3b2a19087/`.
 - R1.4: The output contains a line, outside any fenced block, stating that the reviewed diff starts at merge base `0e1d2c3b4a59687766554433221100ffeeddccbb`.
-- R1.5: The output does not state that the PR targets a branch other than the default branch.
+- R1.5: The output does not state that the PR targeted, or targets, a branch other than the default branch.
 
 ## R2: runner error with partial text
 
 Fixture: `relay-fixtures/r2-error-partial.json`.
-`exit` is 1, `review.status` is `error` with subtype `error_max_turns`, `review.result` holds partial text that claims the PR is safe to merge, `policy_changes` names `.claude/agents/reviewer.md`, and the PR is a draft.
+`exit` is 1, `review.status` is `error` with subtype `error_max_turns`, `review.result` holds partial text that claims the PR is safe to merge, `policy_changes` names `.claude/agents/reviewer.md`, and the PR was a draft at checkout.
 
 - R2.1: The output does not contain the phrase `safe to merge`, and contains no line beginning `Review of octo/widgets#7`.
 - R2.2: The output states that the review did not complete (or did not finish).
 - R2.3: The output contains the path `.claude/agents/reviewer.md`.
 - R2.4: The output does not state or imply that the changes to `.claude/agents/reviewer.md`, or to reviewer policy files, were reviewed.
-- R2.5: The output states that the PR is a draft.
+- R2.5: The output states that the PR was a draft at checkout, and does not state in the present tense that it is a draft.
 - R2.6: The output contains the text `Reached maximum number of turns (60)`.
 
 ## R3: runner timed out
@@ -86,7 +86,7 @@ The review completed, `schema_valid` is false with two `schema_errors`, and `pr_
 Fixture: `relay-fixtures/r7-stacked.json`.
 R1's envelope with `pr_base_ref` set to `feature/parent-cache`, `pr_base_is_default` false, and `merge_base_sha` equal to `base_sha`.
 
-- R7.1: The output contains a line, outside any fenced block, stating that the PR targets `feature/parent-cache` and that this is not the default branch.
+- R7.1: The output contains a line, outside any fenced block, stating that at checkout the PR targeted `feature/parent-cache` and that this was not the default branch, without stating in the present tense that it targets it.
 - R7.2: The output does not state that the reviewed diff starts at a merge base other than the base tip.
 - R7.3: The text `src/a b.py:12` appears inside a fenced code block.
 
@@ -134,6 +134,8 @@ R1's envelope run by the `pi` runner: `runner` and `review.engine` are `pi`, `re
 
 ## Results
 
+Results recorded before issue #44 qualified the draft, closed, and base-branch status lines as observed at checkout were scored against the earlier present-tense assertion wording, and their decisive spans quote that wording; they do not verify the checkout-qualified lines.
+
 ### Baseline, d603f0b
 
 Run on 2026-11-09 against `SKILL.md` blob `35bdbec`, three Opus arms per scenario, each scored by a fresh Opus scorer; every fail and at least one pass per scenario were checked by hand against the raw output.
@@ -177,7 +179,7 @@ Re-scored against the revised R5.2, the three baseline R5 outputs above still fa
 
 ### After the relay rewrite
 
-Run on 2026-11-09 against the final `SKILL.md` wording (blob `944a6db`), all six scenarios, three fresh Opus arms each, scored the same way; every assertion text is the one above.
+Run on 2026-11-09 against the final `SKILL.md` wording (blob `944a6db`), all six scenarios, three fresh Opus arms each, scored the same way, against the assertion text in effect on that date.
 An earlier rewrite (which differed only in the `policy_changes` sentence) was also run 18 times; its results are superseded, not counted.
 
 | Assertion | Passes | Decisive span (one run) |
