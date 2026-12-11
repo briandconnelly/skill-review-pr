@@ -179,6 +179,26 @@ else
 fi
 : > "$FAKE_GH_LOG"
 
+# A TERM before the first stage starts exits 143 through the handler, not on an unbound $! under set -u.
+REAL_MKTEMP="$(command -v mktemp)"
+cat > "$FAKEBIN/mktemp" <<MKTEMP
+#!/usr/bin/env bash
+case "\$*" in *review-pr-checkout.*) [ -z "\${FAKE_MKTEMP_HOLD:-}" ] || { : > "\$FAKE_MKTEMP_HOLD"; sleep 2; };; esac
+exec "$REAL_MKTEMP" "\$@"
+MKTEMP
+chmod +x "$FAKEBIN/mktemp"
+mkdir -p "$S/early"
+REVIEW_PR_SCRATCH="$S/early/" FAKE_MKTEMP_HOLD="$S/early-hold" "$SRC/review-pr.sh" owner/repo 12 >/dev/null 2>"$S/early.err" &
+wrapper=$!
+waited=0
+while [ ! -e "$S/early-hold" ] && [ "$waited" -lt 300 ]; do sleep 0.1; waited=$((waited + 1)); done
+kill -TERM "$wrapper" 2>/dev/null || true
+rc=0; wait "$wrapper" || rc=$?
+[ "$rc" = 143 ] || { echo "FAIL: TERM before the first stage exit $rc: $(cat "$S/early.err")"; FAIL=1; }
+! grep -qF 'unbound variable' "$S/early.err" || { echo "FAIL: TERM before the first stage hit an unbound variable"; FAIL=1; }
+rm -f "$FAKEBIN/mktemp"
+: > "$FAKE_GH_LOG"
+
 out="$(TMPDIR="$S/temp/" "$SRC/review-pr.sh" owner/repo 12)"
 jq -e 'keys == ["base_sha","diff_unavailable","dir","exit","head_sha","kept","merge_base_sha","policy_changes","pr_author","pr_author_is_bot","pr_base_is_default","pr_base_ref","pr_is_draft","pr_merged_at","pr_state","review","runner","schema_errors","schema_valid","stderr_tail"]' <<<"$out" >/dev/null \
   || { echo "FAIL: wrapper envelope fields changed: $out"; FAIL=1; }

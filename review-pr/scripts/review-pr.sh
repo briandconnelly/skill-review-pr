@@ -47,8 +47,8 @@ trap cleanup EXIT
 # run-child.sh reaps the runner and emits an interrupted envelope, and checkout-pr.sh removes its partial job.
 on_signal() { # on_signal STATUS
   trap '' INT TERM
-  # $! covers a signal that lands after a stage starts but before STAGE is assigned.
-  local pid="${STAGE:-$!}"
+  # $! covers a signal that lands after a stage starts but before STAGE is assigned; it is unset before the first stage.
+  local pid="${STAGE:-${!:-}}"
   if [ -n "$pid" ]; then
     kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
