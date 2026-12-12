@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.346",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` must stop reporting success when the write fails: it discards the `OSError`, prints \"Report saved to …\" and returns 0, so a caller cannot tell that no report exists. The added test for an unavailable destination asserts nothing and should pin the corrected behavior.\n\n## Changes\nThe pull request adds `save_report`, which writes the rendered report to a path and prints its destination, and `cleanup_report`, which unlinks a temporary report and tolerates an absent file. It also adds a `REVIEW_NOTE` string constant and a new test module covering both functions.\n\n## Critical\n- app/reports.py:8 — silent-failure — Stop reporting success when the report write fails — A destination whose parent directory is missing, such as `tmp_path / \"missing\" / \"report.txt\"`, makes `path.write_text` raise `OSError`; `except OSError: pass` discards it, then line 10 prints `Report saved to {path}` and line 11 returns 0. — Users and calling scripts are told a report was saved when no file, or a partial one, exists at the destination. — Fix: Either let the `OSError` propagate, or print the error with the path and return a non-zero status before reaching the success message.\n\n## Important\n- tests/test_reports.py:14 — tests — Assert the outcome in test_save_with_unavailable_destination — With a missing parent directory, the test calls `save_report` and checks neither the return value, the printed output, nor the file's absence. It passes while the function prints a success message and returns 0 for a report that was not written. — The false-success path for an unwritable destination has no regression protection, and the test passes only because the error is swallowed.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 28880,
+    "cost_usd": 0.3202348,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.G4C2H4Wpsq/review-pr.z6PTkw",
+  "head_sha": "20952b2277904c025d5305f79fee7531ba2d5eb0",
+  "base_sha": "c6b46199038d5b633a6a9763162d58d6e939e766",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8e0961a243feeee8df7b6ddb6886cf77d6e7293"
+}

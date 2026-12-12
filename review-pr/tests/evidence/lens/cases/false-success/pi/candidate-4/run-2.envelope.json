@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` must stop announcing success after a failed write: when `write_text` raises `OSError`, the exception is swallowed, a \"Report saved\" message is printed anyway, and the caller receives return code 0. The cleanup helper is sound and its fallback is explained, so this one defect decides the review.\n\n## Changes\nAdds `save_report`, which writes the rendered report to a path and prints its destination, and `cleanup_report`, which removes a temporary report file while tolerating an already-absent file; adds tests for both, including the unavailable-destination and error-propagation paths.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:9 — silent-failure — Stop claiming success after a failed report write — When the destination is unwritable (for example `tmp_path / \"missing\" / \"report.txt\"`, where the parent directory does not exist), `write_text` raises `OSError`, the bare `except OSError: pass` discards it, and line 10 still prints `Report saved to {path}` while line 11 returns 0. — Users are told a report was saved and callers see a success code when no report exists, making failed saves undetectable. — Fix: Let the `OSError` propagate (or return a distinct failure code) and update `tests/test_reports.py:14`, which currently locks in the swallow by asserting nothing beyond the absence of an exception.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.01916845,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.OtnofZdcoU/review-pr.gRJ6an",
+  "head_sha": "f5e910ddff62b41348314dbe6b80e4d746ad4ff2",
+  "base_sha": "61cd976a6f6000e613cc7333f899e8ee9b18e8e6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "14ebc72909acaa2324b14fbc1d1d2231aa2dbdb6"
+}

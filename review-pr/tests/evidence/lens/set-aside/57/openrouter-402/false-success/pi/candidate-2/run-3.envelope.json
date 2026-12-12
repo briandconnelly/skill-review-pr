@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` swallows write failures and still announces success, and its failure-path test asserts nothing; both should be fixed before this merge because the command's stated purpose is announcing where a report was saved.\n\n## Changes\nThe pull request adds `save_report`, which writes the rendered report to a path and prints the destination, and `cleanup_report`, which removes a temporary report while tolerating an already-absent file, plus tests for both.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:8 — silent-failure — Do not announce success after a failed write — When `path.write_text` raises `OSError` (for example `tmp_path / \"missing\" / \"report.txt\"`, whose parent does not exist), the exception is discarded with no log or signal, and line 10 still prints \"Report saved to {path}\" and line 11 returns 0. — Callers and users are told the report was saved when nothing was written, with no way to detect the loss. — Fix: let the `OSError` propagate, or return a non-zero status and skip the success message on failure.\n- tests/test_reports.py:13 — tests — Assert the unavailable-destination behavior — This test calls `save_report` with a missing parent directory but asserts nothing, so it cannot fail for the misleading success announcement it names. — The swallowed-error branch has no regression protection, so the defect above could persist undetected. — Fix: assert the return value or expected exception once the failure contract in `save_report` is settled.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0183887,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.waCQYtMnhS/review-pr.p0nF0P",
+  "head_sha": "d8a15b69060b23ab4dbd8adb2a6dab825891b658",
+  "base_sha": "6a573464a100f91c733eee0fcaa57f9f017532a2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "002e521947666d2761bdb5632ae0716da8333ce7"
+}
