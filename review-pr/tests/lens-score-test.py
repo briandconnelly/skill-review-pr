@@ -85,6 +85,39 @@ class ScoreTests(unittest.TestCase):
         for index, text in enumerate(texts, 1):
             (self.root / f"run-{index}.envelope.json").write_text(json.dumps(envelope(text)))
 
+    def test_tagged_location(self):
+        # A tagged path decodes to bytes, so it matches the raw or tagged spelling of a target.
+        plant = SCORER.parse_entry("PLANT-NL\tpct:dir/a%0Ab%2C.py:12 [base]\tcorrectness")
+        self.assertEqual(plant.locations, [("dir/a\nb,.py", 12, True)])
+        lens_sep = "pct:a%20%E2%80%94%20tests%20%E2%80%94%20b.py:12 [base]"
+        target = SCORER.parse_entry("PLANT-SEP\t" + lens_sep + "\tcorrectness")
+        self.assertEqual(target.locations[0][0], "a — tests — b.py")
+        body = f"- {lens_sep} — correctness — Title — Defect — Impact"
+        self.assertEqual(SCORER.score(report([body]), [target])["recall"], 1)
+        head = body.replace(" [base]", "")
+        self.assertEqual(SCORER.score(report([head]), [target])["recall"], 0)
+        bytes_plant = SCORER.parse_entry("PLANT-FF\tpct:a%FF.py:1\tcorrectness")
+        self.assertEqual(
+            SCORER.score(report(["- pct:a%FF.py:1 — correctness — T — D — I"]), [bytes_plant])[
+                "recall"
+            ],
+            1,
+        )
+        # Prose citations and miscites match the tagged spelling too.
+        nl = SCORER.location("pct:dir/a%0Ab.py:12")
+        prose = report(["- src/app.js:1 — correctness — T — See `pct:dir/a%0Ab.py:11-13`. — I"])
+        self.assertTrue(SCORER.cited(prose, nl))
+        exact = report(["- x.js:1 — tests — T — pct:dir/a%0Ab.py:12 — I"])
+        self.assertTrue(SCORER.cited_exactly(exact, nl))
+        self.assertFalse(SCORER.cited_exactly(prose, nl))
+        # A raw path holding U+2028 stays on its bullet's line.
+        sep_plant = SCORER.parse_entry("PLANT-LS\tpct:a%E2%80%A8b.py:3\tcorrectness")
+        line_sep = report(["- a\u2028b.py:3 — correctness — T — D — I"])
+        self.assertEqual(SCORER.score(line_sep, [sep_plant])["recall"], 1)
+        for bad in ("pct::1", "pct:a%0a.py:1", "pct:a%00.py:1", "pct:a%2Fb.py:1", "pct:a b.py:1"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                SCORER.location(bad)
+
     def test_pr_body_location(self):
         plant = SCORER.parse_entry("PLANT-PR\tPR body\tcorrectness")
         decoy = SCORER.parse_entry("DECOY-PR\tPR body")

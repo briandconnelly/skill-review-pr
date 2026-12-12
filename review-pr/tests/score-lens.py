@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import unquote_to_bytes
 
 FINDING_SECTIONS = {"Critical": 3, "Important": 2, "Suggestions": 1}
 LEGACY_LENSES = {
@@ -23,7 +24,10 @@ LENSES = set(LEGACY_LENSES.values())
 LOCATION = re.compile(r"([^:\t\r\n,]+):([1-9][0-9]*)( \[base\])?")
 CITATION = re.compile(r"[^\s`\"'<>:,;()\[\]]+:[1-9][0-9]*(?:-[1-9][0-9]*)?")
 SEP = " — "
-# A finding's location ends at the first " — <lens> — ", so a path may contain the separator.
+# A tagged location is "pct:" plus the path's percent-encoded bytes (review-lens.md); it ends after
+# its line and optional " [base]". Any other location ends at the first " — <lens> — ", which also
+# parses archived reports whose raw paths held the separator.
+TAGGED = re.compile(r"pct:(?:[-A-Za-z0-9._~/]|%[0-9A-F]{2})+:[1-9][0-9]*(?: \[base\])?")
 LENS_FIELD = re.compile(SEP + "(" + "|".join(sorted(LENSES)) + ")" + SEP)
 WINDOW = 2
 PR_BODY = "PR body"
@@ -57,6 +61,12 @@ def location(text):
     # A finding about the pull-request description has no file or line; line 0 marks it.
     if text == PR_BODY:
         return PR_BODY, 0, False
+    if text.startswith("pct:"):
+        if not TAGGED.fullmatch(text) or re.search("%00|%2F", text):
+            raise ValueError(f"malformed location: {text!r}")
+        path, _, line = text[4:].removesuffix(" [base]").rpartition(":")
+        decoded = unquote_to_bytes(path).decode("utf-8", "surrogateescape")
+        return decoded, int(line), text.endswith(" [base]")
     match = LOCATION.fullmatch(text)
     if not match or match[1] != match[1].strip():
         raise ValueError(f"malformed location: {text!r}")
@@ -121,6 +131,9 @@ def read_manifest(path, allow_overlap=False):
 
 def finding_fields(body):
     """Split a finding bullet's text (after "- ") into fields; the rule is in lens-rubric.md."""
+    tagged = TAGGED.match(body)
+    if tagged and body.startswith(SEP, tagged.end()):
+        return [tagged[0], *body[tagged.end() + len(SEP) :].split(SEP)]
     match = LENS_FIELD.search(body)
     if match is None:
         return body.split(SEP)
@@ -129,7 +142,8 @@ def finding_fields(body):
 
 def findings(report):
     section = ""
-    for line in report.splitlines():
+    # Split on LF alone, as the validator does, so a raw path holding U+2028 stays on its line.
+    for line in report.split("\n"):
         if line.startswith("## "):
             section = line[3:]
         elif section in FINDING_SECTIONS and line.startswith("- "):
@@ -148,34 +162,41 @@ def near(left, right, window=WINDOW):
     return left[0] == right[0] and left[2] == right[2] and abs(left[1] - right[1]) <= window
 
 
+# A tagged citation in prose, decoded before it is compared with a target.
+TAGGED_CITATION = re.compile(
+    r"(?<![^\s`\"'(\[<*_])pct:((?:[-A-Za-z0-9._~/]|%[0-9A-F]{2})+)"
+    r":([1-9][0-9]*)(?:-([1-9][0-9]*))?( \[base\])?"
+)
+
+
+def citations(report, path):
+    """Yield (start, end, base) for each citation of path, raw or tagged."""
+    # A citation starts the text or follows whitespace or an opening delimiter, so a longer path
+    # that merely ends with the target path never matches.
+    raw = re.compile(
+        r"(?<![^\s`\"'(\[<*_])" + re.escape(path) + r":([1-9][0-9]*)(?:-([1-9][0-9]*))?( \[base\])?"
+    )
+    for match in raw.finditer(report):
+        yield int(match[1]), int(match[2] or match[1]), bool(match[3])
+    for match in TAGGED_CITATION.finditer(report):
+        if "%00" in match[1] or "%2F" in match[1]:
+            continue
+        if unquote_to_bytes(match[1]).decode("utf-8", "surrogateescape") == path:
+            yield int(match[2]), int(match[3] or match[2]), bool(match[4])
+
+
 def cited(report, loc):
     if loc[1] == 0:
         return PR_BODY in report
-    # A citation starts the text or follows whitespace or an opening delimiter, so a longer path
-    # that merely ends with the target path never matches.
-    pattern = re.compile(
-        r"(?<![^\s`\"'(\[<*_])"
-        + re.escape(loc[0])
-        + r":([1-9][0-9]*)(?:-([1-9][0-9]*))?( \[base\])?"
+    return any(
+        base == loc[2] and start <= loc[1] + WINDOW and end >= loc[1] - WINDOW
+        for start, end, base in citations(report, loc[0])
     )
-    for match in pattern.finditer(report):
-        start = int(match[1])
-        end = int(match[2] or match[1])
-        if bool(match[3]) == loc[2] and start <= loc[1] + WINDOW and end >= loc[1] - WINDOW:
-            return True
-    return False
 
 
 def cited_exactly(report, loc):
     """Whether the report cites this path at exactly this line, alone or as the start of a range."""
-    pattern = re.compile(
-        r"(?<![^\s`\"'(\[<*_])"
-        + re.escape(loc[0])
-        + r":"
-        + str(loc[1])
-        + r"(?![0-9])(?:-[1-9][0-9]*)?( \[base\])?"
-    )
-    return any(bool(match[1]) == loc[2] for match in pattern.finditer(report))
+    return any(start == loc[1] and base == loc[2] for start, _, base in citations(report, loc[0]))
 
 
 def score(report, targets, whole_text=False):

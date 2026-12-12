@@ -10,7 +10,10 @@ from pathlib import Path
 
 SEP = " — "
 LENSES = ("correctness", "silent-failure", "tests", "comments")
-# A finding's location ends at the first " — <lens> — ", so a path may contain the separator.
+# A tagged location is "pct:" plus the path's percent-encoded bytes (review-lens.md); it ends after
+# its line and optional " [base]". Any other location ends at the first " — <lens> — ", which also
+# parses archived reports whose raw paths held the separator.
+TAGGED = re.compile(r"pct:(?:[-A-Za-z0-9._~/]|%[0-9A-F]{2})+:[1-9][0-9]*(?: \[base\])?")
 LENS_FIELD = re.compile(SEP + "(" + "|".join(LENSES) + ")" + SEP)
 SECTIONS = ("Summary", "Changes", "Critical", "Important", "Suggestions", "Not reviewed")
 CONTRACT_LINES = ("Lenses checked:", "Lenses not checked:", "Mode:")
@@ -25,7 +28,7 @@ def words(text):
 def sections(report):
     out = {}
     current = None
-    for line in report.splitlines():
+    for line in report.split("\n"):  # LF alone, as the validator splits
         m = re.fullmatch(r"## (.+)", line)
         if m and m[1] in SECTIONS:
             current = m[1]
@@ -37,6 +40,9 @@ def sections(report):
 
 def finding_fields(body):
     """Split a finding bullet's text (after "- ") into fields; the rule is in lens-rubric.md."""
+    tagged = TAGGED.match(body)
+    if tagged and body.startswith(SEP, tagged.end()):
+        return [tagged[0], *body[tagged.end() + len(SEP) :].split(SEP)]
     match = LENS_FIELD.search(body)
     if match is None:
         return body.split(SEP)
@@ -45,7 +51,7 @@ def finding_fields(body):
 
 def findings(section_text, titled):
     """Finding bullets; `titled` says whether the report's grammar carries a title field."""
-    for line in section_text.splitlines():
+    for line in section_text.split("\n"):
         if not line.startswith("- ") or line.strip() == "(none)":
             continue
         fields = finding_fields(line[2:])

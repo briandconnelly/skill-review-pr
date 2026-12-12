@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- A finding can now cite a path that contains a newline, another control character, or the ` — ` field separator: the review lens writes such a path as `pct:` plus its percent-encoded bytes, and the validator rejects most such paths written raw, though one whose raw text also reads as a valid shorter location still passes.
 - The relay now reports a draft, closed, or non-default-base pull request as observed at checkout (for example `This PR was a draft at checkout.`), since its status can change before the review is delivered.
 - The review lens now has the reviewer read `policy-changes.json`, so it takes a changed policy file's line numbers from the diff rather than from the base-branch copy in the checkout.
 - A TERM or INT sent only to `review-pr.sh` now stops the runner and waits for it before removing the scratch directory, and the interrupted envelope is still delivered; `checkout-pr.sh` likewise lets a running clone or fetch finish before removing its partial job.
