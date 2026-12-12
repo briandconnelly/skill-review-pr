@@ -6,6 +6,7 @@ set -uo pipefail
 
 PUB="$(cd "$(dirname "$0")/.." && pwd)/publish-runtime.sh"
 REAL_GIT=$(command -v git)
+export ORIG_PATH=$PATH
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 FAIL=0
@@ -50,7 +51,7 @@ grep -q "not publishing $A" <<<"$out" || fail "stale rerun of A did not report t
 
 # Rerun of the current revision still succeeds, as an unchanged no-op.
 out=$(bash "$PUB" "$T/relB" "$ORIGIN" "$B") || fail "rerun of B exited nonzero"
-grep -q "nothing to publish" <<<"$out" || fail "rerun of B did not report an unchanged tree: $out"
+grep -q "already on main" <<<"$out" || fail "rerun of B did not report its release as already published: $out"
 [ "$(main_oid)" = "$after_b" ] || fail "rerun of B moved main"
 
 # A newer revision publishes on top.
@@ -72,6 +73,10 @@ if [ "\$1" = push ] && [ -f "$T/race-main" ]; then
     "$REAL_GIT" --git-dir="$ORIGIN" update-ref refs/heads/dev "\$(cat "$T/race-dev")"
   fi
   rm -f "$T/race-main" "$T/race-dev"
+fi
+if [ "\$1" = push ] && [ -f "$T/race-cmd" ]; then
+  cmd=\$(cat "$T/race-cmd"); rm -f "$T/race-cmd"
+  PATH="$ORIG_PATH" bash -c "\$cmd" >/dev/null
 fi
 if [ "\$1" = push ] && [ -n "\${PUSH_ALWAYS_RACES:-}" ]; then
   cur=\$("$REAL_GIT" --git-dir="$ORIGIN" rev-parse refs/heads/main)
@@ -108,6 +113,25 @@ set_dev "$C"
 PATH="$T/shim:$PATH" PUSH_ALWAYS_RACES=1 bash "$PUB" "$T/relC" "$ORIGIN" "$C" >/dev/null 2>&1 \
   && fail "a run that never won the race exited zero"
 [ "$(main_file)" = "runtime A" ] || fail "a run that never won the race published its tree"
+race_main=$(main_oid)
+set_dev "$A"
+
+# A newer run whose tree matches main still moves main, so an older run that
+# passed its dev check before the newer one started cannot fast-forward over
+# it. Here dev moves to D, whose tree equals main's, and D publishes, all
+# between A's dev check and A's push.
+(cd "$T/src" && git commit -q --allow-empty -m D && git rev-parse HEAD >"$T/shaD")
+D=$(cat "$T/shaD")
+mkdir -p "$T/relD/review-pr"
+main_file >"$T/relD/review-pr/SKILL.md"
+before=$(main_oid)
+set_dev "$C"
+printf '%s\n' "git -C '$T/src' push -q -f origin '$D:refs/heads/dev' && bash '$PUB' '$T/relD' '$ORIGIN' '$D'" >"$T/race-cmd"
+out=$(PATH="$T/shim:$PATH" bash "$PUB" "$T/relC" "$ORIGIN" "$C" 2>&1) || fail "an older run overtaken by a same-tree run exited nonzero: $out"
+grep -q "not publishing $C" <<<"$out" || fail "an older run overtaken by a same-tree run did not skip: $out"
+[ "$(main_file)" = "$(cat "$T/relD/review-pr/SKILL.md")" ] || fail "an older run restored its tree over a newer same-tree release"
+[ "$(git --git-dir="$ORIGIN" log -1 --format=%s refs/heads/main)" = "chore(release): runtime tree for $D" ] || fail "the same-tree run did not record its release"
+[ "$(git --git-dir="$ORIGIN" rev-parse refs/heads/main~1)" = "$before" ] || fail "the same-tree release is not a child of the prior release"
 race_main=$(main_oid)
 set_dev "$A"
 

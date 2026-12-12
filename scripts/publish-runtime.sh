@@ -62,11 +62,19 @@ for attempt in $(seq 1 "$attempts"); do
   git config user.name "github-actions[bot]"
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git add -A
+  subject="chore(release): runtime tree for $sha"
   if git diff --cached --quiet; then
-    echo "release tree unchanged for $sha; nothing to publish"
-    exit 0
+    if [ "$(git log -1 --format=%s)" = "$subject" ]; then
+      echo "release for $sha already on main; nothing to publish"
+      exit 0
+    fi
+    # Commit even an unchanged tree for a new source, so main moves and an
+    # older run that already passed its dev check has its push rejected
+    # instead of fast-forwarding its tree over this one.
+    git commit -q --allow-empty -m "$subject"
+  else
+    git commit -q -m "$subject"
   fi
-  git commit -q -m "chore(release): runtime tree for $sha"
   if git push -q "$url" HEAD:refs/heads/main; then
     exit 0
   fi
