@@ -33,6 +33,7 @@ repo = "local"
 hooks = [
   { id = "check-skill-frontmatter", name = "Validate SKILL.md frontmatter against agentskills.io spec", language = "python", language_version = "python3", additional_dependencies = ["pyyaml>=6"], entry = "python scripts/check-skill-frontmatter.py", files = "(?:^|/)SKILL\\.md$", pass_filenames = true },
   { id = "release-tree-tests", name = "release: the release-tree builder's own unit suite passes", language = "system", entry = "uv run --with pytest pytest scripts/tests/test_build_release_tree.py -q", files = "^(scripts/(build-release-tree\\.py|tests/test_build_release_tree\\.py)|review-pr/.*)$", pass_filenames = false },
+  { id = "publish-runtime-tests", name = "release: a stale publish rerun never rolls back main", language = "system", entry = "bash scripts/tests/publish-runtime-test.sh", files = "^(scripts/(publish-runtime\\.sh|tests/publish-runtime-test\\.sh)|\\.github/workflows/publish-runtime\\.yml)$", pass_filenames = false },
   { id = "check-skill-frontmatter-tests", name = "check-skill-frontmatter: delimiter and field tests", language = "system", entry = "uv run --with pytest --with pyyaml pytest scripts/tests/test_check_skill_frontmatter.py -q", files = "^scripts/(check-skill-frontmatter\\.py|tests/test_check_skill_frontmatter\\.py)$", pass_filenames = false },
   { id = "review-pr-validate", name = "review-pr: input and prerequisite validation", language = "system", entry = "bash review-pr/tests/validate-test.sh", files = "^review-pr/(scripts/.*|tests/validate-test\\.sh)$", pass_filenames = false },
   { id = "review-pr-isolate-policy", name = "review-pr: policy restored from base, hooks stripped", language = "system", entry = "bash review-pr/tests/isolate-policy-test.sh", files = "^review-pr/(scripts/.*|tests/isolate-policy-test\\.sh)$", pass_filenames = false },
@@ -53,7 +54,7 @@ hooks = [
   { id = "review-pr-prose-length", name = "review-pr: prose-length measure parses the report grammar", language = "system", entry = "python3 review-pr/tests/prose-length-test.py", files = "^review-pr/(references/review-lens\\.md|tests/(prose-length|prose-length-test)\\.py)$", pass_filenames = false },
   { id = "review-pr-lens-collection", name = "review-pr: immutable case snapshot collections", language = "system", entry = "bash review-pr/tests/lens-collection-test.sh", files = "^review-pr/(scripts/.*|references/review-lens\\.md|tests/(score-lens\\.py|lens-cost\\.py|lens-rubric\\.md|lens-(fixture|collection)-test\\.sh|lens-cases/.*|evidence/lens/(cases|diagnostics)/.*))$", pass_filenames = false },
   { id = "review-pr-lens-evidence", name = "review-pr: replay manifest-scored evidence", language = "system", entry = "bash review-pr/tests/lens-evidence-test.sh", files = "^review-pr/(scripts/(adapters/supported|validate-result\\.sh)|references/review-lens\\.md|tests/(score-lens\\.py|lens-rubric\\.md|lens-fixture-test\\.sh|lens-evidence-test\\.sh|lens-cases/.*|evidence/lens/.*))$", pass_filenames = false },
-  { id = "review-pr-shellcheck", name = "review-pr: shellcheck", language = "system", entry = "shellcheck", files = "^review-pr/.*\\.sh$", pass_filenames = true },
+  { id = "review-pr-shellcheck", name = "review-pr: shellcheck", language = "system", entry = "shellcheck", files = "^(review-pr/.*|scripts/.*)\\.sh$", pass_filenames = true },
 ]
 
 [[repos]]

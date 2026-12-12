@@ -27,6 +27,7 @@ npx skills add briandconnelly/skill-review-pr
 ## Development
 
 `main` holds only the files an install needs and is published automatically from `dev`.
+Each publish commits the runtime tree for the current `dev` tip on top of `main`; a rerun of a run whose commit is no longer the `dev` tip publishes nothing.
 Tests, fixtures, and evidence live on [`dev`](https://github.com/briandconnelly/skill-review-pr/tree/dev); open pull requests against it.
 Run the checks with `prek run --all-files`.
 
