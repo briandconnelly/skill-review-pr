@@ -30,11 +30,10 @@ jobs:
 
   publish:
     needs: checks
-    # Publishes run one at a time and are never cancelled: a cancelled
-    # publish for the dev tip would leave `main`, the branch every install
-    # fetches, stale with no alarm. Order does not matter, because the
-    # script publishes only the current dev tip and never force-pushes.
-    concurrency: { group: publish-runtime, cancel-in-progress: false }
+    # No concurrency group: a group keeps one pending run and evicts it for
+    # the next, so a stale rerun could cancel the dev tip's pending publish.
+    # The script instead publishes only the current dev tip, never
+    # force-pushes, and starts over when another run moved main first.
     runs-on: ubuntu-latest
     permissions:
       contents: write

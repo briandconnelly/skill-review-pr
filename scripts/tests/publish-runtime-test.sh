@@ -60,24 +60,56 @@ bash "$PUB" "$T/relC" "$ORIGIN" "$C" >/dev/null || fail "publishing C exited non
 [ "$(git --git-dir="$ORIGIN" rev-parse refs/heads/main~1)" = "$after_b" ] || fail "C's release is not a child of B's"
 after_c=$(main_oid)
 
-# Race: A is the tip and commits, but another run moves main just before A
-# pushes. A's non-force push must be rejected and main must keep that release.
+# Races: another run moves main (and maybe dev) just before this run's first
+# push. The non-force push is rejected, and the run starts over from a fresh
+# clone and a fresh dev check. The shim applies a queued move once.
 mkdir -p "$T/shim"
-cat >"$T/shim/git" <<EOF
+cat >"$T/shim/git" <<SHIM
 #!/usr/bin/env bash
-if [ "\$1" = push ] && [ -n "\${RACE_MAIN:-}" ]; then
-  "$REAL_GIT" --git-dir="$ORIGIN" update-ref refs/heads/main "\$RACE_MAIN"
+if [ "\$1" = push ] && [ -f "$T/race-main" ]; then
+  "$REAL_GIT" --git-dir="$ORIGIN" update-ref refs/heads/main "\$(cat "$T/race-main")"
+  if [ -f "$T/race-dev" ]; then
+    "$REAL_GIT" --git-dir="$ORIGIN" update-ref refs/heads/dev "\$(cat "$T/race-dev")"
+  fi
+  rm -f "$T/race-main" "$T/race-dev"
+fi
+if [ "\$1" = push ] && [ -n "\${PUSH_ALWAYS_RACES:-}" ]; then
+  cur=\$("$REAL_GIT" --git-dir="$ORIGIN" rev-parse refs/heads/main)
+  "$REAL_GIT" --git-dir="$ORIGIN" update-ref refs/heads/main "\$("$REAL_GIT" --git-dir="$ORIGIN" commit-tree "\$cur^{tree}" -p "\$cur" -m racer)"
 fi
 if [ "\$1" = ls-remote ] && [ -n "\${LSREMOTE_FAIL:-}" ]; then exit 128; fi
 exec "$REAL_GIT" "\$@"
-EOF
+SHIM
 chmod +x "$T/shim/git"
-race_main=$(git --git-dir="$ORIGIN" commit-tree "$(git --git-dir="$ORIGIN" rev-parse "$after_c^{tree}")" -p "$after_c" -m racer)
+racer() { git --git-dir="$ORIGIN" commit-tree "$(git --git-dir="$ORIGIN" rev-parse "$1^{tree}")" -p "$1" -m racer; }
+
+# Only main moved and this run is still the dev tip: it publishes on top.
 set_dev "$A"
-out=$(PATH="$T/shim:$PATH" RACE_MAIN="$race_main" bash "$PUB" "$T/relA" "$ORIGIN" "$A" 2>&1) \
-  && fail "a run whose main snapshot went stale pushed successfully"
-grep -qE "rejected|non-fast-forward|fetch first" <<<"$out" || fail "a stale main snapshot was not stopped by a rejected push: $out"
-[ "$(main_oid)" = "$race_main" ] || fail "a run whose main snapshot went stale moved main"
+race_main=$(racer "$after_c")
+echo "$race_main" >"$T/race-main"
+out=$(PATH="$T/shim:$PATH" bash "$PUB" "$T/relA" "$ORIGIN" "$A" 2>&1) || fail "a tip run that lost one race exited nonzero: $out"
+grep -q "push rejected" <<<"$out" || fail "the race did not reject the first push: $out"
+[ "$(main_file)" = "runtime A" ] || fail "a tip run that lost one race did not publish"
+[ "$(git --git-dir="$ORIGIN" rev-parse refs/heads/main~1)" = "$race_main" ] || fail "the retried release is not a child of the racing release"
+after_a=$(main_oid)
+
+# Main and dev both moved: the retry sees the new tip and skips.
+race_main=$(racer "$after_a")
+echo "$race_main" >"$T/race-main"
+echo "$C" >"$T/race-dev"
+set_dev "$B"
+out=$(PATH="$T/shim:$PATH" bash "$PUB" "$T/relB" "$ORIGIN" "$B" 2>&1) || fail "a run overtaken during a race exited nonzero: $out"
+grep -q "not publishing $B" <<<"$out" || fail "a run overtaken during a race did not skip: $out"
+[ "$(main_oid)" = "$race_main" ] || fail "a run overtaken during a race moved main"
+
+# Main never stops moving: the run gives up with an error and never
+# publishes its tree.
+set_dev "$C"
+PATH="$T/shim:$PATH" PUSH_ALWAYS_RACES=1 bash "$PUB" "$T/relC" "$ORIGIN" "$C" >/dev/null 2>&1 \
+  && fail "a run that never won the race exited zero"
+[ "$(main_file)" = "runtime A" ] || fail "a run that never won the race published its tree"
+race_main=$(main_oid)
+set_dev "$A"
 
 # A failed dev lookup stops the run without touching main.
 PATH="$T/shim:$PATH" LSREMOTE_FAIL=1 bash "$PUB" "$T/relA" "$ORIGIN" "$A" >/dev/null 2>&1 \
