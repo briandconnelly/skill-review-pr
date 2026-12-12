@@ -108,6 +108,7 @@ Head permalinks: https://github.com/OWNER/REPO/blob/<head_sha>/<path>#L<line>, w
 ```
 
 Cited paths may contain spaces and URL-reserved characters, so a path copied verbatim into a URL can truncate or change meaning.
+A path cited as `pct:` plus percent-encoded bytes is a tagged path: drop `pct:` and decode it to its bytes before percent-encoding its segments, so its `%0A` becomes a newline and reaches the URL as `%0A`, while a raw path's literal `%0A` reaches it as `%250A`.
 
 The status lines are these, each added only when its condition holds:
 

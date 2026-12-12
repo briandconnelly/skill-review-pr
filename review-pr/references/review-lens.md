@@ -238,6 +238,14 @@ The `[base]` marker denotes the diff's merge-base version, which can precede the
 
 Paths may contain spaces.
 
+Write a path as it is unless it contains ` — `, a control character such as a newline or tab, or a leading or trailing space, starts with `pct:`, or is not valid UTF-8.
+
+Write such a path as `pct:` followed by its bytes percent-encoded: keep ASCII letters, digits, `-`, `.`, `_`, `~`, and `/`, and write every other byte as `%` and two uppercase hex digits; for example, `pct:dir/a%0Ab.py:12 [base]` cites `dir/a`, a newline, `b.py` at line 12.
+
+Never encode `/` as `%2F`; a `%` in a path written as it is stays literal.
+
+Cite a path in the same spelling wherever it appears in the report.
+
 Fields one to three are the location, lens and title.
 
 If the last field starts with `Fix:`, it is the fix, it must be exactly `Fix: ` followed by a non-blank character, and the field before it is the impact; otherwise the last field is the impact.
