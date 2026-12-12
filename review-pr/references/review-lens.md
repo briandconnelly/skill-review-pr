@@ -238,7 +238,7 @@ The `[base]` marker denotes the diff's merge-base version, which can precede the
 
 Paths may contain spaces.
 
-Write a path as it is unless it contains ` — `, a control character such as a newline or tab, or a leading or trailing space, or starts with `pct:`.
+Write a path as it is unless it contains ` — `, a control character such as a newline or tab, or a leading or trailing space, starts with `pct:`, or is not valid UTF-8.
 
 Write such a path as `pct:` followed by its bytes percent-encoded: keep ASCII letters, digits, `-`, `.`, `_`, `~`, and `/`, and write every other byte as `%` and two uppercase hex digits; for example, `pct:dir/a%0Ab.py:12 [base]` cites `dir/a`, a newline, `b.py` at line 12.
 

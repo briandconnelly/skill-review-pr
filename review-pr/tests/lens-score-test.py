@@ -110,6 +110,17 @@ class ScoreTests(unittest.TestCase):
         exact = report(["- x.js:1 — tests — T — pct:dir/a%0Ab.py:12 — I"])
         self.assertTrue(SCORER.cited_exactly(exact, nl))
         self.assertFalse(SCORER.cited_exactly(prose, nl))
+        # Text inside a tagged citation never cites a raw path.
+        b_py = SCORER.location("b.py:12")
+        self.assertFalse(SCORER.cited(report(["- x.js:1 — tests — T — pct:a_b.py:12 — I"]), b_py))
+        literal = ("pct:a.py", 12, False)
+        self.assertFalse(
+            SCORER.cited_exactly(report(["- x.js:1 — tests — T — pct:a.py:12 — I"]), literal)
+        )
+        # A raw finding path may hold commas and colons, and matches its tagged target.
+        comma = SCORER.parse_entry("PLANT-CM\tpct:dir/a%2Cb%3Ac.py:4\tcorrectness")
+        raw_comma = report(["- dir/a,b:c.py:4 — correctness — T — D — I"])
+        self.assertEqual(SCORER.score(raw_comma, [comma])["recall"], 1)
         # A raw path holding U+2028 stays on its bullet's line.
         sep_plant = SCORER.parse_entry("PLANT-LS\tpct:a%E2%80%A8b.py:3\tcorrectness")
         line_sep = report(["- a\u2028b.py:3 — correctness — T — D — I"])

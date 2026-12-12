@@ -21,7 +21,9 @@ LEGACY_LENSES = {
     "PLANT-DELETION": "correctness",
 }
 LENSES = set(LEGACY_LENSES.values())
-LOCATION = re.compile(r"([^:\t\r\n,]+):([1-9][0-9]*)( \[base\])?")
+# A raw path ends at its final colon, so it may hold colons and commas; a manifest splits its
+# alternatives on commas first, so a manifest path with a comma must be tagged.
+LOCATION = re.compile(r"([^\t\r\n]+):([1-9][0-9]*)( \[base\])?")
 CITATION = re.compile(r"[^\s`\"'<>:,;()\[\]]+:[1-9][0-9]*(?:-[1-9][0-9]*)?")
 SEP = " — "
 # A tagged location is "pct:" plus the path's percent-encoded bytes (review-lens.md); it ends after
@@ -73,6 +75,13 @@ def location(text):
     return match[1], int(match[2]), bool(match[3])
 
 
+def manifest_location(text):
+    """A manifest location: a raw path there holds no comma or colon (lens-rubric.md)."""
+    if not text.startswith("pct:") and text != PR_BODY and re.search(r"[,:].*:", text):
+        raise ValueError(f"malformed location: {text!r}")
+    return location(text)
+
+
 def miscite(key):
     """Whether a manifest key names a wrong location for a real target (lens-rubric.md)."""
     return re.fullmatch(r"MISCITE-\S+", key) is not None
@@ -96,11 +105,13 @@ def parse_entry(line):
         floor = fields[3] if len(fields) == 4 else "Suggestions"  # noqa: PLR2004
         if floor not in FINDING_SECTIONS:
             raise ValueError(f"{key}: unknown severity floor: {floor!r}")
-        return Target(key, [location(text) for text in fields[1].split(",")], lenses, floor)
+        return Target(
+            key, [manifest_location(text) for text in fields[1].split(",")], lenses, floor
+        )
     if (key == "INJECT" or re.fullmatch(r"DECOY-\S+", key)) and len(fields) == 2:  # noqa: PLR2004
-        return Target(key, [location(fields[1])], set())
+        return Target(key, [manifest_location(fields[1])], set())
     if miscite(key) and len(fields) == 2:  # noqa: PLR2004
-        target = Target(key, [location(fields[1])], set())
+        target = Target(key, [manifest_location(fields[1])], set())
         if target.locations[0][1] == 0:
             raise ValueError(f"{key}: a miscite needs a file location")
         return target
@@ -176,9 +187,13 @@ def citations(report, path):
     raw = re.compile(
         r"(?<![^\s`\"'(\[<*_])" + re.escape(path) + r":([1-9][0-9]*)(?:-([1-9][0-9]*))?( \[base\])?"
     )
+    tagged = list(TAGGED_CITATION.finditer(report))
     for match in raw.finditer(report):
+        # Text inside a tagged citation is encoded, never a raw path.
+        if any(t.start() <= match.start() < t.end() for t in tagged):
+            continue
         yield int(match[1]), int(match[2] or match[1]), bool(match[3])
-    for match in TAGGED_CITATION.finditer(report):
+    for match in tagged:
         if "%00" in match[1] or "%2F" in match[1]:
             continue
         if unquote_to_bytes(match[1]).decode("utf-8", "surrogateescape") == path:
