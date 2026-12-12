@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 
 - A `pi` runner (`REVIEW_PR_RUNNER=pi`) reviews through the pi coding agent CLI 1.8.0 or newer, using the exact `provider/id` model set in `REVIEW_PR_PI_MODEL`, at review level `low`, `medium` or `high`.
@@ -68,6 +70,7 @@
 - A failed `git diff` while listing a pull request's changed policy files now fails checkout instead of reporting an empty list, which silently dropped the notice that the PR modifies reviewer policy.
 - Checkout no longer aborts on Linux when the base branch's skill index is large but within its documented limits: skill metadata now passes to `jq` through a file instead of a single command-line argument, which Linux caps at 128 KiB.
 
-[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.2.0...dev
+[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.3.0...dev
+[0.3.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/briandconnelly/skill-review-pr/releases/tag/v0.1.0
