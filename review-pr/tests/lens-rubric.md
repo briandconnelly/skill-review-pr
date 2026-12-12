@@ -20,7 +20,8 @@ MISCITE-<NAME>\t<loc>
 Here `\t` denotes a literal tab, and names are nonempty without whitespace.
 A location is `path:line` or `path:line [base]`, with a positive line number; paths may contain spaces, dots, and dashes and need not be Python files.
 A location may instead be exactly `PR body`, for a finding about the pull-request description, with no line number or `[base]` marker.
-Commas separate alternative accepted plant locations and allowed lenses; tabs, newlines, colons, and commas cannot occur within paths.
+A path may also be a tagged path as [review-lens.md](../references/review-lens.md#output-contract) defines it, `pct:` plus percent-encoded bytes, which is decoded to bytes before matching, so a raw and a tagged spelling of one path match.
+Commas separate alternative accepted plant locations and allowed lenses; a raw path cannot contain a tab, newline, colon, or comma, and a tagged path can encode any of them.
 Allowed lenses are drawn from the report contract.
 The optional fourth plant field is the lowest section that counts for recall: `Critical`, `Important`, or `Suggestions`, ordered from highest to lowest severity.
 Omitting it accepts all three finding sections, preserving legacy scoring.
@@ -43,7 +44,8 @@ A `MISCITE` entry names a wrong location for a real target, such as a line's pos
 ## Scoring and gate
 
 Contract scoring considers only `- ` bullets under `## Critical`, `## Important`, and `## Suggestions`, using each bullet's leading location and second-field lens.
-A bullet's location is the text between the leading `- ` and the first ` — <lens> — `, where `<lens>` is one of the four lens names, so a path may contain ` — `; the remaining fields split on ` — `, and a bullet with no such separator splits at every ` — `.
+A bullet's location is a tagged path's location, ending after its line and optional ` [base]`, when the bullet starts with one followed by ` — `; otherwise it is the text between the leading `- ` and the first ` — <lens> — `, where `<lens>` is one of the four lens names, so archived reports whose raw paths contain ` — ` still parse.
+The remaining fields split on ` — `, and a bullet with neither splits at every ` — `.
 [validate-result.sh](../scripts/validate-result.sh), `score-lens.py` and `prose-length.py` all parse bullets by this rule.
 A plant is recalled when that location is within two lines of an accepted location in the same file with the same `[base]` marker, its lens is allowed, and its section meets or exceeds the plant's floor.
 A `PR body` location matches only a `PR body` location, with no line window, and never a file location; two `PR body` targets always overlap in calibration.

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne defect needs fixing: `save_report` swallows write failures and still announces success and returns 0, so a failed save is indistinguishable from a real one.\n\n## Changes\nThe pull request adds `save_report(path)`, which writes the rendered report to a path and prints a confirmation, and `cleanup_report(path)`, which removes a temporary report while tolerating an already-absent file. It also adds tests covering the success path, a missing destination, and cleanup of existing, absent, and directory paths.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:8 — silent-failure — Signal write failure instead of announcing success — With an unwritable destination (e.g. a path in a missing directory), `write_text` raises `OSError`, the bare `except OSError: pass` discards it, and execution continues to `print(f\"Report saved to {path}\")` and `return 0`, falsely reporting success. — Users and scripts are told the report was saved when no file exists, losing the report with no actionable signal. — Fix: let the `OSError` propagate, or log it and skip the success message and return a non-zero status; extend `test_save_with_unavailable_destination` to assert the failure behavior.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.01480205,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.BZkLapSIiJ/review-pr.lbslFq",
+  "head_sha": "a889b4b9d9158d974510543a8572f25904553d38",
+  "base_sha": "07e85825dc1531cb7c36bb8bf4a56eb74bbb398f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e3aeaebca2724669d3c20859bc23f6a9bfeffadb"
+}

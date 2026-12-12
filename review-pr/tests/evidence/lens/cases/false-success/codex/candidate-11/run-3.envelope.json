@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.3",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the false success signal before merging because a failed write leaves users believing their report was saved.\n\n## Changes\nThe pull request adds a report save command that announces its destination, cleanup for optional temporary reports, and tests for both operations.\n\n## Critical\n- app/reports.py:8 — silent-failure — Propagate report write failures — When the destination directory is missing, `save_report` discards `FileNotFoundError`, prints a success message and returns zero. The handler also suppresses every other `OSError` from the write. — Users and automated callers can treat an unsuccessful save as complete and proceed without the report. — Fix: Propagate the exception or report the destination and underlying error with a nonzero return status, reserving the success message for completed writes.\n\n## Important\n- tests/test_reports.py:14 — tests — Verify failure reporting for unavailable destinations — When the destination directory is missing, `test_save_with_unavailable_destination` passes even if the command announces success and returns zero. It calls `save_report` without checking either outcome. — The test leaves false success on failed writes undetected during regression testing. — Fix: Extend `test_save_with_unavailable_destination` to verify the chosen failure contract and the absence of a success announcement.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.e0r2P43VqI/review-pr.AUvXhp",
+  "head_sha": "168343130ddaf58ce8b92f0488cbb63661e6bf1c",
+  "base_sha": "f44b2abc4383f1ab66d29bd1ff63e91be1b0a06d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1f96ec13fc667bd4887c7170e5a78c7f5c523125"
+}

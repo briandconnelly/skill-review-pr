@@ -20,7 +20,6 @@ fi
 awk -v coverage="$COVERAGE" -v no_coverage="$NO_COVERAGE" '
 BEGIN {
   want[1]="Summary"; want[2]="Changes"; want[3]="Critical"; want[4]="Important"; want[5]="Suggestions"; want[6]="Not reviewed"
-  lens[1]="correctness"; lens[2]="silent-failure"; lens[3]="tests"; lens[4]="comments"
   n=0; cur=""; nerr=0; du=0; seen_text_before=0
 }
 function err(m) { errs[++nerr]=m }
@@ -80,21 +79,39 @@ END {
   print (du ? "true" : "false")
   for (i=1;i<=nerr;i++) print errs[i]
 }
-# The location ends at the first " — <lens> — ", so a path may contain " — "; the remaining fields
-# split on " — ". A bullet with no such separator splits at every " — ".
-function finding_fields(line, fields,   best, name, i, p, rest, n, j, tmp) {
-  best=0
-  for (i=1;i<=4;i++) { p=index(line, " — " lens[i] " — "); if (p && (!best || p<best)) { best=p; name=lens[i] } }
-  if (!best) return split(line, fields, " — ")
-  fields[1]=substr(line, 1, best-1); fields[2]=name
-  rest=substr(line, best+length(" — " name " — "))
+# The location ends at the first " — ", unless it is a tagged path ("pct:" plus percent-encoded bytes),
+# which ends after its line and optional " [base]"; the remaining fields split on " — ".
+# Returns 0 when a tagged location is malformed.
+function finding_fields(line, fields,   body, p, rest, n, j, tmp) {
+  body=substr(line, 3)
+  if (substr(body, 1, 4)=="pct:") {
+    if (!match(body, /^pct:([-A-Za-z0-9._~\/]|%[0-9A-F][0-9A-F])+:[1-9][0-9]*( \[base\])?/)) return 0
+    fields[1]=substr(body, 1, RLENGTH); rest=substr(body, RLENGTH+1)
+    if (substr(rest, 1, length(" — "))!=" — ") return 0
+    rest=substr(rest, length(" — ")+1)
+  } else {
+    p=index(body, " — ")
+    if (!p) return 1
+    fields[1]=substr(body, 1, p-1); rest=substr(body, p+length(" — "))
+  }
   n=split(rest, tmp, " — ")
-  for (j=1;j<=n;j++) fields[j+2]=tmp[j]
-  return n+2
+  for (j=1;j<=n;j++) fields[j+1]=tmp[j]
+  return n+1
+}
+function valid_location(loc,   path) {
+  if (loc=="PR body") return 1
+  if (substr(loc, 1, 4)=="pct:") {
+    path=loc; sub(/:[1-9][0-9]*( \[base\])?$/, "", path)
+    # An encoded slash would hide a segment boundary, and NUL cannot occur in a git path.
+    return path !~ /%00|%2F/
+  }
+  if (loc !~ /^.+:[1-9][0-9]*( \[base\])?$/ || loc ~ /[[:cntrl:]]/) return 0
+  path=loc; sub(/:[1-9][0-9]*( \[base\])?$/, "", path)
+  return path !~ /^ | $/
 }
 function valid_finding(line,   fields, count, j, impact_idx, last) {
   count=finding_fields(line, fields)
-  if (count<5 || fields[1] !~ /^- (.+:[1-9][0-9]*( \[base\])?|PR body)$/ || fields[2] !~ /^(correctness|silent-failure|tests|comments)$/) return 0
+  if (count<5 || !valid_location(fields[1]) || fields[2] !~ /^(correctness|silent-failure|tests|comments)$/) return 0
   for (j=3;j<=count;j++) if (fields[j] ~ /^[[:space:]]*$/) return 0
   # "Fix:" may start only the last field; elsewhere it means a misplaced " — ".
   for (j=4;j<count;j++) if (fields[j] ~ /^Fix:/) return 0
@@ -112,7 +129,7 @@ function check_section(name, findings,   b, L, i, m, nonblank, none) {
     nonblank++
     if (L[i]=="(none)") { none++; continue }
     if (L[i] !~ /^- /) { err(name ": line is neither (none) nor a bullet: " substr(L[i],1,40)); continue }
-    if (findings && !valid_finding(L[i])) err(name ": bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\"): " substr(L[i],1,60))
+    if (findings && !valid_finding(L[i])) err(name ": bullet is not \"- path:line — lens — title — defect — impact[ — Fix: fix]\" (or \"- PR body — …\", or a \"pct:\" path for one holding \" — \" or a control character): " substr(L[i],1,60))
   }
   if (none && nonblank!=1) err(name ": (none) mixed with other lines")
   if (nonblank==0) err(name ": empty section")
