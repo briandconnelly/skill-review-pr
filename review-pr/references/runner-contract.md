@@ -61,7 +61,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC13: The checkout must write the policy paths the pull request changes, the same list it reports as `policy_changes`, as a JSON array to `policy-changes.json` beside `pr.diff`.
   The list is derived from the pull request and is therefore evidence, not policy.
 - RC14: Every adapter must treat `CONTRIBUTING.md` and `CODING_STANDARDS.md` at the repository root, in `.github/`, or in `docs/` as policy paths and select them as passive context, by folding `is_standards_path` into `adapter_is_policy_path` and `adapter_context_paths`.
-  Every adapter must also treat `REVIEW.md` at the repository root, and nowhere else, as a standards document: it is the project's review guidance, which the reviewer applies as project policy.
+  Every adapter must also treat `REVIEW.md` at the repository root, and nowhere else, as a standards document: it is the project's review guidance, which the reviewer applies as project policy, together with the files it includes (RC17).
   These documents carry a project's coding standards whatever runner reviews it, so RC4 restores them from the base commit and a pull request that changes them reports the change in `policy_changes`.
   The checkout must fail, before it restores or removes anything, when the base or head tree holds `REVIEW.md` as anything but a regular file.
   A symlink would be listed in the manifest under its target's name (RC8), and a directory's contents would not be selected, so the lens could not recognize the guidance by its path.
@@ -76,6 +76,14 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
   A reference to a repository other than the one under review is recorded as `unavailable` without a fetch, unless `REVIEW_PR_CROSS_REPO_ISSUES=1`: the fetch runs with the reviewer's credentials, which may read an issue the pull-request author cannot.
   Repository names are compared without regard to letter case.
   The issues are authored outside the base commit and are therefore evidence, not policy.
+- RC17: Every adapter must treat a file that the base commit's root `REVIEW.md` includes as review guidance: restored from the base commit (RC4), selected in `policy-manifest.json` (RC8), and reported in `policy_changes` when the pull request changes it.
+  An include is a line of the base `REVIEW.md` whose only content, apart from surrounding whitespace, is `@` followed by a repository-relative path; lines inside fenced code blocks are not includes, `.` components and a leading `./` are dropped, a duplicate is selected once, and `@REVIEW.md` is ignored.
+  Includes come from the base commit alone, so a pull request can neither add an include nor change which file one selects, and an included file's own `@` lines are not expanded.
+  The checkout must fail, before it restores or removes anything, when an include is absolute, names the repository root (`@.`), has a `..` component, is not a regular file in the base tree (including a path reached through a symlink), or is under the runner's `ADAPTER_ALWAYS_REMOVE`, or when there are more than 8 includes or `REVIEW.md` and its includes exceed 150,000 bytes together.
+  A `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it, and an include path cannot contain whitespace.
+  A fence opens on a line of three or more backticks or tildes indented at most three spaces, and closes on a line of at least as many of the same character with nothing after them but whitespace.
+  The checkout must also fail when restoring an include would replace a head directory or submodule at that path or a head file or symlink at one of its ancestors, since the restore would delete head content.
+  Policy comes from the pinned base commit whatever the base branch's protection, unlike hosted review services whose selection depends on it.
 
 ## Normalized result envelope
 
