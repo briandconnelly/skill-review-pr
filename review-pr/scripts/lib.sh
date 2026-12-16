@@ -327,7 +327,8 @@ review_include_paths() {
         *) target="${target:+$target/}$part";;
       esac
     done
-    [ -n "$target" ] && [ "$target" != REVIEW.md ] || continue
+    [ -n "$target" ] || die 1 "REVIEW.md includes @${BASH_REMATCH[1]}, which names the repository root; an include must be a file (RC17), so this review is refused"
+    [ "$target" != REVIEW.md ] || continue
     for r in "${seen[@]+"${seen[@]}"}"; do [ "$r" != "$target" ] || continue 2; done
     if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then
       for r in "${ADAPTER_ALWAYS_REMOVE[@]}"; do

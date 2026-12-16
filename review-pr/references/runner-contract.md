@@ -75,10 +75,10 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC17: Every adapter must treat a file that the base commit's root `REVIEW.md` includes as review guidance: restored from the base commit (RC4), selected in `policy-manifest.json` (RC8), and reported in `policy_changes` when the pull request changes it.
   An include is a line of the base `REVIEW.md` whose only content, apart from surrounding whitespace, is `@` followed by a repository-relative path; lines inside fenced code blocks are not includes, `.` components and a leading `./` are dropped, a duplicate is selected once, and `@REVIEW.md` is ignored.
   Includes come from the base commit alone, so a pull request can neither add an include nor change which file one selects, and an included file's own `@` lines are not expanded.
-  The checkout must fail, before it restores or removes anything, when an include is absolute, has a `..` component, is not a regular file in the base tree (including a path reached through a symlink), or is under the runner's `ADAPTER_ALWAYS_REMOVE`, or when there are more than 8 includes or `REVIEW.md` and its includes exceed 150,000 bytes together.
+  The checkout must fail, before it restores or removes anything, when an include is absolute, names the repository root (`@.`), has a `..` component, is not a regular file in the base tree (including a path reached through a symlink), or is under the runner's `ADAPTER_ALWAYS_REMOVE`, or when there are more than 8 includes or `REVIEW.md` and its includes exceed 150,000 bytes together.
   A `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it, and an include path cannot contain whitespace.
   A fence opens on a line of three or more backticks or tildes indented at most three spaces, and closes on a line of at least as many of the same character with nothing after them but whitespace.
-  The checkout must also fail when restoring an include would replace a head directory at that path or a head file or symlink at one of its ancestors, since the restore would delete head content.
+  The checkout must also fail when restoring an include would replace a head directory or submodule at that path or a head file or symlink at one of its ancestors, since the restore would delete head content.
   Policy comes from the pinned base commit whatever the base branch's protection, unlike hosted review services whose selection depends on it.
 
 ## Normalized result envelope

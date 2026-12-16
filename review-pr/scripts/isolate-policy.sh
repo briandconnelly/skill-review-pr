@@ -34,8 +34,8 @@ unset 'INCLUDES[${#INCLUDES[@]}-1]'
 # Restoring an include must not delete head content: a head directory at its path, or a head file or symlink at one of
 # its ancestors, would be removed to make room. Nothing has been removed yet.
 for p in "${INCLUDES[@]+"${INCLUDES[@]}"}"; do
-  [ "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$p")" != 040000 ] \
-    || die 1 "REVIEW.md includes $p, which the head tree holds as a directory; restoring it would delete head content (RC17), so this review is refused"
+  case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$p")" in 040000|160000) false;; esac \
+    || die 1 "REVIEW.md includes $p, which the head tree holds as a directory or submodule; restoring it would delete head content (RC17), so this review is refused"
   a="$p"
   while [[ "$a" == */* ]]; do
     a="${a%/*}"

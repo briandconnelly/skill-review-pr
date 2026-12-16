@@ -765,6 +765,7 @@ include_reject link 'not a regular file' '@rules.md\n' 'echo x > real.md && ln -
 include_reject through-link 'not in the base tree' '@d/r.md\n' 'mkdir real && echo x > real/r.md && ln -s real d'
 include_reject dotdot "'..'" '@docs/../../x.md\n'
 include_reject absolute 'absolute path' '@/etc/passwd\n'
+include_reject root 'repository root' '@./\n'
 # shellcheck disable=SC2016 # SETUP steps are evaluated inside the fixture.
 include_reject count 'more than 8' '@f1\n@f2\n@f3\n@f4\n@f5\n@f6\n@f7\n@f8\n@f9\n' 'for i in 1 2 3 4 5 6 7 8 9; do echo $i > f$i; done'
 include_reject bytes '150000 bytes' '@big.md\n' 'head -c 150000 /dev/zero | tr "\\0" x > big.md'
@@ -817,6 +818,7 @@ include_displace() { # include_displace NAME NEEDLE HEAD_STEP
   { [ "$rc" = 1 ] && grep -qF -- "$2" <<<"$err"; } || { echo "FAIL: inc-displace-$1 exit $rc: $err"; FAIL=1; }
 }
 include_displace dir 'as a directory' 'rm docs/rules.md && mkdir docs/rules.md && echo n > docs/rules.md/n.txt'
+include_displace submodule 'directory or submodule' 'rm docs/rules.md && mkdir docs/rules.md && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,docs/rules.md'
 include_displace ancestor 'as a file or symlink' 'rm -r docs && echo f > docs'
 
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
