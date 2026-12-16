@@ -786,5 +786,38 @@ for runner in claude codex; do
   [ "$rc" = "$want" ] || { echo "FAIL: inc-config/$runner exit $rc, want $want: $err"; FAIL=1; }
 done
 
+# A shorter run of backticks does not close a longer fence, so an include-shaped example inside it selects nothing.
+include_reject oversize '150000 bytes' '' 'head -c 150001 /dev/zero | tr "\\0" x > REVIEW.md'
+fx="$S/inc-fence"; mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+# shellcheck disable=SC2016 # Backticks are literal Markdown fences.
+printf '````md\n```\n@docs/missing.md\n```\n````\n~~~\n@docs/missing.md\n~~~~ \n' > "$fx/REVIEW.md"
+git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$b" 2>&1 >/dev/null)" || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL: inc-fence: an example inside a longer fence was read as an include: $err"; FAIL=1; }
+# An included skill body is a mandatory policy file, never an optional skill-index entry.
+fx="$S/inc-skill"; mkdir -p "$fx/.claude/skills/x"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+printf -- '---\nname: x\ndescription: a skill\n---\nbody\n' > "$fx/.claude/skills/x/SKILL.md"
+printf '@.claude/skills/x/SKILL.md\n' > "$fx/REVIEW.md"
+git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+m="$( ( load_adapter claude; policy_manifest_json "$fx" "$b" ) )"
+jq -e '(.policy_files | index(".claude/skills/x/SKILL.md")) != null and (.skills | length) == 0' <<<"$m" >/dev/null \
+  || { echo "FAIL: inc-skill: included skill not mandatory: $m"; FAIL=1; }
+# Known positive: without the include the same skill is an optional index entry.
+printf '# none\n' > "$fx/REVIEW.md"; git -C "$fx" commit -qam plain; b2="$(git -C "$fx" rev-parse HEAD)"
+m="$( ( load_adapter claude; policy_manifest_json "$fx" "$b2" ) )"
+jq -e '(.skills | length) == 1' <<<"$m" >/dev/null || { echo "FAIL: inc-skill known positive: $m"; FAIL=1; }
+# Restoring an include never deletes head content: a head directory at its path or a head file at an ancestor.
+include_displace() { # include_displace NAME NEEDLE HEAD_STEP
+  local fx="$S/inc-displace-$1" b h rc err
+  mkdir -p "$fx/docs"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  printf '@docs/rules.md\n' > "$fx/REVIEW.md"; echo rules > "$fx/docs/rules.md"
+  git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+  (cd "$fx" && eval "$3"); git -C "$fx" add -A; git -C "$fx" commit -qm head; h="$(git -C "$fx" rev-parse HEAD)"
+  rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
+  { [ "$rc" = 1 ] && grep -qF -- "$2" <<<"$err"; } || { echo "FAIL: inc-displace-$1 exit $rc: $err"; FAIL=1; }
+}
+include_displace dir 'as a directory' 'rm docs/rules.md && mkdir docs/rules.md && echo n > docs/rules.md/n.txt'
+include_displace ancestor 'as a file or symlink' 'rm -r docs && echo f > docs'
+
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

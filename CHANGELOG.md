@@ -5,7 +5,7 @@
 ### Added
 
 - A `REVIEW.md` at the reviewed repository's root is now review guidance on every runner: it is read from the base branch, a pull request that changes it is reported in `policy_changes`, and the reviewer applies it as project policy under the review lens.
-  Only the root file is selected automatically; a `REVIEW.md` in a subdirectory is ordinary content.
+  Only the root file is selected automatically; a `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it.
 - A line of the base `REVIEW.md` holding only `@path` includes that file as review guidance, read from the base branch, reported in `policy_changes` when the pull request changes it, and listed in the manifest.
   Includes are not nested, and a review stops when an include is missing, is not a regular file, leaves the repository, or is runner configuration, or when there are more than 8 of them or they exceed 150,000 bytes with `REVIEW.md`.
   A review stops when either commit holds `REVIEW.md` as a symlink, directory, or submodule.

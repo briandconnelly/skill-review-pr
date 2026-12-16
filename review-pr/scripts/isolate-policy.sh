@@ -31,6 +31,20 @@ INCLUDES=()
 while IFS= read -r -d '' p; do INCLUDES+=("$p"); done < <(review_include_paths "$DIR" "$BASE"; printf 'x\0')
 [ "${INCLUDES[${#INCLUDES[@]}-1]}" = x ] || die 1 "cannot list the files REVIEW.md includes"
 unset 'INCLUDES[${#INCLUDES[@]}-1]'
+# Restoring an include must not delete head content: a head directory at its path, or a head file or symlink at one of
+# its ancestors, would be removed to make room. Nothing has been removed yet.
+for p in "${INCLUDES[@]+"${INCLUDES[@]}"}"; do
+  [ "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$p")" != 040000 ] \
+    || die 1 "REVIEW.md includes $p, which the head tree holds as a directory; restoring it would delete head content (RC17), so this review is refused"
+  a="$p"
+  while [[ "$a" == */* ]]; do
+    a="${a%/*}"
+    case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" in
+      ''|040000) ;;
+      *) die 1 "REVIEW.md includes $p, but the head tree holds $a as a file or symlink; restoring it would delete head content (RC17), so this review is refused";;
+    esac
+  done
+done
 
 # Compare from the merge base, like pr.diff: a policy file changed only on the base branch is not a PR change.
 # Resolve it first so a missing merge base fails here instead of yielding an empty list.

@@ -295,15 +295,24 @@ nul_capture() {
 # executable runner configuration, and when the includes exceed 8 files or, with REVIEW.md, 150,000 bytes.
 # Duplicates are listed once and REVIEW.md naming itself is ignored; an included file's own `@` lines are not expanded.
 review_include_paths() {
-  local dir="$1" tree="$2" line target part mode oid size total fence="" n=0 r LC_ALL=C
+  local dir="$1" tree="$2" line target part mode oid size total fence="" flen=0 run n=0 r blob LC_ALL=C
   local -a seen=() comps=()
   git -C "$dir" cat-file -e "$tree:REVIEW.md" 2>/dev/null || return 0
   total="$(git -C "$dir" cat-file -s "$tree:REVIEW.md")" || die 1 "cannot read REVIEW.md in $tree"
-  while IFS= read -r line || [ -n "$line" ]; do
+  [ "$total" -le 150000 ] || die 1 "REVIEW.md and its includes exceed 150000 bytes; this review is refused (RC17)"
+  # Read into a file first, so a failed read stops here rather than looking like a file with no includes.
+  blob="$(mktemp "${TMPDIR:-/tmp}/review-pr-review.XXXXXX")" || die 1 "cannot create a temporary file"
+  git -C "$dir" cat-file blob "$tree:REVIEW.md" > "$blob" || { rm -f "$blob"; die 1 "cannot read REVIEW.md in $tree"; }
+  # shellcheck disable=SC2094 # Unlinking the open file is deliberate.
+  { rm -f "$blob"; while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"
-    if [[ "$line" =~ ^\ {0,3}(\`\`\`|~~~) ]]; then
-      if [ -z "$fence" ]; then fence="${BASH_REMATCH[1]}"; elif [ "$fence" = "${BASH_REMATCH[1]}" ]; then fence=""; fi
-      continue
+    # A fence is three or more backticks or tildes; only a run of the same character at least as long closes it.
+    if [[ "$line" =~ ^\ {0,3}(\`{3,}|~{3,})(.*)$ ]]; then
+      run="${BASH_REMATCH[1]}"
+      if [ -z "$fence" ]; then fence="${run:0:1}"; flen="${#run}"; continue; fi
+      if [ "${run:0:1}" = "$fence" ] && [ "${#run}" -ge "$flen" ] && [[ "${BASH_REMATCH[2]}" =~ ^[[:space:]]*$ ]]; then
+        fence=""; continue
+      fi
     fi
     [ -z "$fence" ] || continue
     [[ "$line" =~ ^[[:space:]]*@([^[:space:]]+)[[:space:]]*$ ]] || continue
@@ -339,7 +348,7 @@ review_include_paths() {
     [ "$total" -le 150000 ] || die 1 "REVIEW.md and its includes exceed 150000 bytes; this review is refused (RC17)"
     seen+=("$target")
     printf '%s\0' "$target" || return 1
-  done < <(git -C "$dir" cat-file blob "$tree:REVIEW.md")
+  done; } < "$blob"
 }
 
 # policy_index DIR TREEISH [LINKS_FILE] -> NUL-separated `git update-index -z --index-info` records of TREEISH's
@@ -451,7 +460,8 @@ policy_selection_json() {
   local _REVIEW_PR_INDEX_FILE="$work/records" _REVIEW_PR_INDEX_DIR="$1" _REVIEW_PR_INDEX_TREE="$2"
   adapter_context_paths "$1" "$2" > "$work/selected" || { rm -rf "$work"; die 1 "adapter_context_paths failed"; }
   # Root REVIEW.md includes (RC17) are review guidance on every runner, whatever the adapter's own selection.
-  ( review_include_paths "$1" "$2" ) >> "$work/selected" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
+  ( review_include_paths "$1" "$2" ) > "$work/includes" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
+  cat "$work/includes" >> "$work/selected" || { rm -rf "$work"; die 1 "cannot write the policy selection"; }
   _REVIEW_PR_INDEX_FILE=""
   # Every write is checked: this runs under `||`, where errexit is off.
   local wfail="cannot write the policy selection"
@@ -459,8 +469,12 @@ policy_selection_json() {
   if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then
     for r in "${ADAPTER_ALWAYS_REMOVE[@]}"; do printf '%s\0' "$r" >> "$work/remove" || { rm -rf "$work"; die 1 "$wfail"; }; done
   fi
+  # A skill body that REVIEW.md includes is a mandatory read (RC17), so it never enters the skill index.
+  local inc included
   while IFS= read -r -d '' p; do
-    if adapter_is_skill_path "$p"; then printf '%s\0' "$p" >> "$work/skills" || { rm -rf "$work"; die 1 "$wfail"; }; fi
+    included=0
+    while IFS= read -r -d '' inc; do [ "$inc" != "$p" ] || { included=1; break; }; done < "$work/includes"
+    if [ "$included" = 0 ] && adapter_is_skill_path "$p"; then printf '%s\0' "$p" >> "$work/skills" || { rm -rf "$work"; die 1 "$wfail"; }; fi
   done < "$work/selected" || { rm -rf "$work"; die 1 "$wfail"; }
   # Records are `MODE TYPE OID<TAB>PATH`; the pairs file maps each restored path to its base blob.
   while IFS= read -r -d '' entry; do
