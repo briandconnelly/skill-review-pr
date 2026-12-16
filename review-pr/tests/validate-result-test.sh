@@ -141,6 +141,17 @@ check sentinel-blank-reason-checked-line false false <<<"${VALID/"## Not reviewe
 (none)"/"## Not reviewed
 - DIFF-UNAVAILABLE:   "}"
 check sentinel-reprise true true <<<"$SENTINEL_OK"
+# Findings are unsupported when the sentinel says no lens ran, but all other validation still applies.
+for section in Critical Important Suggestions; do
+  report="${SENTINEL_OK/"## $section
+(none)"/"## $section
+- app/parse.py:12 — correctness — Unsupported finding — Findings require the pinned diff — The report claims an unchecked finding"}"
+  check "sentinel-finding-$section" false true <<<"$report"
+  out="$("$V" <<<"$report")"
+  jq -e --arg error "$section: (none) is required when DIFF-UNAVAILABLE is set" \
+    '.schema_errors | index($error) != null' <<<"$out" >/dev/null \
+    || { echo "FAIL [sentinel-finding-$section]: missing diff-unavailable finding error: $out"; FAIL=1; }
+done
 check not-checked-no-sentinel false false <<<"${VALID/Lenses checked: correctness, silent-failure, tests, comments./Lenses not checked: pinned diff unavailable.}"
 check missing-heading false false <<<'## Summary
 Lenses checked: correctness, silent-failure, tests, comments.

@@ -79,6 +79,7 @@ Choose the first matching state below using JSON fields rather than review prose
    Never print `review.result` in this state, even when it is nonempty: it is partial output, not a review.
 2. Diff unavailable: `diff_unavailable` is true.
    Add `The PR was not reviewed: the child could not read the pinned diff.`.
+   When `schema_valid` is false, also add `The review output did not match the expected contract.`, then show `schema_errors` as its JSON array inside a fenced block, as the diagnostics block below describes.
 3. Contract mismatch: `schema_valid` is false.
    Add `The review output did not match the expected contract.`, then show `schema_errors` as its JSON array inside a fenced block, as the diagnostics block below describes.
 4. Completed: none of the above.
