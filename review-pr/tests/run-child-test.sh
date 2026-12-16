@@ -9,7 +9,13 @@ REVIEW_PR_SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$REVIEW_PR_SCRATCH"' EXIT
 FAKEBIN="$REVIEW_PR_SCRATCH/bin"
 mkdir -p "$FAKEBIN"
-for c in jq git bash; do ln -sf "$(command -v "$c")" "$FAKEBIN/$c"; done
+for c in jq git bash; do
+  picked=""
+  while IFS= read -r p; do
+    if PATH="" "$p" --version >/dev/null 2>&1; then picked="$p"; break; fi
+  done < <(type -a -p "$c")
+  ln -sf "${picked:-$(command -v "$c")}" "$FAKEBIN/$c"
+done
 export PATH="$FAKEBIN:/usr/bin:/bin"
 
 mkjob() {
