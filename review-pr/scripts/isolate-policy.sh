@@ -61,16 +61,59 @@ if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
 fi
 
 HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
+
+# On a case-insensitive checkout, a path that isolation writes or removes must not share its letter-case-folded name,
+# or that of any ancestor directory, with a differently spelled path: restoring base `REVIEW.md` would overwrite an
+# unchanged head `review.md` or collide with a head directory `review.md/`, and removing `.claude` would remove
+# `.Claude`. Destinations are the restore targets, the head policy paths, and both adapter removal lists; each is
+# checked against the others and against every head entry, directories included. Folding is ASCII only (tr, byte-wise),
+# matching what the checks above treat as a case variant. Nothing has been removed yet.
+if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
+  SEP=$'\001'; SEP2=$'\002'; FOLDED="$SEP"
+  {
+    while IFS= read -r -d '' rec; do printf '%s\0' "${rec#*$'\t'}"; done < "$WORK/records"
+    cat "$HEAD_POLICY"
+    for p in "${ADAPTER_POLICY_ROOTS[@]+"${ADAPTER_POLICY_ROOTS[@]}"}" "${ADAPTER_ALWAYS_REMOVE[@]+"${ADAPTER_ALWAYS_REMOVE[@]}"}"; do
+      printf '%s\0' "$p"
+    done
+  } | while IFS= read -r -d '' p; do
+    # Every ancestor directory and the path itself: a case alias at any component lands on the same file.
+    prefix=""
+    while :; do
+      case "$p" in */*) part="${p%%/*}"; p="${p#*/}";; *) part="$p"; p="";; esac
+      prefix="${prefix:+$prefix/}$part"; printf '%s\0' "$prefix"
+      [ -n "$p" ] || break
+    done
+  done > "$WORK/dest"
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/dest" > "$WORK/dest.fold"
+  while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+    if [[ "$FOLDED" == *"$SEP$f$SEP2$e$SEP"* ]]; then continue; fi
+    if [[ "$FOLDED" == *"$SEP$f$SEP2"* ]]; then
+      die 1 "isolation would write or remove both $e and a differently cased path that names the same file on this case-insensitive checkout, so this review is refused"
+    fi
+    FOLDED="$FOLDED$f$SEP2$e$SEP"
+  done 3< "$WORK/dest" 4< "$WORK/dest.fold"
+  g ls-tree -r -t -z --name-only "$HEAD" > "$WORK/head" || die 1 "cannot list head tree $HEAD"
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/head" > "$WORK/head.fold"
+  while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+    if [[ "$FOLDED" == *"$SEP$f$SEP2"* && "$FOLDED" != *"$SEP$f$SEP2$e$SEP"* ]]; then
+      die 1 "the head tree has $e, which this case-insensitive checkout would open as a differently cased path that policy isolation writes or removes; it would be overwritten or escape isolation, so this review is refused"
+    fi
+  done 3< "$WORK/head" 4< "$WORK/head.fold"
+fi
+
 # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
 { rm -f "$HEAD_POLICY"; while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done; } < "$HEAD_POLICY"
 if [ "${#ADAPTER_POLICY_ROOTS[@]}" -gt 0 ]; then
   for p in "${ADAPTER_POLICY_ROOTS[@]}"; do rm -rf "${DIR:?}/$p"; done
 fi
 # Restore through a private index so a symlinked policy path receives its target's base blobs; the
-# repository's own index is left as checked out.
+# repository's own index is left as checked out. Attributes come from the base commit, as in the pinned diff (RC12):
+# the private index holds no .gitattributes, so Git would otherwise read the head checkout's, and a head-only rule
+# such as working-tree-encoding would re-encode the base text.
 if [ -s "$WORK/records" ]; then
   GIT_INDEX_FILE="$WORK/index" git -C "$DIR" update-index -z --index-info < "$WORK/records"
-  GIT_INDEX_FILE="$WORK/index" git_wt -C "$DIR" checkout-index -f -a
+  GIT_INDEX_FILE="$WORK/index" git_wt -C "$DIR" --attr-source="$BASE" checkout-index -f -a
 fi
 
 if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then

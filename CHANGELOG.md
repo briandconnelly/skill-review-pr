@@ -8,6 +8,11 @@
   Only the root file is selected automatically, and an `@file` line in it does not restore a file or add one to the manifest.
   A review stops when either commit holds `REVIEW.md` as a symlink, directory, or submodule.
 
+### Fixed
+
+- Restored base policy files now take Git attributes from the base commit, so a pull request's `.gitattributes`, such as a `working-tree-encoding` rule, can no longer change the text the reviewer reads.
+- On a case-insensitive checkout, a review is now refused when policy isolation would overwrite or remove a head path that differs from a policy path only in letter case, including unchanged files such as `review.md` and directories such as `review.md/` or `Docs/`.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
