@@ -820,6 +820,111 @@ include_displace() { # include_displace NAME NEEDLE HEAD_STEP
 include_displace dir 'as a directory' 'rm docs/rules.md && mkdir docs/rules.md && echo n > docs/rules.md/n.txt'
 include_displace submodule 'directory or submodule' 'rm docs/rules.md && mkdir docs/rules.md && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,docs/rules.md'
 include_displace ancestor 'as a file or symlink' 'rm -r docs && echo f > docs'
+# #62: restored policy takes attributes from the base commit. A head-only working-tree-encoding rule for a deleted
+# policy file must not re-encode its base copy.
+A="$S/attrs"; mkdir -p "$A"
+git -C "$A" init -q -b main; git -C "$A" config user.email t@example.com; git -C "$A" config user.name t
+printf 'base review\n' > "$A/REVIEW.md"; printf 'base agents\n' > "$A/AGENTS.md"; echo x > "$A/app.py"
+git -C "$A" add -A; git -C "$A" commit -qm base; AB="$(git -C "$A" rev-parse HEAD)"
+git -C "$A" rm -q REVIEW.md AGENTS.md
+printf 'REVIEW.md working-tree-encoding=UTF-16\nAGENTS.md working-tree-encoding=UTF-16\n' > "$A/.gitattributes"
+git -C "$A" add -A; git -C "$A" commit -qm head; AH="$(git -C "$A" rev-parse HEAD)"
+# Known positive: an unpinned checkout of the base blob through the head's attributes re-encodes it.
+git -C "$A" checkout -q -f --detach "$AH"
+git -C "$A" checkout -q "$AB" -- REVIEW.md
+cmp -s "$A/REVIEW.md" <(git -C "$A" cat-file blob "$AB:REVIEW.md") \
+  && { echo "FAIL: known positive — head attributes did not re-encode REVIEW.md; the instrument cannot detect the failure"; FAIL=1; }
+for runner in claude codex pi; do
+  git -C "$A" checkout -q -f --detach "$AH"; git -C "$A" clean -qfdx
+  "$SRC/isolate-policy.sh" "$runner" "$A" "$AB" "$AH" >/dev/null || { echo "FAIL: attrs/$runner exited $?"; FAIL=1; continue; }
+  for f in REVIEW.md AGENTS.md; do
+    cmp -s "$A/$f" <(git -C "$A" cat-file blob "$AB:$f") || { echo "FAIL: attrs/$runner: restored $f is not the base blob"; FAIL=1; }
+  done
+done
+
+# #63: on a case-insensitive checkout, every path isolation writes or removes is checked, before anything is touched,
+# against head entries and directories that fold to the same name with different letter case.
+fold_case() { # fold_case NAME RUNNERS_REFUSED WANT_IN_ERR; builds $S/fold-NAME with fold_setup_NAME; checks every runner
+  local name="$1" refused="$2" needle="$3" fx="$S/fold-$1" base head rc err want runner snap
+  mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  "fold_setup_$name" "$fx"
+  base="$(git -C "$fx" rev-parse fold-base)"; head="$(git -C "$fx" rev-parse fold-head)"
+  for runner in claude codex pi; do
+    for ic in true false; do
+      git -C "$fx" config core.ignorecase "$ic"; git -C "$fx" checkout -q -f --detach "$head"; git -C "$fx" clean -qfdx
+      snap="$(cd "$fx" && find . -path ./.git -prune -o -type f -print | LC_ALL=C sort | xargs cat | cksum)"
+      rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>&1 >/dev/null)" || rc=$?
+      want=0; [ "$ic" = true ] && [[ " $refused " == *" $runner "* ]] && want=1
+      [ "$rc" = "$want" ] || { echo "FAIL: fold-$name/$runner ignorecase=$ic exit $rc, want $want: $err"; FAIL=1; continue; }
+      if [ "$want" = 1 ]; then
+        grep -qF "$needle" <<<"$err" || { echo "FAIL: fold-$name/$runner diagnostic lacks $needle: $err"; FAIL=1; }
+        [ "$snap" = "$(cd "$fx" && find . -path ./.git -prune -o -type f -print | LC_ALL=C sort | xargs cat | cksum)" ] \
+          || { echo "FAIL: fold-$name/$runner refused after touching the tree"; FAIL=1; }
+      fi
+    done
+  done
+}
+# An unchanged head review.md, where the base branch later added REVIEW.md: restoring it would overwrite review.md.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_unchanged() {
+  echo 'head notes' > "$1/review.md"; echo a > "$1/app.py"; git -C "$1" add -A; git -C "$1" commit -qm mb
+  git -C "$1" branch fold-head; git -C "$1" rm -q --cached review.md; mv "$1/review.md" "$1/keep"
+  echo 'base review' > "$1/REVIEW.md"; git -C "$1" add REVIEW.md; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  rm -f "$1/keep"; git -C "$1" checkout -q -f fold-head; echo b > "$1/app.py"; git -C "$1" commit -qam head
+}
+fold_case unchanged "claude codex pi" review.md
+# A head directory at a folded policy name: the anchored leaf pattern does not match review.md/notes.md.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_dir() {
+  echo 'base review' > "$1/REVIEW.md"; git -C "$1" add -A; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  git -C "$1" rm -q REVIEW.md; mkdir "$1/review.md"; echo notes > "$1/review.md/notes.md"
+  git -C "$1" add -A; git -C "$1" commit -qm head; git -C "$1" branch fold-head
+}
+fold_case dir "claude codex pi" review.md
+# A folded ancestor directory: base docs/CONTRIBUTING.md would be restored into the head's Docs/.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_ancestor() {
+  mkdir "$1/docs"; echo std > "$1/docs/CONTRIBUTING.md"; git -C "$1" add -A; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  git -C "$1" rm -q -r docs; mkdir "$1/Docs"; echo guide > "$1/Docs/guide.md"
+  git -C "$1" add -A; git -C "$1" commit -qm head; git -C "$1" branch fold-head
+}
+fold_case ancestor "claude codex pi" Docs
+# A removal root: claude removes .claude, which would take an unchanged head .Claude/ with it; codex and pi do not.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_root() {
+  mkdir "$1/.Claude"; echo notes > "$1/.Claude/notes.txt"; echo a > "$1/app.py"
+  git -C "$1" add -A; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  echo b > "$1/app.py"; git -C "$1" commit -qam head; git -C "$1" branch fold-head
+}
+fold_case root "claude" .Claude
+# Known negative: a shared directory spelled the same way in both trees is not a collision.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_shared() {
+  mkdir "$1/docs"; echo std > "$1/docs/CONTRIBUTING.md"; echo 'base review' > "$1/REVIEW.md"
+  git -C "$1" add -A; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  echo new > "$1/docs/guide.md"; echo 'head review' > "$1/REVIEW.md"; git -C "$1" add -A; git -C "$1" commit -qm head; git -C "$1" branch fold-head
+}
+fold_case shared "" -
+# With the case-folded guard, a head case variant of an include is refused on a case-insensitive checkout: restoring
+# notes/rules.md would overwrite the unchanged head notes/RULES.md.
+# shellcheck disable=SC2329 # Called by name from fold_case.
+fold_setup_include() {
+  mkdir -p "$1/notes"
+  echo 'head notes' > "$1/notes/RULES.md"; echo a > "$1/app.py"; git -C "$1" add -A; git -C "$1" commit -qm mb
+  git -C "$1" branch fold-head; git -C "$1" rm -q --cached notes/RULES.md; mv "$1/notes/RULES.md" "$1/keep"
+  echo 'base rules' > "$1/notes/rules.md"; printf '@notes/rules.md\n' > "$1/REVIEW.md"
+  git -C "$1" add -A; git -C "$1" commit -qm base; git -C "$1" branch fold-base
+  rm -f "$1/keep"; git -C "$1" checkout -q -f fold-head; echo b > "$1/app.py"; git -C "$1" commit -qam head
+}
+fold_case include "claude codex pi" notes/RULES.md
+
+# A head path holding a delimiter byte of the comparison table is refused rather than compared.
+fx="$S/fold-sep"; mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+echo 'base review' > "$fx/REVIEW.md"; git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+printf x > "$fx/a"$'\001'"b"; git -C "$fx" add -A; git -C "$fx" commit -qm head; h="$(git -C "$fx" rev-parse HEAD)"
+git -C "$fx" config core.ignorecase true
+rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
+{ [ "$rc" = 1 ] && grep -qF 'control byte' <<<"$err"; } || { echo "FAIL: fold-sep exit $rc: $err"; FAIL=1; }
 
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

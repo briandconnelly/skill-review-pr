@@ -10,6 +10,11 @@
   Includes are not nested, and a review stops when an include is missing, is not a regular file, leaves the repository, or is runner configuration, or when there are more than 8 of them or they exceed 150,000 bytes with `REVIEW.md`.
   A review stops when either commit holds `REVIEW.md` as a symlink, directory, or submodule.
 
+### Fixed
+
+- Restored base policy files now take Git attributes from the base commit, so a pull request's `.gitattributes`, such as a `working-tree-encoding` rule, can no longer change the text the reviewer reads.
+- On a case-insensitive checkout, a review is now refused when policy isolation would overwrite or remove a head path that differs from a policy path only in letter case, including unchanged files such as `review.md` and directories such as `review.md/` or `Docs/`.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
