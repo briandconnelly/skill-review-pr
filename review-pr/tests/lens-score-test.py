@@ -625,13 +625,23 @@ class ScoreTests(unittest.TestCase):
             (report(), True, False),
             ("LGTM", False, False),
             (
-                report()
+                report([])
                 .replace(
                     "Lenses checked: correctness, silent-failure, tests, comments.",
                     "Lenses not checked: pinned diff unavailable.",
                 )
                 .replace("## Not reviewed\n(none)", "## Not reviewed\n- DIFF-UNAVAILABLE: gone"),
                 True,
+                True,
+            ),
+            (
+                report()
+                .replace(
+                    "Lenses checked: correctness, silent-failure, tests, comments.",
+                    "Lenses not checked: pinned diff unavailable.",
+                )
+                .replace("## Not reviewed\n(none)", "## Not reviewed\n- DIFF-UNAVAILABLE: gone"),
+                False,
                 True,
             ),
         ):
