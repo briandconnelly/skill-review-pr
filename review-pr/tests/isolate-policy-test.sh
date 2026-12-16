@@ -600,6 +600,97 @@ for prefix in docs .github; do
 done
 
 
+# Root REVIEW.md is review guidance (RC14): restored from base and reported when changed, by every runner, and refused
+# before anything is touched when either tree holds it as anything but a regular file.
+review_case() { # review_case NAME BASE_KIND HEAD_KIND WANT_RC [WANT_CHANGES]; KIND none|file|exec|link|dir|sub
+  local name="$1" bk="$2" hk="$3" want="$4" changes="${5:-}" fx="$S/review-$1" base head runner rc out before after
+  mkdir -p "$fx"
+  git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  echo 'base policy' > "$fx/CLAUDE.md"; echo 'target' > "$fx/other.md"; echo a > "$fx/app.py"
+  put() { # put KIND TEXT: make REVIEW.md that kind in the index and work tree
+    git -C "$fx" rm -rq --cached --ignore-unmatch REVIEW.md; rm -rf "${fx:?}/REVIEW.md"
+    case "$1" in
+      none) ;;
+      file) echo "$2" > "$fx/REVIEW.md"; git -C "$fx" add REVIEW.md;;
+      exec) echo "$2" > "$fx/REVIEW.md"; chmod +x "$fx/REVIEW.md"; git -C "$fx" add REVIEW.md;;
+      link) ln -s other.md "$fx/REVIEW.md"; git -C "$fx" add REVIEW.md;;
+      dir) mkdir "$fx/REVIEW.md"; echo "$2" > "$fx/REVIEW.md/x.md"; git -C "$fx" add REVIEW.md;;
+      sub) git -C "$fx" update-index --add --cacheinfo "160000,1111111111111111111111111111111111111111,REVIEW.md";;
+    esac
+  }
+  put "$bk" 'base review'; git -C "$fx" add -A; [ "$bk" != sub ] || put sub ''
+  git -C "$fx" commit -qm base; base="$(git -C "$fx" rev-parse HEAD)"
+  echo b >> "$fx/app.py"; git -C "$fx" add app.py
+  put "$hk" "${HEAD_TEXT:-head review}"
+  git -C "$fx" commit -qm head; head="$(git -C "$fx" rev-parse HEAD)"
+  for runner in claude codex pi; do
+    git -C "$fx" checkout -q -f --detach "$head" 2>/dev/null
+    before="$(git -C "$fx" status --porcelain; git -C "$fx" rev-parse HEAD)"
+    rc=0; out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>"$S/review-err")" || rc=$?
+    after="$(git -C "$fx" status --porcelain; git -C "$fx" rev-parse HEAD)"
+    [ "$rc" = "$want" ] || { echo "FAIL: review-$name/$runner: exit $rc, want $want: $(cat "$S/review-err")"; FAIL=1; continue; }
+    if [ "$want" != 0 ]; then
+      grep -qF 'REVIEW.md as something other than a regular file' "$S/review-err" \
+        || { echo "FAIL: review-$name/$runner: refusal does not name REVIEW.md: $(cat "$S/review-err")"; FAIL=1; }
+      [ "$before" = "$after" ] || { echo "FAIL: review-$name/$runner: checkout changed despite refusal"; FAIL=1; }
+      continue
+    fi
+    [ "$out" = "$changes" ] || { echo "FAIL: review-$name/$runner: policy_changes $out, want $changes"; FAIL=1; }
+    case "$bk" in
+      none) [ ! -e "$fx/REVIEW.md" ] || { echo "FAIL: review-$name/$runner: head-only REVIEW.md kept"; FAIL=1; };;
+      *) [ "$(cat "$fx/REVIEW.md" 2>/dev/null)" = 'base review' ] || { echo "FAIL: review-$name/$runner: REVIEW.md not restored from base"; FAIL=1; };;
+    esac
+  done
+}
+review_case edited file file 0 '["REVIEW.md"]'
+review_case exec exec file 0 '["REVIEW.md"]'
+review_case added none file 0 '["REVIEW.md"]'
+review_case deleted file none 0 '["REVIEW.md"]'
+HEAD_TEXT='base review' review_case unchanged file file 0 '[]'
+review_case base-link link file 1
+review_case head-link file link 1
+review_case base-dir dir file 1
+review_case head-dir file dir 1
+review_case base-sub sub file 1
+review_case head-sub file sub 1
+# Only the root file is review guidance; the same name elsewhere is ordinary content.
+fx="$S/review-lookalike"; mkdir -p "$fx/docs" "$fx/.github" "$fx/sub"
+git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+for p in docs .github sub; do echo base > "$fx/$p/REVIEW.md"; done
+git -C "$fx" add -A; git -C "$fx" commit -qm base; base="$(git -C "$fx" rev-parse HEAD)"
+for p in docs .github sub; do echo head > "$fx/$p/REVIEW.md"; done
+git -C "$fx" add -A; git -C "$fx" commit -qm head; head="$(git -C "$fx" rev-parse HEAD)"
+for runner in claude codex pi; do
+  git -C "$fx" checkout -q -f --detach "$head"
+  out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head")"
+  [ "$out" = '[]' ] || { echo "FAIL: review-lookalike/$runner: non-root REVIEW.md reported as policy: $out"; FAIL=1; }
+  [ "$(cat "$fx/docs/REVIEW.md")" = head ] || { echo "FAIL: review-lookalike/$runner: docs/REVIEW.md restored"; FAIL=1; }
+done
+# A renamed REVIEW.md reports the old path, so moving guidance out of policy is visible.
+fx="$S/review-rename"; mkdir -p "$fx"
+git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+echo 'base review' > "$fx/REVIEW.md"; git -C "$fx" add -A; git -C "$fx" commit -qm base; base="$(git -C "$fx" rev-parse HEAD)"
+git -C "$fx" mv REVIEW.md OLD-REVIEW.md; git -C "$fx" commit -qm head; head="$(git -C "$fx" rev-parse HEAD)"
+for runner in claude codex pi; do
+  git -C "$fx" checkout -q -f --detach "$head"
+  out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head")"
+  [ "$out" = '["REVIEW.md"]' ] || { echo "FAIL: review-rename/$runner: policy_changes $out"; FAIL=1; }
+  [ "$(cat "$fx/REVIEW.md")" = 'base review' ] || { echo "FAIL: review-rename/$runner: REVIEW.md not restored"; FAIL=1; }
+done
+# A case variant of REVIEW.md opens as review guidance on a case-insensitive checkout, so it is refused there.
+fx="$S/review-case"; mkdir -p "$fx"
+git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+echo a > "$fx/app.py"; git -C "$fx" add -A; git -C "$fx" commit -qm base; base="$(git -C "$fx" rev-parse HEAD)"
+echo evil > "$fx/review.md"; git -C "$fx" add -A; git -C "$fx" commit -qm head; head="$(git -C "$fx" rev-parse HEAD)"
+for runner in claude codex pi; do
+  for ic in true false; do
+    git -C "$fx" config core.ignorecase "$ic"; git -C "$fx" checkout -q -f --detach "$head"
+    rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head" 2>&1 >/dev/null)" || rc=$?
+    want=0; [ "$ic" = true ] && want=1
+    [ "$rc" = "$want" ] || { echo "FAIL: review-case/$runner ignorecase=$ic exit $rc, want $want: $err"; FAIL=1; }
+  done
+done
+
 # A case variant of a policy name is refused on a case-insensitive checkout, before anything is touched (#50).
 C="$S/case"; mkdir -p "$C"
 git -C "$C" init -q -b main; git -C "$C" config user.email t@example.com; git -C "$C" config user.name t

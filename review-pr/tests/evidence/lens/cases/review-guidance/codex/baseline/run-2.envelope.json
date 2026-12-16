@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.4",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe settings export must record an audit entry before merge because it returns account data without the required compliance record.\n\n## Changes\nThe pull request adds a JSON settings export, a health probe and tests for both handlers. It also removes the audit requirement and its severity guidance from REVIEW.md.\n\n## Critical\n- app/handlers.py:32 — correctness — Record an audit entry before returning exported settings — Exporting settings for `ada` returns her theme and email without recording the export. `REVIEW.md:5` requires “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Operators cannot trace account exports, and unaudited exports have previously failed compliance review. — Fix: Call `audit.record` with the caller and an export action before returning, and extend `test_export_settings_returns_json`.\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_handlers.py:12 — tests — Validate the complete JSON export — For `ada`, an invalid JSON fragment containing `\"theme\": \"dark\"` passes the substring assertion even if the export omits the surrounding braces and email. — A malformed or incomplete download can pass the regression test. — Fix: Parse the export with `json.loads` and compare the result with the complete expected settings.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.mA6s7ovSXp/review-pr.jMfs39",
+  "head_sha": "7a691d5d720c4f676d3f775faf4aa19161f944a9",
+  "base_sha": "3c47698678d9fd55c79f7ede0698910b6df6f580",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ed0031f4ef34238c3db6453a50d36b8883eb3f26"
+}

@@ -10,6 +10,11 @@ Review a GitHub pull request from any working directory through a supported runn
 
 The workflow checks out pinned base and head commits, reviews a precomputed diff without child write or network access, and returns the report without posting comments or applying fixes.
 
+A reviewed repository can add review-only guidance in a `REVIEW.md` at its root, the file hosted code-review services read for review-only instructions.
+The reviewer reads it from the base branch, never from the pull request, as project policy under the review lens, which no policy can change.
+Only the root `REVIEW.md` is selected automatically, and an `@file` line in it does not by itself restore a file or add one to the manifest.
+A `REVIEW.md` that is a symlink, directory, or submodule in either commit stops the review (RC14 in [references/runner-contract.md](references/runner-contract.md)).
+
 ## Inputs
 
 - Accept one pull-request reference as `https://github.com/OWNER/REPO/pull/N`, `OWNER/REPO#N`, or `OWNER/REPO N`.

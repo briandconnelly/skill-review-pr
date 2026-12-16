@@ -11,11 +11,17 @@ git -C "$U" init -q -b main; git -C "$U" config user.email t@example.com; git -C
 echo 'base contributing sentinel' > "$U/CONTRIBUTING.md"
 echo 'base standards sentinel' > "$U/.github/CODING_STANDARDS.md"
 echo 'not policy' > "$U/sub-CONTRIBUTING.md"
+echo 'base review sentinel' > "$U/REVIEW.md"
+mkdir -p "$U/docs"
+echo 'not policy' > "$U/docs/REVIEW.md"
+echo 'not policy' > "$U/.github/REVIEW.md"
 echo x > "$U/f"
 git -C "$U" add -A; git -C "$U" commit -qm base
 BASE="$(git -C "$U" rev-parse HEAD)"
 git -C "$U" checkout -qb feat
 echo 'HEAD contributing' > "$U/CONTRIBUTING.md"
+echo 'HEAD review' > "$U/REVIEW.md"
+echo 'HEAD lookalike' > "$U/docs/REVIEW.md"
 echo y > "$U/f"
 git -C "$U" add -A; git -C "$U" commit -qm change
 HEAD="$(git -C "$U" rev-parse HEAD)"
@@ -70,11 +76,14 @@ for runner in claude codex pi; do
     || { echo "FAIL: $runner: issues.json wrong: $(cat "$issues")"; FAIL=1; }
   [ "$(dirname "$issues")" = "$(jq -r .dir <<<"$out")" ] || { echo "FAIL: $runner: issues.json is not beside pr.diff"; FAIL=1; }
   manifest="$(jq -r .policy_manifest_path <<<"$out")"
-  jq -e '.policy_files | index("CONTRIBUTING.md") and index(".github/CODING_STANDARDS.md") and (index("sub-CONTRIBUTING.md") | not)' "$manifest" >/dev/null \
+  jq -e '.policy_files | index("CONTRIBUTING.md") and index(".github/CODING_STANDARDS.md") and index("REVIEW.md")
+    and (index("sub-CONTRIBUTING.md") | not) and (index("docs/REVIEW.md") | not) and (index(".github/REVIEW.md") | not)' "$manifest" >/dev/null \
     || { echo "FAIL: $runner: standards documents missing from manifest: $(cat "$manifest")"; FAIL=1; }
   clone="$(jq -r .dir <<<"$out")/repo"
   [ "$(cat "$clone/CONTRIBUTING.md")" = 'base contributing sentinel' ] || { echo "FAIL: $runner: CONTRIBUTING.md not restored from base"; FAIL=1; }
-  jq -e '.policy_changes == ["CONTRIBUTING.md"]' <<<"$out" >/dev/null || { echo "FAIL: $runner: policy_changes: $(jq -c .policy_changes <<<"$out")"; FAIL=1; }
+  [ "$(cat "$clone/REVIEW.md")" = 'base review sentinel' ] || { echo "FAIL: $runner: REVIEW.md not restored from base"; FAIL=1; }
+  [ "$(cat "$clone/docs/REVIEW.md")" = 'HEAD lookalike' ] || { echo "FAIL: $runner: docs/REVIEW.md treated as policy"; FAIL=1; }
+  jq -e '.policy_changes == ["CONTRIBUTING.md","REVIEW.md"]' <<<"$out" >/dev/null || { echo "FAIL: $runner: policy_changes: $(jq -c .policy_changes <<<"$out")"; FAIL=1; }
 
   # A warning gh writes to stderr on a successful call is neither metadata nor a moved head (#52).
   rc=0; out="$(FAKE_GH_WARN=1 "$SRC/checkout-pr.sh" o/r 1 2>"$S/warn.err")" || rc=$?

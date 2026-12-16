@@ -2,6 +2,8 @@
 
 An agent skill that reviews a GitHub pull request from any directory through a tested runner adapter (Claude Code, Codex, or pi), with pinned evidence, a fixed four-lens contract, and no posted comments or applied fixes.
 
+It reads the reviewed repository's agent instructions, standards documents, and root `REVIEW.md` from the base branch as review policy.
+
 See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
 
 ## Requirements

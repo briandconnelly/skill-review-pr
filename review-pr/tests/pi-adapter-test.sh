@@ -238,10 +238,11 @@ git -C "$N" commit -qm base
 got="$(context_paths_json "$N" "$(git -C "$N" rev-parse HEAD)")"
 [ "$got" = '["pkg\n/AGENTS.md","pkg/AGENTS.override.md"]' ] || { echo "FAIL: newline-suffixed directory was shadowed: $got"; FAIL=1; }
 
-for p in .pi/SYSTEM.md .pi/skills/pionly/SKILL.md .pi/settings.json CLAUDE.md x/AGENTS.override.md .agents/skills/a/SKILL.md CONTRIBUTING.md; do
+for p in .pi/SYSTEM.md .pi/skills/pionly/SKILL.md .pi/settings.json CLAUDE.md x/AGENTS.override.md .agents/skills/a/SKILL.md CONTRIBUTING.md REVIEW.md; do
   adapter_is_policy_path "$p" || { echo "FAIL: $p is not pi policy"; FAIL=1; }
 done
 adapter_is_policy_path nested/.agents/skills/ignored/SKILL.md && { echo "FAIL: nested .agents skill was treated as pi policy"; FAIL=1; }
+for p in docs/REVIEW.md .github/REVIEW.md sub/REVIEW.md REVIEW.markdown; do adapter_is_policy_path "$p" && { echo "FAIL: $p was treated as review guidance"; FAIL=1; }; done
 adapter_is_skill_path .agents/skills/a/SKILL.md || { echo "FAIL: .agents skill body is not a skill path"; FAIL=1; }
 adapter_is_skill_path .pi/skills/a/SKILL.md && { echo "FAIL: .pi skill body is a skill path, but .pi is removed (Option A)"; FAIL=1; }
 

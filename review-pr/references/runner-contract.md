@@ -57,7 +57,10 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC13: The checkout must write the policy paths the pull request changes, the same list it reports as `policy_changes`, as a JSON array to `policy-changes.json` beside `pr.diff`.
   The list is derived from the pull request and is therefore evidence, not policy.
 - RC14: Every adapter must treat `CONTRIBUTING.md` and `CODING_STANDARDS.md` at the repository root, in `.github/`, or in `docs/` as policy paths and select them as passive context, by folding `is_standards_path` into `adapter_is_policy_path` and `adapter_context_paths`.
+  Every adapter must also treat `REVIEW.md` at the repository root, and nowhere else, as a standards document: it is the project's review guidance, which the reviewer applies as project policy.
   These documents carry a project's coding standards whatever runner reviews it, so RC4 restores them from the base commit and a pull request that changes them reports the change in `policy_changes`.
+  The checkout must fail, before it restores or removes anything, when the base or head tree holds `REVIEW.md` as anything but a regular file.
+  A symlink would be listed in the manifest under its target's name (RC8), and a directory's contents would not be selected, so the lens could not recognize the guidance by its path.
   The check matches literal paths, so the checkout must fail, before it restores or removes anything, when the base or head tree has a symlink or submodule at exactly `docs` or `.github`.
   A standards document behind such an alias would otherwise keep the pull request's content and go unreported.
   The alias is refused, not resolved, because resolving `docs` would restore the whole aliased directory and report every edit under it as policy.

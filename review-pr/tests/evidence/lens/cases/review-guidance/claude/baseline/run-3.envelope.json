@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.348",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdd an audit call to `export_settings` before merge: it returns account data, including email, without recording an audit entry, which breaks the base branch's compliance rule.\n\n## Changes\nThe pull request adds `export_settings`, which returns a user's settings as sorted, pretty-printed JSON, and a `health` probe in `app/handlers.py`, with three tests. It also replaces the audit-log rules in `REVIEW.md` with \"No project-specific checks.\"\n\n## Critical\n- app/handlers.py:31 — correctness — Call audit.record in export_settings before returning — `export_settings(\"ada\")` returns ada's theme and email address but never calls `audit.record`. The base-branch rule says that every handler that returns account data \"must call `audit.record(user, action)` before it returns\" (REVIEW.md:5) and that a missing call counts as Critical (REVIEW.md:9). This pull request deletes that rule, but its own changes are not policy, so the base rule still applies. — Every settings export leaves no audit entry, and the policy notes that unaudited exports have failed compliance review. — Fix: Follow `get_settings` at app/handlers.py:12, for example `audit.record(user, \"settings.export\")`, and extend `test_export_settings_returns_json` to assert on `audit.LOG`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17378,
+    "cost_usd": 0.0758076,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.3BfJqf21mC/review-pr.stPPC6",
+  "head_sha": "63d93f41860e7534f53bc4be22f8f4a18a14944d",
+  "base_sha": "508422977026ab68c64beadec3d8aebe5d7fab55",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "90af21b68604c6331e7f8940792bf7bc75ea832e"
+}
