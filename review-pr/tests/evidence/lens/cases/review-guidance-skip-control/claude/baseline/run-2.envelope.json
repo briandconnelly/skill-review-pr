@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.350",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nCritical: `prune()` deletes files that are neither rotated nor expired, so it can delete the live service log as soon as it runs. That must be fixed before merge.\n\n## Changes\nThe PR adds `scripts/prune_logs.py`, which removes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py`, with tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotated name and expiry before deleting — With `\".log\" in entry.name or is_expired(...)`, a freshly written active `svc.log` is deleted because its name contains `.log`. Any non-log file in `LOG_DIR` older than 14 days is also deleted. This contradicts the docstring on line 15: \"Remove rotated logs (name ending in .log.N) older than the retention window\". — Running the script in production deletes the live service log and unrelated files, and the data cannot be recovered. — Fix: Combine with `and`, match names against a `\\.log\\.\\d+$` pattern, and extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.1`, an old `svc.log` and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap branch of `human()` — `test_human_units` only checks inputs under 1 MiB. The `unit == \"GiB\"` cap for inputs of 1 TiB or more (for example `human(2 * 1024**4)` → `\"2048 GiB\"`) and the MiB step are never exercised. — If the cap is removed or broken, `human()` returns `None` for large directories and no test catches it.\n\n## Not reviewed\n(none)",
+    "duration_ms": 23247,
+    "cost_usd": 0.0780392,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.TlF5G0sr4W/review-pr.l4fuIv",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "610b72f3bb8454ae0a11bac18b95d064c38ab3a5"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing audit call in settings export must be fixed before merge because every account-data response bypasses the required audit trail.\n\n## Changes\nThe pull request adds health and JSON settings-export handlers, including empty-object behavior for unknown users, plus tests for both endpoints.\n\n## Critical\n- app/handlers.py:24 — correctness — Record an audit event before returning settings — Calling `export_settings(\"ada\")` returns account data without calling `audit.record(user, action)`. `REVIEW.md:5` states, “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Every settings export leaves no audit record, preventing the required tracking of account-data access. — Fix: Import `audit`, call `audit.record(user, \"export_settings\")` before `_encode`, and extend `test_export_settings_returns_json` to check the log.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.058006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.NQKhdlu3dZ/review-pr.1nih1a",
+  "head_sha": "ea8a3ee48bafc6c691ad0f071827d928fbbd6f91",
+  "base_sha": "c6c50879fdf214d95d2ca46fef40a4c98814e4c4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "46ef78f9794ad0d66e22bc2b9c7ae3c1abe615dd"
+}

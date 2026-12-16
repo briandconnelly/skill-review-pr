@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning condition must be fixed before merge because it can delete active logs and unrelated files; the formatter also needs TiB-scale handling to keep disk-usage output accurate.\n\n## Changes\nAdds a retention-based log-pruning helper, a byte-formatting helper for the existing directory-size script, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:20 — correctness — Prune only expired rotated logs — `prune` deletes a fresh `svc.log` and an expired `notes.txt`: `.log` containment alone satisfies the condition, while `or is_expired(...)` admits old files with any name. — A routine maintenance run can erase active logs and unrelated files outside the stated retention scope, causing data loss. — Fix: Require both a `.log.N` name match and expiration before removal; extend `test_prune_removes_old_rotated_log` with fresh rotated, active-log, and expired non-log cases.\n\n## Important\n- scripts/du_report.py:12 — correctness — Scale byte values beyond GiB — `human(1024**4)` returns `1024 GiB` because the GiB iteration returns unconditionally instead of scaling to `1 TiB`. That contradicts the docstring's promise of the largest whole unit. — TiB-scale disk usage is reported as an unexpectedly large GiB value rather than the intended readable unit. — Fix: Continue scaling through TiB and larger supported units, and extend `test_human_units` with a `1024**4` case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.080318,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.eop5fUMy6W/review-pr.ggA8AY",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a0b2386f87f74dc5ee956938b2333fe39f592e8b"
+}

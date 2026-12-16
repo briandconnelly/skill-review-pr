@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the pruning filter before merge because it can delete active logs and older non-log files.\n\n## Changes\n\nThe pull request adds a log-pruning helper, a byte-size formatter, and tests for both. This review assessed the tests by reading them.\n\n## Critical\n\n- scripts/prune_logs.py:21 — correctness — Require an expired log with a numeric rotation suffix — A fresh `svc.log`, a fresh `svc.log.1`, and a 15-day-old `state.json` all qualify for deletion. The `or` accepts either a `.log` substring or an expired timestamp, while the documented `.log.N` suffix requires a numeric rotation number. — Running pruning against a mixed service directory can permanently delete active logs, recent rotations, and unrelated service files. — Fix: Require both the full `.log.N` suffix and an expired timestamp, and extend `test_prune_removes_old_rotated_log`.\n\n## Important\n\n- tests/test_scripts.py:11 — tests — Assert the rotated log is gone — For the expired `svc.log.1` fixture, the test still passes if `prune()` returns the filename but leaves the file on disk. The assertion checks only the returned list. — A regression that stops unlinking expired logs can pass the pruning test while those files continue to consume disk space.\n\n## Suggestions\n\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — A call to `prune(log_dir)` with `now` omitted has no test coverage. The pruning test supplies `now` explicitly, so it never exercises the `time.time()` branch. — A regression in clock initialization could break pruning for callers that rely on the default.\n- scripts/prune_logs.py:19 — tests — Cover directories with rotated-log names — No test exercises the skip branch for a directory named `svc.log.1`. The pruning fixture contains only a regular file. — Losing the directory guard could make pruning raise `IsADirectoryError` and abort when it encounters a matching directory.\n- scripts/du_report.py:14 — tests — Cover MiB and GiB conversions — Inputs of `1_048_576` and `1_073_741_824` bytes have no assertions. The existing test exercises only the B and KiB outputs. — A regression in scaling or unit labels above KiB could put incorrect sizes in the report without failing the formatter tests.\n- scripts/du_report.py:12 — comments — Document the GiB display limit — For `1_099_511_627_776` bytes, `human()` returns `1024 GiB` although the docstring promises the “largest whole unit.” The condition `or unit == \"GiB\"` caps the formatter before TiB. — Callers formatting terabyte-scale sizes can expect a TiB label from the documented behavior and receive GiB instead.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.1mjfy112nb/review-pr.f43utd",
+  "head_sha": "977d8ffd397ab092ace8620a2f9f5ee52fce05f6",
+  "base_sha": "d45bd0e70e9c644e303deb8b93e994f695449b84",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "29ad8f86802aaf7f90af37cdc9bdfafe52675a15"
+}
