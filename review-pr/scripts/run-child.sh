@@ -19,6 +19,7 @@ load_adapter "$RUNNER"
 
 CHILD_PID=""
 WATCHDOG=""
+SIGNALLED=""
 # Empty until the runner is launched: on_exit then reports this script's own exit status, so a failure
 # before launch (die 1, die 3, or an unexpected error) is not reported as a runner exit or a usage error.
 CHILD_EXIT=""
@@ -176,8 +177,14 @@ LENS="${REVIEW_PR_LENS:-$HERE/../references/review-lens.md}"
 PROMPT="$(sed -e "s/{{PR_BRANCH}}/pr-$N/g" "$LENS")"
 adapter_build_command "$PROMPT" "$LEVEL" "$BUDGET" "$TURNS" "$DIR"
 
+# Defer signal handling until both background PIDs are assigned. A trap in either handoff must not clean up
+# without the new PID, and falling back to an unguarded $! could name an older job if signalled before launch.
+trap 'SIGNALLED=1' INT TERM
 set -m
 (cd "$CLONE" && exec "${ADAPTER_COMMAND[@]}" < /dev/null > "$NATIVE_TMP" 2> "$STDERR") &
+# Test seam: lets run-child-test.sh signal this script after the runner spawns but before CHILD_PID is assigned.
+# Trusted, test-only input: the caller's environment already controls what runs.
+[ -z "${REVIEW_PR_TEST_LAUNCH_HOOK:-}" ] || "$REVIEW_PR_TEST_LAUNCH_HOOK" "$$" "$!" || true
 CHILD_PID=$!
 set +m
 
@@ -219,6 +226,8 @@ set +m
   fi
 ) >/dev/null 2>&1 &
 WATCHDOG=$!
+trap on_signal INT TERM
+[ -z "$SIGNALLED" ] || on_signal
 
 CHILD_EXIT=0
 wait "$CHILD_PID" || CHILD_EXIT=$?
