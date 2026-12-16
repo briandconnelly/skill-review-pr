@@ -61,16 +61,78 @@ if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
 fi
 
 HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
+
+# On a case-insensitive checkout, a path that isolation writes or removes must not share its letter-case-folded name,
+# or that of any ancestor directory, with a differently spelled path: restoring base `REVIEW.md` would overwrite an
+# unchanged head `review.md` or collide with a head directory `review.md/`, and removing `.claude` would remove
+# `.Claude`. Destinations are the restore targets, the head policy paths, and both adapter removal lists; each is
+# checked against the others and against every head entry, directories included. Folding is ASCII only (tr, byte-wise),
+# matching what the checks above treat as a case variant. Nothing has been removed yet.
+if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
+  {
+    while IFS= read -r -d '' rec; do printf '%s\0' "${rec#*$'\t'}"; done < "$WORK/records"
+    cat "$HEAD_POLICY"
+    for p in "${ADAPTER_POLICY_ROOTS[@]+"${ADAPTER_POLICY_ROOTS[@]}"}" "${ADAPTER_ALWAYS_REMOVE[@]+"${ADAPTER_ALWAYS_REMOVE[@]}"}"; do
+      printf '%s\0' "$p"
+    done
+  } | while IFS= read -r -d '' p; do
+    # Every ancestor directory and the path itself: a case alias at any component lands on the same file.
+    prefix=""
+    while :; do
+      case "$p" in */*) part="${p%%/*}"; p="${p#*/}";; *) part="$p"; p="";; esac
+      prefix="${prefix:+$prefix/}$part"; printf '%s\0' "$prefix"
+      [ -n "$p" ] || break
+    done
+  done > "$WORK/dest"
+  g ls-tree -r -t -z --name-only "$HEAD" > "$WORK/head" || die 1 "cannot list head tree $HEAD"
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/dest" > "$WORK/dest.fold"
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/head" > "$WORK/head.fold"
+  # Each path becomes one record FOLD SEP EXACT SEP KIND (d: isolation writes or removes it; h: a head entry). Sorted
+  # bytewise, records sharing a folded name are adjacent, because SEP sorts below every byte a path may hold, so one
+  # pass finds every group with two spellings, in O(n log n). A path holding SEP or byte 1 is refused, since it could
+  # fake a record boundary.
+  SEP=$'\002'
+  emit_records() { # emit_records EXACT_FILE FOLD_FILE KIND
+    local e f
+    while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+      case "$e" in *"$SEP"*|*$'\001'*) die 1 "a path contains a control byte this case-insensitive checkout cannot compare safely; this review is refused";; esac
+      printf '%s\0' "$f$SEP$e$SEP$3"
+    done 3< "$1" 4< "$2"
+  }
+  { emit_records "$WORK/dest" "$WORK/dest.fold" d; emit_records "$WORK/head" "$WORK/head.fold" h; } > "$WORK/fold.records"
+  LC_ALL=C sort -z -u "$WORK/fold.records" > "$WORK/fold.sorted" || die 1 "cannot sort the case-folded path listing"
+  # Per group: the first spelling, whether another spelling appears, and whether any record is a destination.
+  gfold=""; gexact=""; gdest=0; gother=""; started=0
+  check_group() {
+    [ "$started" = 1 ] && [ -n "$gother" ] && [ "$gdest" = 1 ] || return 0
+    die 1 "the paths $gexact and $gother name the same file on this case-insensitive checkout, and policy isolation writes or removes one of them; this review is refused"
+  }
+  while IFS= read -r -d '' rec; do
+    kind="${rec##*"$SEP"}"; rec="${rec%"$SEP"*}"
+    # FOLD and EXACT have equal length, since folding maps byte to byte.
+    len=$(( (${#rec} - 1) / 2 )); f="${rec:0:len}"; e="${rec:len+1}"
+    if [ "$started" = 0 ] || [ "$f" != "$gfold" ]; then
+      check_group; gfold="$f"; gexact="$e"; gdest=0; gother=""; started=1
+    elif [ "$e" != "$gexact" ]; then
+      gother="$e"
+    fi
+    [ "$kind" != d ] || gdest=1
+  done < "$WORK/fold.sorted"
+  check_group
+fi
+
 # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
 { rm -f "$HEAD_POLICY"; while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done; } < "$HEAD_POLICY"
 if [ "${#ADAPTER_POLICY_ROOTS[@]}" -gt 0 ]; then
   for p in "${ADAPTER_POLICY_ROOTS[@]}"; do rm -rf "${DIR:?}/$p"; done
 fi
 # Restore through a private index so a symlinked policy path receives its target's base blobs; the
-# repository's own index is left as checked out.
+# repository's own index is left as checked out. Attributes come from the base commit, as in the pinned diff (RC12):
+# the private index holds no .gitattributes, so Git would otherwise read the head checkout's, and a head-only rule
+# such as working-tree-encoding would re-encode the base text.
 if [ -s "$WORK/records" ]; then
   GIT_INDEX_FILE="$WORK/index" git -C "$DIR" update-index -z --index-info < "$WORK/records"
-  GIT_INDEX_FILE="$WORK/index" git_wt -C "$DIR" checkout-index -f -a
+  GIT_INDEX_FILE="$WORK/index" git_wt -C "$DIR" --attr-source="$BASE" checkout-index -f -a
 fi
 
 if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then
