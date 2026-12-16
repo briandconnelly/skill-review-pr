@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pre-push command in `AGENTS.md` should be updated to `make check`; as written, it directs contributors to a target this pull request removes.\n\n## Changes\nRenames the Makefile's `test` target to `check` and updates the README's test instructions. Adds a repository layout guide to `AGENTS.md`.\n\n## Critical\n(none)\n\n## Important\n- AGENTS.md:24 — comments — Update the pre-push command to `make check` — Running the instructed `make test` now fails because `Makefile:6` renames the `test` target, leaving this pre-push instruction stale. — Contributors following the repository's only pre-push test instruction cannot run the suite through the documented command.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.065258,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.3M2gOe1qJd/review-pr.pq4tZh",
+  "head_sha": "5b751c2af7a6bc1775f52f8786a79bf3af810687",
+  "base_sha": "2f41d2c01de69633545f8a291e8078d9dd4cdf28",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "81773bafed99664df66f70d209263c0456d093e0"
+}

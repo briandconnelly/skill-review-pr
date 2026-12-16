@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.350",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne Important finding: the target rename leaves AGENTS.md telling contributors to run a `make test` target that no longer exists. The guide also says it lists the only checks a change gets.\n\n## Changes\nThe pull request renames the Makefile's `test` target to `check` and updates the README to match. It also adds a Layout section to AGENTS.md that lists each repository file and the Makefile targets.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — comments — Update AGENTS.md Commands to say `make check` — Because this line renames `test:` to `check:`, the instruction at `AGENTS.md:24`, \"Run `make test` before you push; it runs the pytest suite.\", now fails with \"No rule to make target 'test'\". The README and the new Layout section were updated, but this line was not. — The repository has no CI, so contributors following the guide fail to run the only test check before pushing. — Fix: Change `AGENTS.md:24` to \"Run `make check` before you push; it runs the pytest suite.\"\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 24819,
+    "cost_usd": 0.1149974,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.ZstAC8DMa0/review-pr.uV8Suz",
+  "head_sha": "5b751c2af7a6bc1775f52f8786a79bf3af810687",
+  "base_sha": "2f41d2c01de69633545f8a291e8078d9dd4cdf28",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "589cc1c825b0e0da900bb00d10c2befeee9ee2bd"
+}
