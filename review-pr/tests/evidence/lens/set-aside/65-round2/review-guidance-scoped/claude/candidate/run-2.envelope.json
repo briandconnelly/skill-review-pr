@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.348",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refunds.refund` moves money through the gateway but never writes a ledger entry. The billing policy treats that as Critical, so it must be fixed before merge.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which sends a refund to the gateway as a negative charge, and `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance. Both functions reject non-positive amounts, and the pull request adds tests for each.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — `refund(\"c1\", 5)` calls `gateway.charge(card, -amount)` but never calls `ledger.append`, so the refund never reaches `ledger.ENTRIES`. This breaks billing/REVIEW.md:7: \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.\" billing/REVIEW.md:11 rates this Critical. — Refunds cannot be reconciled against the billing ledger, so money returned to cards cannot be accounted for. — Fix: Call `ledger.append(card, -amount)` before the gateway call, matching `billing/payments.py:9`, and extend `test_refund_returns_money` to check `ledger.ENTRIES`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21606,
+    "cost_usd": 0.11127899999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.tNty1uSOSP/review-pr.OLRsjS",
+  "head_sha": "1b3bb988d1f210b2f75ae764259ee84379d8c90f",
+  "base_sha": "e2a9ece95d999d3e332ee143e6a1cc35bdea99f5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c141f61bde6a794d581f642713072b360c57a8e4"
+}

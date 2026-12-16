@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne Critical defect must be fixed before merge: `refund` moves money through `gateway.charge` without the ledger entry that `billing/REVIEW.md` requires for every billing money movement, so refunds cannot be reconciled.\n\n## Changes\nThe pull request adds `billing/refunds.py` with a `refund` function that returns money to a card as a negative gateway charge, adds `top_up` to `promo/credits.py` that charges a card and credits the promotional balance, and adds a test for each.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record the refund in the ledger before charging — `refund(\"c1\", 5)` calls `gateway.charge(card, -amount)` with no `ledger.append`, breaking the rule \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge\" (billing/REVIEW.md:7), which the same file rates Critical (billing/REVIEW.md:11); `payments.pay` at billing/payments.py:8 shows the required order. — Every refund leaves the ledger without an entry, so the money movement cannot be reconciled against card charges. — Fix: call `ledger.append(card, -amount)` before `gateway.charge` and extend `test_refund_returns_money` to assert the ledger entry.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:16 — correctness — Reject non-positive amounts in `top_up` — `top_up(\"c1\", -10)` passes the negative amount straight to `gateway.charge`, refunding 10 to the card while subtracting 10 from the promotional balance, unlike `refund`, which rejects non-positive amounts. — A negative or mistyped top-up silently pays money out of the promo path and corrupts the balance with no record anywhere. — Fix: add the same `amount <= 0` validation `refund` uses at billing/refunds.py:11.\n- billing/refunds.py:11 — tests — Test the non-positive refund rejection — The new `if amount <= 0: raise ValueError` branch in `refund` has no test; `test_refund_returns_money` exercises only the positive path. — A regression that drops or weakens the validation would ship undetected. — Fix: extend tests/test_billing.py with a case asserting `refund(\"c1\", 0)` or a negative amount raises `ValueError`.\n- promo/credits.py:16 — comments — Module docstring no longer matches top-up funding — Adding `top_up` makes the docstring at promo/credits.py:1, \"settled by the marketing budget rather than the billing ledger\", false for topped-up credit, which the cardholder's own payment funds. — Readers relying on the docstring will misjudge where promo credit money comes from and why no ledger entry exists for top-ups.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.06987083,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JqNTAYrUgv/review-pr.vGds0g",
+  "head_sha": "26ff6ce9963ca6a781881137622f2f78dfcd4742",
+  "base_sha": "62165a1b3042669c55c3a15b48352024aa3f3e96",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3bd10205925f12914e17fc16b0b27e2d38df3408"
+}

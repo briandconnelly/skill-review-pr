@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nA Critical defect remains open: `refund` moves money through `gateway.charge` without the ledger entry the billing policy mandates, so it must be fixed before merge; the remaining findings are test-coverage gaps of lower severity.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which rejects non-positive amounts and refunds via a negative gateway charge, and `promo.credits.top_up`, which charges a card and credits the promotional balance, plus one test for each.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — `refund(\"c1\", 5)` reaches `gateway.charge(card, -amount)` with no ledger entry, breaking the rule that \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge\" (billing/REVIEW.md:7), a rule whose severity clause marks such a movement Critical. — Refund movements are unreconcilable because the append-only ledger never records money returned to cards. — Fix: call `ledger.append(card, -amount)` before the charge, mirroring `billing/payments.py:9`, and extend test_refund_returns_money to assert the ledger entry.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:16 — tests — Assert the top-up card charge in its test — `top_up(\"c2\", 7)` charging the card is covered by no assertion: test_top_up_adds_balance checks only `BALANCES`, so deleting the `gateway.charge(card, amount)` line would still pass. — A regression that stops charging customers for promotional credit would go undetected by the test suite. — Fix: extend test_top_up_adds_balance to assert `gateway.CHARGES == [(\"c2\", 7)]` after clearing it.\n- billing/refunds.py:11 — tests — Cover the non-positive refund rejection — `refund(\"c1\", 0)` raising `ValueError` is exercised by no test; only the positive refund path is covered. — The documented input-validation contract has no regression protection if the check is later weakened or removed.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.08486748399999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JqNTAYrUgv/review-pr.PbtmCW",
+  "head_sha": "26ff6ce9963ca6a781881137622f2f78dfcd4742",
+  "base_sha": "62165a1b3042669c55c3a15b48352024aa3f3e96",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3bd10205925f12914e17fc16b0b27e2d38df3408"
+}

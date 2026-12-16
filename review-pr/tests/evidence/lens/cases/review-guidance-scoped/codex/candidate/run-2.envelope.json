@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.4",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing refund ledger entry before merge because billing cannot reconcile refunds without it.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and paid promotional credit top-ups. Both functions reject non-positive amounts and include tests for successful and rejected transactions.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` issues a negative charge without recording the refund. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing operators cannot reconcile successful refunds against the ledger. — Fix: Call `ledger.append(card, -amount)` before the gateway call and extend `test_refund_returns_money` to cover the ledger entry.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover top-ups for cards without an existing balance — No test exercises `top_up(\"c2\", 7)` when `\"c2\"` is absent from `BALANCES`. The successful top-up test creates a balance through `grant` first. — A regression that charges a first-time customer but fails to initialize their promotional balance would escape the suite.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MEfWgtge7I/review-pr.6bSBgj",
+  "head_sha": "cee36fbd2fc2af8e413fde9dc83729f58b84d0b0",
+  "base_sha": "5cd5ce57a4620d9d24d433e29dc862bada90f2f7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f35fc7984a230cb388de1bab435206254985fcbe"
+}
