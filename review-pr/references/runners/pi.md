@@ -14,7 +14,7 @@ The generic security and result requirements have their only normative definitio
 ## Policy isolation
 
 - PI3: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `.pi/`, `.agents/`, and RC14's standards documents with RC17's includes are reviewer-policy paths restored from the base commit, and subdirectory `REVIEW.md` files are isolated and selected per RC18.
-  For each directory, `AGENTS.override.md` takes precedence over `AGENTS.md`, which takes precedence over `CLAUDE.md`, and the selected file plus RC14's standards documents with RC17's includes are the adapter's passive-context selection, listed in the policy manifest per RC8.
+  For each directory, `AGENTS.override.md` takes precedence over `AGENTS.md`, which takes precedence over `CLAUDE.md`, and the selected file plus RC14's standards documents with RC17's includes and RC18's scoped `REVIEW.md` files are the adapter's passive-context selection, listed in the policy manifest per RC8.
   Upper-case variants such as `AGENTS.MD` and `CLAUDE.MD` are not selected.
 - PI4: `.pi/` is removed after restoration, because it can hold extensions, settings, and prompt commands.
   The child runs with a private agent directory created for the run (`--agent-dir` and `PI_CODING_AGENT_DIR`), which receives copies of only `auth.json` and `models.json` from the reviewer's pi agent directory (`PI_CODING_AGENT_DIR`, else `~/.pi/agent`).

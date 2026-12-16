@@ -47,6 +47,12 @@ got="$( ( load_adapter claude; policy_manifest_json "$F" "$FB" ) | jq -c .scoped
 got="$( ( load_adapter claude; policy_manifest_json "$F" "$FB" "" "$FH" ) | jq -r '.version, (.scoped_policy_files[0] | .applies_to)' | paste -sd, -)"
 [ "$got" = '3,other/' ] || { echo "FAIL: manifest version or applies_to: $got"; FAIL=1; }
 
+# A newline inside a component does not hide a skipped component after it.
+F="$(fixture newline)"; NLD="$F/"$'a\nb'"/tests"; mkdir -p "$NLD"; echo r > "$NLD/REVIEW.md"; echo 0 > "$NLD/f"
+FB="$(commit "$F" base)"; echo 1 > "$NLD/f"; FH="$(commit "$F" head)"
+got="$(scoped claude "$F" "$FB" "$FH")"
+[ -z "$got" ] || { echo "FAIL: newline: skipped tests/REVIEW.md selected: $(printf '%q' "$got")"; FAIL=1; }
+
 # Both sides of a rename select their guidance.
 F="$(fixture rename)"; mkdir -p "$F/a" "$F/b"
 echo A > "$F/a/REVIEW.md"; echo B > "$F/b/REVIEW.md"; echo code > "$F/a/f.py"

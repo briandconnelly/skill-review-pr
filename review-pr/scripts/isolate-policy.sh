@@ -54,19 +54,22 @@ done
 scoped_review_paths "$DIR" "$BASE" "$HEAD" > "$WORK/scoped"
 review_guidance_entries "$DIR" "$BASE" > "$WORK/guide.base"
 review_guidance_entries "$DIR" "$HEAD" > "$WORK/guide.head"
-restore_conflict() { # restore_conflict PATH -> prints why restoring PATH from the base would delete head content
-  local a="$1"
-  case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$1")" in
+restore_conflict() { # restore_conflict PATH -> prints why restoring PATH from the base would delete head content, or nothing;
+  # fails only when a lookup fails, so a conflict is never confused with an inspection error
+  local a="$1" m
+  # Each lookup is status-checked: a failed one must not read as an absent entry.
+  m="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$1")" || die 1 "cannot inspect $1 in $HEAD"
+  case "$m" in
     040000|160000) printf 'the head tree holds %s as a directory or submodule' "$1"; return 0;;
   esac
   while [[ "$a" == */* ]]; do
     a="${a%/*}"
-    case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" in
+    m="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" || die 1 "cannot inspect $a in $HEAD"
+    case "$m" in
       ''|040000) ;;
       *) printf 'the head tree holds %s as a file or symlink' "$a"; return 0;;
     esac
   done
-  return 1
 }
 : > "$WORK/guide.rm"
 while IFS= read -r -d '' rec; do
@@ -78,7 +81,8 @@ while IFS= read -r -d '' rec; do
   case "${rec%% *}" in 100644|100755) ;; *) continue;; esac
   selected=0
   while IFS= read -r -d '' s; do [ "$s" != "$p" ] || { selected=1; break; }; done < "$WORK/scoped"
-  if why="$(restore_conflict "$p")"; then
+  why="$(restore_conflict "$p")" || exit 1
+  if [ -n "$why" ]; then
     [ "$selected" = 0 ] || die 1 "$p applies to this pull request, but $why; restoring it would delete head content (RC18), so this review is refused"
     continue
   fi

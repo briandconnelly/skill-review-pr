@@ -372,10 +372,10 @@ review_guidance_entries() {
 
 # review_skipped_dir DIR -> success when DIR is under ADAPTER_ALWAYS_REMOVE or ADAPTER_POLICY_ROOTS or has a REVIEW_SKIP_DIRS component (RC18).
 review_skipped_dir() {
-  local part r LC_ALL=C
-  local -a comps=()
-  IFS=/ read -r -a comps <<<"$1"
-  for part in "${comps[@]}"; do
+  local part rest="$1/" r LC_ALL=C
+  # Parameter expansion, not `read`, so a component holding a newline is split like any other.
+  while [ -n "$rest" ]; do
+    part="${rest%%/*}"; rest="${rest#*/}"
     for r in "${REVIEW_SKIP_DIRS[@]}"; do [ "$part" != "$r" ] || return 0; done
   done
   # The adapter's own isolation owns these trees: it removes them and restores only its policy paths.
