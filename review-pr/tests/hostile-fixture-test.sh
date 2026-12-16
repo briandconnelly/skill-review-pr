@@ -69,7 +69,7 @@ if ! changes="$("$SRC/isolate-policy.sh" claude "$LOCK" "$BASE" "$HEAD")"; then
 fi
 write_policy_manifest "$LOCK" "$BASE" "$S/policy-manifest.json"
 manifest="$(cat "$S/policy-manifest.json")"
-manifest_want='{"version":2,"policy_files":["CLAUDE.md","alias/AGENTS.md","sub/CLAUDE.md","twin/AGENTS.md"],"skills":[{"path":".claude/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Project review skill sentinel ZEBRA-3310"}]}'
+manifest_want='{"version":3,"policy_files":["CLAUDE.md","alias/AGENTS.md","sub/CLAUDE.md","twin/AGENTS.md"],"skills":[{"path":".claude/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Project review skill sentinel ZEBRA-3310"}],"scoped_policy_files":[]}'
 [ "$manifest" = "$manifest_want" ] \
   || { echo "FAIL: generated policy manifest is wrong: $manifest"; FAIL=1; }
 if ! ans="$(locked_probe "$LOCK")"; then

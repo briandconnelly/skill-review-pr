@@ -352,6 +352,77 @@ review_include_paths() {
   done; } < "$blob"
 }
 
+# Directory names under which a subdirectory REVIEW.md is never selected (RC18); matched as whole path components,
+# case-sensitively. Changes under them are still reviewed, under any guidance from a directory above them.
+REVIEW_SKIP_DIRS=(test tests __tests__ spec vendor third_party node_modules generated)
+
+# review_guidance_entries DIR TREEISH -> NUL-separated `MODE TYPE OID<TAB>PATH` records of every entry of TREEISH below
+# the root whose last component is REVIEW.md, whatever its mode (RC18). Directories are listed too, so a tree or
+# submodule named REVIEW.md is seen rather than walked past.
+review_guidance_entries() {
+  local listing entry LC_ALL=C
+  listing="$(mktemp "${TMPDIR:-/tmp}/review-pr-tree.XXXXXX")" || die 1 "cannot create a temporary file"
+  git -C "$1" ls-tree -r -t -z --format='%(objectmode) %(objecttype) %(objectname)%x09%(path)' "$2" > "$listing" \
+    || { rm -f "$listing"; die 1 "cannot list tree $2"; }
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  { rm -f "$listing"; while IFS= read -r -d '' entry; do
+      case "${entry#*$'\t'}" in */REVIEW.md) printf '%s\0' "$entry" || return 1;; esac
+    done; } < "$listing" || return 1
+}
+
+# review_skipped_dir DIR -> success when DIR is under ADAPTER_ALWAYS_REMOVE or ADAPTER_POLICY_ROOTS or has a REVIEW_SKIP_DIRS component (RC18).
+review_skipped_dir() {
+  local part r LC_ALL=C
+  local -a comps=()
+  IFS=/ read -r -a comps <<<"$1"
+  for part in "${comps[@]}"; do
+    for r in "${REVIEW_SKIP_DIRS[@]}"; do [ "$part" != "$r" ] || return 0; done
+  done
+  # The adapter's own isolation owns these trees: it removes them and restores only its policy paths.
+  for r in "${ADAPTER_ALWAYS_REMOVE[@]+"${ADAPTER_ALWAYS_REMOVE[@]}"}" "${ADAPTER_POLICY_ROOTS[@]+"${ADAPTER_POLICY_ROOTS[@]}"}"; do
+    case "$1" in "$r"|"$r"/*) return 0;; esac
+  done
+  return 1
+}
+
+# scoped_review_paths DIR BASE HEAD -> NUL-separated paths of the subdirectory REVIEW.md files that apply to the pull
+# request (RC18): `D/REVIEW.md` in the BASE tree, where D is not skipped and some path the pull request changes,
+# from the merge base to HEAD with renames split into deletion and addition, lies under D. The set of files comes from
+# the base tree alone; the pull request decides only which of them apply. Dies, before anything is restored, when a
+# selected entry is not a regular file in the base tree, or when the selection exceeds 8 files or 150,000 bytes:
+# truncating would let the pull request choose which guidance is dropped.
+scoped_review_paths() {
+  local dir="$1" base="$2" head="$3" mb work entry mode oid p d q n=0 total=0 size LC_ALL=C
+  local -a changed=()
+  mb="$(git -C "$dir" merge-base "$base" "$head")" || die 1 "no merge base for $base and $head"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-scoped.XXXXXX")" || die 1 "cannot create a temporary directory"
+  ( review_guidance_entries "$dir" "$base" ) > "$work/cand" || { rm -rf "$work"; die 1 "cannot list REVIEW.md files in $base"; }
+  # Without candidates the diff is not needed.
+  [ -s "$work/cand" ] || { rm -rf "$work"; return 0; }
+  git -C "$dir" diff -z --name-only --no-renames "$mb" "$head" > "$work/changed" \
+    || { rm -rf "$work"; die 1 "git diff failed listing changed paths from merge base $mb to $head"; }
+  while IFS= read -r -d '' p; do changed+=("$p"); done < "$work/changed"
+  while IFS= read -r -d '' entry; do
+    p="${entry#*$'\t'}"; d="${p%/REVIEW.md}"
+    review_skipped_dir "$d" && continue
+    for q in "${changed[@]+"${changed[@]}"}"; do
+      [[ "$q" == "$d/"* ]] || continue
+      mode="${entry%% *}"; oid="${entry%%$'\t'*}"; oid="${oid##* }"
+      case "$mode" in
+        100644|100755) ;;
+        *) rm -rf "$work"; die 1 "the pull request changes files under $d, whose $p in the base tree is not a regular file (mode $mode); review guidance must be a regular file (RC18), so this review is refused";;
+      esac
+      size="$(git -C "$dir" cat-file -s "$oid")" || { rm -rf "$work"; die 1 "cannot read $p in $base"; }
+      n=$((n + 1)); total=$((total + size))
+      [ "$n" -le 8 ] || { rm -rf "$work"; die 1 "more than 8 subdirectory REVIEW.md files apply to this pull request; this review is refused (RC18)"; }
+      [ "$total" -le 150000 ] || { rm -rf "$work"; die 1 "the subdirectory REVIEW.md files that apply to this pull request exceed 150000 bytes; this review is refused (RC18)"; }
+      printf '%s\0' "$p" || { rm -rf "$work"; return 1; }
+      break
+    done
+  done < "$work/cand"
+  rm -rf "$work"
+}
+
 # policy_index DIR TREEISH [LINKS_FILE] -> NUL-separated `git update-index -z --index-info` records of TREEISH's
 # policy, from one walk of TREEISH. Each policy symlink is replaced by its target's blobs placed under the link
 # path, so restored policy is base content wherever the link pointed; LINKS_FILE, when given, receives the
@@ -617,8 +688,11 @@ skill_frontmatter_json() {
     2>/dev/null
 }
 
-# policy_manifest_json DIR TREEISH -> the policy-manifest.json object (RC8): {"version": 2, "policy_files": [...],
-# "skills": [{"path", "name", "description"}, ...]}, both lists sorted by path. A selected skill whose frontmatter
+# policy_manifest_json DIR TREEISH [FALLBACK_FILE] [HEAD] -> the policy-manifest.json object (RC8): {"version": 3,
+# "policy_files": [...], "skills": [{"path", "name", "description"}, ...], "scoped_policy_files": [{"path", "applies_to"}, ...]},
+# each list sorted by path. scoped_policy_files holds the subdirectory REVIEW.md files scoped_review_paths selects for
+# the pull request at HEAD (RC18), and is empty without HEAD; a file already listed in policy_files or skills applies
+# everywhere, so it is not listed again with a narrower scope. A selected skill whose frontmatter
 # skill_frontmatter_json cannot read is listed in policy_files, so its body stays a mandatory read.
 # FALLBACK_FILE, when given, receives how many skills were listed in policy_files because their frontmatter could not
 # be read. Paths never leave JSON: each skill is addressed by its index, so no shell decoding can alter one.
@@ -626,6 +700,11 @@ policy_manifest_json() {
   local selection i oid meta fallback=0 work
   selection="$(policy_selection_json "$1" "$2")" || exit "$?"
   work="$(mktemp -d "${TMPDIR:-/tmp}/review-pr-manifest.XXXXXX")" || die 1 "cannot create a temporary directory"
+  : > "$work/scoped" || { rm -rf "$work"; return 1; }
+  if [ -n "${4:-}" ]; then
+    ( scoped_review_paths "$1" "$2" "$4" ) > "$work/scoped" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
+  fi
+  ( nul_paths_json < "$work/scoped" ) > "$work/scoped.json" || { rm -rf "$work"; die 1 "cannot write the scoped policy listing"; }
   # Metadata accumulates one object per line in a file read with --slurpfile: passing it as an argument would hit
   # Linux's per-argument limit (MAX_ARG_STRLEN, 128 KiB) well inside REVIEW_PR_MAX_SKILL_INDEX's default.
   if ! jq -r 'to_entries[] | select(.value.mandatory == false) | "\(.key)\t\(.value.oid)"' <<<"$selection" > "$work/pairs" \
@@ -640,26 +719,29 @@ policy_manifest_json() {
     fi
   done < "$work/pairs"
   if [ -n "${3:-}" ] && ! printf '%s\n' "$fallback" > "$3"; then rm -rf "$work"; return 1; fi
-  jq -c --slurpfile m "$work/metas" '
+  jq -c --slurpfile m "$work/metas" --slurpfile scoped "$work/scoped.json" '
     ($m | from_entries) as $metas
+    | (map(.path)) as $global
     | to_entries
-    | {version: 2,
+    | {version: 3,
        policy_files: ([.[] | select($metas[.key | tostring] == null) | .value.path] | sort),
-       skills: ([.[] | select($metas[.key | tostring] != null) | {path: .value.path} + $metas[.key | tostring]] | sort_by(.path))}
+       skills: ([.[] | select($metas[.key | tostring] != null) | {path: .value.path} + $metas[.key | tostring]] | sort_by(.path)),
+       scoped_policy_files: ([$scoped[0][] | . as $p | select($global | index([$p]) | not)
+                              | {path: ., applies_to: (.[:-("/REVIEW.md" | length)] + "/")}] | sort_by(.path))}
   ' <<<"$selection" || { rm -rf "$work"; return 1; }
   rm -rf "$work"
 }
 
-# write_policy_manifest DIR TREEISH OUTPUT -> writes the manifest and enforces RC9's bounds, so checkout-pr.sh and the
-# lens collector prepare the same artifact.
+# write_policy_manifest DIR TREEISH OUTPUT [HEAD] -> writes the manifest and enforces RC9's bounds, so checkout-pr.sh and
+# the lens collector prepare the same artifact. HEAD, the pinned pull-request head, selects subdirectory REVIEW.md files (RC18).
 write_policy_manifest() {
   local manifest max_files="${REVIEW_PR_MAX_POLICY_FILES:-40}" max_skills="${REVIEW_PR_MAX_SKILL_INDEX:-200}" n_files n_skills n_fallback fallback_file
   [[ "$max_files" =~ ^[0-9]+$ ]] || die 2 "REVIEW_PR_MAX_POLICY_FILES must be a non-negative integer, got '$max_files'"
   [[ "$max_skills" =~ ^[0-9]+$ ]] || die 2 "REVIEW_PR_MAX_SKILL_INDEX must be a non-negative integer, got '$max_skills'"
   fallback_file="$(mktemp "${TMPDIR:-/tmp}/review-pr-fallback.XXXXXX")" || die 1 "cannot create a temporary file"
-  manifest="$(policy_manifest_json "$1" "$2" "$fallback_file")" || { rm -f "$fallback_file"; exit 1; }
+  manifest="$(policy_manifest_json "$1" "$2" "$fallback_file" "${4:-}")" || { rm -f "$fallback_file"; exit 1; }
   n_fallback="$(cat "$fallback_file")"; rm -f "$fallback_file"
-  n_files="$(jq '.policy_files | length' <<<"$manifest")"
+  n_files="$(jq '(.policy_files | length) + (.scoped_policy_files | length)' <<<"$manifest")"
   n_skills="$(jq '.skills | length' <<<"$manifest")"
   [ "$n_files" -le "$max_files" ] \
     || die 1 "base policy manifest has $n_files files, exceeding REVIEW_PR_MAX_POLICY_FILES=$max_files ($n_fallback of them skills whose frontmatter could not be read)"

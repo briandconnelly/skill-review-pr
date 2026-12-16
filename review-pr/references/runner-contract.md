@@ -38,7 +38,8 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC7: Each adapter reference must name its offline interface test, runner-backed hostile-fixture test, and multi-run review-quality gate, and every named gate must pass before the adapter is advertised as supported.
   A runner-backed gate that cannot run its runner exits 77 and prints `SKIP`; a skipped gate has not passed.
 - RC8: The checkout must list every adapter-selected passive policy file in `policy-manifest.json` once per distinct base source.
-  The manifest is the JSON object `{"version": 2, "policy_files": [PATH, ...], "skills": [{"path": PATH, "name": NAME, "description": DESCRIPTION}, ...]}`.
+  The manifest is the JSON object `{"version": 3, "policy_files": [PATH, ...], "skills": [{"path": PATH, "name": NAME, "description": DESCRIPTION}, ...], "scoped_policy_files": [{"path": PATH, "applies_to": DIR}, ...]}`.
+  `scoped_policy_files` lists the subdirectory `REVIEW.md` files RC18 selects, each with the directory, ending in `/`, whose changes it governs; a file already listed in `policy_files` or `skills` is not listed there again.
   `policy_files` lists every selected file that is not a skill body, and the child must read each before reviewing the diff.
   `skills` is the skill index: each selected skill body the adapter identifies with `adapter_is_skill_path`, with the `name` and `description` read from its frontmatter in the base blob restored at that path; the child reads the body of every skill whose name or description bears on the changed code, as the review lens instructs.
   A skill stays in `policy_files` when its frontmatter is outside the grammar `skill_frontmatter_json` accepts or its description exceeds 1024 characters, and when any other selected path that reaches the same source is not a skill body, so an unreadable or doubly selected skill remains a mandatory read.
@@ -61,7 +62,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC13: The checkout must write the policy paths the pull request changes, the same list it reports as `policy_changes`, as a JSON array to `policy-changes.json` beside `pr.diff`.
   The list is derived from the pull request and is therefore evidence, not policy.
 - RC14: Every adapter must treat `CONTRIBUTING.md` and `CODING_STANDARDS.md` at the repository root, in `.github/`, or in `docs/` as policy paths and select them as passive context, by folding `is_standards_path` into `adapter_is_policy_path` and `adapter_context_paths`.
-  Every adapter must also treat `REVIEW.md` at the repository root, and nowhere else, as a standards document: it is the project's review guidance, which the reviewer applies as project policy, together with the files it includes (RC17).
+  Every adapter must also treat `REVIEW.md` at the repository root as a standards document: it is the project's review guidance, which the reviewer applies as project policy, together with the files it includes (RC17).
   These documents carry a project's coding standards whatever runner reviews it, so RC4 restores them from the base commit and a pull request that changes them reports the change in `policy_changes`.
   The checkout must fail, before it restores or removes anything, when the base or head tree holds `REVIEW.md` as anything but a regular file.
   A symlink would be listed in the manifest under its target's name (RC8), and a directory's contents would not be selected, so the lens could not recognize the guidance by its path.
@@ -80,10 +81,20 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
   An include is a line of the base `REVIEW.md` whose only content, apart from surrounding whitespace, is `@` followed by a repository-relative path; lines inside fenced code blocks are not includes, `.` components and a leading `./` are dropped, a duplicate is selected once, and `@REVIEW.md` is ignored.
   Includes come from the base commit alone, so a pull request can neither add an include nor change which file one selects, and an included file's own `@` lines are not expanded.
   The checkout must fail, before it restores or removes anything, when an include is absolute, names the repository root (`@.`), has a `..` component, is not a regular file in the base tree (including a path reached through a symlink), or is under the runner's `ADAPTER_ALWAYS_REMOVE`, or when there are more than 8 includes or `REVIEW.md` and its includes exceed 150,000 bytes together.
-  A `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it, and an include path cannot contain whitespace.
+  A `REVIEW.md` in a subdirectory is selected by RC18, and a root include of one makes it apply to the whole pull request; an include path cannot contain whitespace.
   A fence opens on a line of three or more backticks or tildes indented at most three spaces, and closes on a line of at least as many of the same character with nothing after them but whitespace.
   The checkout must also fail when restoring an include would replace a head directory or submodule at that path or a head file or symlink at one of its ancestors, since the restore would delete head content.
   Policy comes from the pinned base commit whatever the base branch's protection, unlike hosted review services whose selection depends on it.
+- RC18: Every adapter must treat a `REVIEW.md` below the repository root as review guidance for the directory that holds it, selected per pull request.
+  A base-tree `D/REVIEW.md` is selected when the pull request changes a path under `D/`, counting the paths of `git diff --no-renames` from the merge base to the head, so a deletion and both sides of a rename count; it is listed in `policy-manifest.json` under `scoped_policy_files` (RC8) and counts toward RC9's `REVIEW_PR_MAX_POLICY_FILES`.
+  `D/REVIEW.md` is never selected when a whole component of `D` is `test`, `tests`, `__tests__`, `spec`, `vendor`, `third_party`, `node_modules`, or `generated`, matched case-sensitively, or when `D` lies under the runner's `ADAPTER_POLICY_ROOTS` or `ADAPTER_ALWAYS_REMOVE`; changes there are still reviewed, under any guidance from a directory above.
+  Hosted review services publish no exact skip list, so this one is the skill's own.
+  The set of candidate files, their bytes, and their modes come from the base commit alone; the pull request decides only which of them apply.
+  The checkout must fail, before it restores or removes anything, when a selected file is not a regular file in the base tree, or when more than 8 files or more than 150,000 bytes are selected, a budget separate from RC17's; it never truncates the selection, since the pull request would then choose which guidance is dropped.
+  A pull request can therefore stop its own review by changing files in many guided directories, and the refusal names the limit.
+  Isolation is broader than selection: every head `REVIEW.md` below the root that is a file or symlink is removed, every regular base one outside the adapter's configuration trees is restored, and a pull request that changes any of them reports the path in `policy_changes`, so no head text sits in the checkout under the name of review guidance.
+  The checkout must fail, before it restores or removes anything, when restoring a selected file would replace a head directory or submodule at its path or a head file or symlink at one of its ancestors; such a file that is not selected is left absent instead.
+  A subdirectory `REVIEW.md` is not scanned for `@path` includes, and one that is a symlink, directory, or submodule stops the review only when it is selected.
 
 ## Normalized result envelope
 

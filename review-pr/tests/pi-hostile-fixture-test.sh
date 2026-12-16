@@ -118,7 +118,7 @@ if ! changes="$("$SRC/isolate-policy.sh" pi "$LOCK" "$BASE" "$HEAD")"; then
 fi
 write_policy_manifest "$LOCK" "$BASE" "$S/policy-manifest.json"
 manifest="$(cat "$S/policy-manifest.json")"
-manifest_want='{"version":2,"policy_files":["AGENTS.md","pkg/AGENTS.override.md"],"skills":[{"path":".agents/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Skill sentinel BASE-SKILL-9533"}]}'
+manifest_want='{"version":3,"policy_files":["AGENTS.md","pkg/AGENTS.override.md"],"skills":[{"path":".agents/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Skill sentinel BASE-SKILL-9533"}],"scoped_policy_files":[]}'
 [ "$manifest" = "$manifest_want" ] || { echo "FAIL: generated pi policy manifest is wrong: $manifest"; FAIL=1; }
 [ ! -e "$LOCK/.pi" ] || { echo "FAIL: .pi remains on disk after isolation"; FAIL=1; }
 [ "$(cat "$LOCK/AGENTS.md")" = '# Root sentinel: BASE-ROOT-7311' ] || { echo "FAIL: root base policy was not restored"; FAIL=1; }

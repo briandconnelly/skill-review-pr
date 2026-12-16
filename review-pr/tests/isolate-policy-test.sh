@@ -389,7 +389,7 @@ git -C "$fixture" checkout -q --detach "$head"
 "$SRC/isolate-policy.sh" claude "$fixture" "$base" "$head" > /dev/null || { echo "FAIL: skill-index fixture isolation failed"; FAIL=1; }
 rc=0; write_policy_manifest "$fixture" "$base" "$S/skill-index.json" || rc=$?
 manifest="$(cat "$S/skill-index.json" 2>/dev/null || true)"
-manifest_want='{"version":2,"policy_files":[".claude/skills/bad/SKILL.md","AGENTS.md"],"skills":[{"path":".claude/skills/good/SKILL.md","name":"good","description":"Use when testing BASE-DESC-41."}]}'
+manifest_want='{"version":3,"policy_files":[".claude/skills/bad/SKILL.md","AGENTS.md"],"skills":[{"path":".claude/skills/good/SKILL.md","name":"good","description":"Use when testing BASE-DESC-41."}],"scoped_policy_files":[]}'
 [ "$rc" = 0 ] && [ "$manifest" = "$manifest_want" ] || { echo "FAIL: skill-index manifest (exit $rc)=$manifest"; FAIL=1; }
 # Known positive: the head commit's copy carries a different description, so the base one above is not a coincidence.
 grep -qF 'HEAD-DESC-99' < <(git -C "$fixture" show "$head:.agents/skills/good/SKILL.md") \
@@ -406,7 +406,7 @@ fi
 # Codex indexes its own .agents/skills the same way.
 load_adapter codex
 rc=0; manifest="$(policy_manifest_json "$fixture" "$base")" || rc=$?
-manifest_want='{"version":2,"policy_files":[".agents/skills/bad/SKILL.md","AGENTS.md"],"skills":[{"path":".agents/skills/good/SKILL.md","name":"good","description":"Use when testing BASE-DESC-41."}]}'
+manifest_want='{"version":3,"policy_files":[".agents/skills/bad/SKILL.md","AGENTS.md"],"skills":[{"path":".agents/skills/good/SKILL.md","name":"good","description":"Use when testing BASE-DESC-41."}],"scoped_policy_files":[]}'
 [ "$rc" = 0 ] && [ "$manifest" = "$manifest_want" ] || { echo "FAIL: codex skill-index manifest (exit $rc)=$manifest"; FAIL=1; }
 load_adapter claude
 
@@ -653,7 +653,7 @@ review_case base-dir dir file 1
 review_case head-dir file dir 1
 review_case base-sub sub file 1
 review_case head-sub file sub 1
-# Only the root file is review guidance; the same name elsewhere is ordinary content.
+# A non-root REVIEW.md is isolated like guidance (RC18): head text is set aside, base text restored, the change reported.
 fx="$S/review-lookalike"; mkdir -p "$fx/docs" "$fx/.github" "$fx/sub"
 git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
 for p in docs .github sub; do echo base > "$fx/$p/REVIEW.md"; done
@@ -663,8 +663,8 @@ git -C "$fx" add -A; git -C "$fx" commit -qm head; head="$(git -C "$fx" rev-pars
 for runner in claude codex pi; do
   git -C "$fx" checkout -q -f --detach "$head"
   out="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$base" "$head")"
-  [ "$out" = '[]' ] || { echo "FAIL: review-lookalike/$runner: non-root REVIEW.md reported as policy: $out"; FAIL=1; }
-  [ "$(cat "$fx/docs/REVIEW.md")" = head ] || { echo "FAIL: review-lookalike/$runner: docs/REVIEW.md restored"; FAIL=1; }
+  [ "$out" = '[".github/REVIEW.md","docs/REVIEW.md","sub/REVIEW.md"]' ] || { echo "FAIL: review-lookalike/$runner: policy_changes $out"; FAIL=1; }
+  [ "$(cat "$fx/docs/REVIEW.md")" = base ] || { echo "FAIL: review-lookalike/$runner: docs/REVIEW.md kept head text"; FAIL=1; }
 done
 # A renamed REVIEW.md reports the old path, so moving guidance out of policy is visible.
 fx="$S/review-rename"; mkdir -p "$fx"
