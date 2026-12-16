@@ -805,5 +805,13 @@ fold_setup_shared() {
 }
 fold_case shared "" -
 
+# A head path holding a delimiter byte of the comparison table is refused rather than compared.
+fx="$S/fold-sep"; mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+echo 'base review' > "$fx/REVIEW.md"; git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+printf x > "$fx/a"$'\001'"b"; git -C "$fx" add -A; git -C "$fx" commit -qm head; h="$(git -C "$fx" rev-parse HEAD)"
+git -C "$fx" config core.ignorecase true
+rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
+{ [ "$rc" = 1 ] && grep -qF 'control byte' <<<"$err"; } || { echo "FAIL: fold-sep exit $rc: $err"; FAIL=1; }
+
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

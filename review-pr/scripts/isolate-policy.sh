@@ -86,7 +86,10 @@ if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
     done
   done > "$WORK/dest"
   LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/dest" > "$WORK/dest.fold"
+  # The lookup table delimits entries with bytes 1 and 2, so a path holding either could fake a boundary: refuse it.
+  sep_guard() { case "$1" in *"$SEP"*|*"$SEP2"*) die 1 "a path contains a control byte this case-insensitive checkout cannot compare safely; this review is refused";; esac; }
   while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+    sep_guard "$e"
     if [[ "$FOLDED" == *"$SEP$f$SEP2$e$SEP"* ]]; then continue; fi
     if [[ "$FOLDED" == *"$SEP$f$SEP2"* ]]; then
       die 1 "isolation would write or remove both $e and a differently cased path that names the same file on this case-insensitive checkout, so this review is refused"
@@ -96,6 +99,7 @@ if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
   g ls-tree -r -t -z --name-only "$HEAD" > "$WORK/head" || die 1 "cannot list head tree $HEAD"
   LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/head" > "$WORK/head.fold"
   while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+    sep_guard "$e"
     if [[ "$FOLDED" == *"$SEP$f$SEP2"* && "$FOLDED" != *"$SEP$f$SEP2$e$SEP"* ]]; then
       die 1 "the head tree has $e, which this case-insensitive checkout would open as a differently cased path that policy isolation writes or removes; it would be overwritten or escape isolation, so this review is refused"
     fi

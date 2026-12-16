@@ -31,6 +31,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
   A changed path already reported as a policy change, such as the target of a base policy symlink, is exempt from that check, so a target whose name is a case variant of a policy name keeps its head text on such a checkout.
   On such a checkout, isolation is also refused before anything is removed or restored when a path it writes or removes (a restored base path, a head policy path, or an entry of `ADAPTER_POLICY_ROOTS` or `ADAPTER_ALWAYS_REMOVE`), or any ancestor directory of one, has the same name as another such path or as any head-tree entry once ASCII letter case is folded, but is spelled differently.
   This covers an unchanged head `review.md` when the base branch adds `REVIEW.md`, and a head directory such as `review.md/` or `Docs/`.
+  Folding covers ASCII letters only, so a non-ASCII case or normalization variant that the filesystem treats as equal is not detected; a path holding byte 0x01 or 0x02 is refused, since the comparison cannot represent it.
   Restoration takes Git attributes from the base commit, as the pinned diff does (RC12), so a head-only `.gitattributes` rule cannot convert a restored file.
 - RC5: The adapter must reject an unsupported review level rather than silently changing its meaning.
 - RC6: The adapter must normalize native output into the result envelope before the calling session reads it.
