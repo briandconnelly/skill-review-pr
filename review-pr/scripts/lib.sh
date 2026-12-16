@@ -120,23 +120,35 @@ tree_listing() {
   printf '%s\n' "$listing"
 }
 
-# is_standards_path PATH -> success for a runner-neutral coding-standards document (RC14) at the root, `.github/`,
-# or `docs/`, the locations GitHub recognizes for contributing guidelines. Adapters fold it into their policy paths.
+# is_standards_path PATH -> success for a runner-neutral standards document (RC14): a coding-standards document at the
+# root, `.github/`, or `docs/`, the locations GitHub recognizes for contributing guidelines, or the review guidance
+# file `REVIEW.md` at the root alone. Adapters fold it into their policy paths.
 is_standards_path() {
   local LC_ALL=C
-  [[ "$1" =~ ^(\.github/|docs/)?(CONTRIBUTING|CODING_STANDARDS)\.md$ ]]
+  [[ "$1" =~ ^(\.github/|docs/)?(CONTRIBUTING|CODING_STANDARDS)\.md$|^REVIEW\.md$ ]]
 }
 
-# refuse_standards_alias DIR TREEISH LABEL -> dies when TREEISH has a symlink or submodule at exactly `docs` or `.github`.
+# refuse_standards_alias DIR TREEISH LABEL -> dies when TREEISH has a symlink or submodule at exactly `docs` or `.github`,
+# or anything but a regular file at `REVIEW.md`.
 # is_standards_path matches literal paths, so a standards document reached through such an alias would escape
 # isolation and RC14's reporting. The alias is refused, not resolved: resolving it would restore the whole aliased
 # directory and report every edit under it as policy. Callers run it before anything is removed or restored.
+# REVIEW.md must be a regular file because the review lens identifies review guidance by that manifest path: a link
+# would be listed under its target's name (RC8), and a directory's contents would not be selected at all.
 refuse_standards_alias() {
   local modes line mode path
-  modes="$(git -C "$1" --literal-pathspecs ls-tree --format='%(objectmode) %(path)' "$2" -- docs .github)" \
-    || die 1 "cannot inspect $3 tree $2 for docs and .github"
+  modes="$(git -C "$1" --literal-pathspecs ls-tree --format='%(objectmode) %(path)' "$2" -- docs .github REVIEW.md)" \
+    || die 1 "cannot inspect $3 tree $2 for docs, .github and REVIEW.md"
   while IFS= read -r line; do
+    [ -n "$line" ] || continue
     mode="${line%% *}"; path="${line#* }"
+    if [ "$path" = REVIEW.md ]; then
+      case "$mode" in
+        100644|100755) ;;
+        *) die 1 "the $3 tree has $path as something other than a regular file (mode $mode); review guidance must be a regular file (RC14), so this review is refused";;
+      esac
+      continue
+    fi
     case "$mode" in
       120000|160000) die 1 "the $3 tree has a symlink or submodule at $path; a standards document behind it would escape policy isolation (RC14), so this review is refused";;
     esac
