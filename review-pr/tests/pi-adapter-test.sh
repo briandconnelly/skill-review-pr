@@ -20,6 +20,8 @@ write_fake_pi() { # write_fake_pi VERSION
 case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
+    [ -z "\${FAKE_LIST_STDERR:-}" ] || printf '%s' "\$FAKE_LIST_STDERR" >&2
+    [ -z "\${FAKE_LIST_STDERR_FILE:-}" ] || cat "\$FAKE_LIST_STDERR_FILE" >&2
     [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep "\${FAKE_LIST_HANG_SECS:-30}"
     # A hung credential helper: a child process the listing waits on.
     if [ -n "\${FAKE_LIST_HELPER:-}" ]; then sleep 348 & wait; fi
@@ -131,9 +133,9 @@ rc=0; (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p high 1 1 "$S/ev")
 
 # PI6: the model listing has its own limit, and a refused model leaves no copied credentials behind.
 rc=0
-(FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
-[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a stalled model listing left the copied credentials"; FAIL=1; }
+(FAKE_LIST_HANG=1 FAKE_LIST_STDERR='credential helper timed out' REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' did not finish within 1s: credential helper timed out" "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
+[ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a stalled model listing left private files"; FAIL=1; }
 # Regression: a listing that ignores TERM is killed, so the preflight still ends within its limit plus the grace.
 start=$SECONDS; rc=0
 (FAKE_LIST_TERM_IGNORER=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
@@ -144,9 +146,36 @@ sleep 0.3
 if pgrep -f 'sleep 348' > /dev/null; then echo "FAIL: a timed-out listing left its child process running"; FAIL=1; pkill -f 'sleep 348' || true; fi
 # Regression: a listing that prints the model and then fails is a failed preflight.
 rc=0
-(FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'failed with exit status 1' "$S/listfail.err"; } || { echo "FAIL: a failed model listing was accepted (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
-[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a failed model listing left the copied credentials"; FAIL=1; }
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR='provider configuration is invalid' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1: provider configuration is invalid" "$S/listfail.err"; } || { echo "FAIL: a failed model listing hid its diagnostic (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
+[ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a failed model listing left private files"; FAIL=1; }
+# Empty stderr preserves the original error, without an empty diagnostic suffix.
+rc=0
+(FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail-empty.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1" "$S/listfail-empty.err"; } || { echo "FAIL: empty listing stderr changed the clean error (rc=$rc): $(cat "$S/listfail-empty.err")"; FAIL=1; }
+# Oversized, multiline diagnostics become one bounded line with no control characters.
+{
+  printf 'first line\nsecond\003line\t'
+  head -c 2000 /dev/zero | tr '\0' x
+  printf '\n'
+} > "$S/noisy-list.stderr"
+rc=0
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR_FILE="$S/noisy-list.stderr" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/noisy-list.err" || rc=$?
+{ [ "$rc" = 3 ] && [ "$(wc -l < "$S/noisy-list.err" | tr -d ' ')" = 1 ] && [ "$(wc -c < "$S/noisy-list.err")" -le 512 ] \
+  && grep -qF "failed with exit status 1: first line second line xxx" "$S/noisy-list.err"; } \
+  || { echo "FAIL: listing stderr was not bounded and sanitized: $(cat "$S/noisy-list.err")"; FAIL=1; }
+if LC_ALL=C grep -q '[[:cntrl:]]' "$S/noisy-list.err"; then echo "FAIL: listing stderr retained a control character"; FAIL=1; fi
+# Obvious inline credentials are redacted while the listing error remains readable.
+rc=0
+fake_bearer="secret-token-123"
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR="Authorization: Bearer ${fake_bearer} \"apiKey\":\"sk-test-secret\" token=token-secret password=pass-secret" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/secret-list.err" || rc=$?
+[ "$rc" = 3 ] || { echo "FAIL: secret-stderr listing exited $rc"; FAIL=1; }
+{ grep -qF 'failed with exit status 1:' "$S/secret-list.err" && grep -qF '[REDACTED]' "$S/secret-list.err"; } \
+  || { echo "FAIL: redaction hid the listing error: $(cat "$S/secret-list.err")"; FAIL=1; }
+for secret in secret-token-123 sk-test-secret token-secret pass-secret; do
+  grep -qF "$secret" "$S/secret-list.err" && { echo "FAIL: listing diagnostic leaked $secret"; FAIL=1; }
+done
+[ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: listing stderr file was not cleaned up"; FAIL=1; }
 (REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
 
@@ -162,8 +191,8 @@ jq -n --arg d "$JOB" '{dir:$d, runner:"pi", base_sha:"b", head_sha:"h", head_rep
   diff_path:($d+"/pr.diff"), meta_path:($d+"/pr.json"), policy_manifest_path:($d+"/policy-manifest.json")}' > "$S/job.json"
 out="$(REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 PI_CODING_AGENT_DIR="$USERAGENT" "$SRC/run-child.sh" high < "$S/job.json" 2>/dev/null)" || true
 jq -e '.kept == true and .review.status == "completed"' <<<"$out" >/dev/null || { echo "FAIL: run-child did not complete a kept pi run: $out"; FAIL=1; }
-[ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] \
-  || { echo "FAIL: a kept pi scratch directory still holds the private agent directory"; FAIL=1; }
+[ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] && [ ! -e "$JOB/pi-models.stderr" ] \
+  || { echo "FAIL: a kept pi scratch directory still holds private pi files"; FAIL=1; }
 
 # Regression: interrupting run-child.sh during the model listing kills the listing and removes the credentials.
 JOB2="$(mktemp -d "$S/review-pr.XXXXXX")"
@@ -184,7 +213,7 @@ sleep 0.5
 if pgrep -f 'sleep 347' > /dev/null; then
   echo "FAIL: an interrupted run left the model listing running"; FAIL=1; pkill -f 'sleep 347' || true
 fi
-[ ! -e "$JOB2/pi-agent" ] || { echo "FAIL: an interrupted run left the copied credentials"; FAIL=1; }
+[ ! -e "$JOB2/pi-agent" ] && [ ! -e "$JOB2/pi-models.stderr" ] || { echo "FAIL: an interrupted run left private pi files"; FAIL=1; }
 
 # PI9: the unenforced-limits notice is one line on the adapter's own stderr.
 adapter_build_command p high 9 17 "$S/ev" 2> "$S/notice"

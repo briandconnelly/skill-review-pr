@@ -97,10 +97,10 @@ pi_kill_tree() { # pi_kill_tree SIGNAL PID
 
 # PI6: list pi's models with closed stdin, bounded by REVIEW_PR_PI_LIST_TIMEOUT seconds (default 60), because it runs
 # before the review watchdog starts. Writing to a file, not a pipe, also lets pi finish however long the listing is.
-pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
+pi_list_models() { # pi_list_models AGENT_DIR OUTPUT STDERR
   local limit="${REVIEW_PR_PI_LIST_TIMEOUT:-60}" pid ticks=0
   [[ "$limit" =~ ^[1-9][0-9]*$ ]] || die 2 "REVIEW_PR_PI_LIST_TIMEOUT must be a positive integer, got '$limit'"
-  PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>/dev/null &
+  PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>"$3" &
   pid=$!
   # Recorded so adapter_cleanup can kill it if the caller is interrupted mid-listing.
   PI_LIST_PID="$pid"
@@ -124,25 +124,53 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
   return "$rc"
 }
 
+# Return one bounded, single-line diagnostic without copying inline credentials into the error message.
+pi_models_stderr() { # pi_models_stderr STDERR
+  [ -f "$1" ] || return 0
+  LC_ALL=C head -c 16384 "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C awk '
+    {
+      gsub(/[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn][[:space:]]*:[[:space:]]*[^[:space:]]+([[:space:]]+[^[:space:]]+)?/, "Authorization: [REDACTED]")
+      gsub(/[Bb][Ee][Aa][Rr][Ee][Rr][[:space:]]+[^[:space:]]+/, "Bearer [REDACTED]")
+      gsub(/"?[Aa][Pp][Ii][-_]?[Kk][Ee][Yy]"?[[:space:]]*[:=][[:space:]]*"?[^",[:space:]}]+/, "apiKey=[REDACTED]")
+      gsub(/sk-[A-Za-z0-9._-]+/, "sk-[REDACTED]")
+      gsub(/[Tt][Oo][Kk][Ee][Nn][[:space:]]*=[[:space:]]*[^[:space:]]+/, "token=[REDACTED]")
+      gsub(/[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd][[:space:]]*=[[:space:]]*[^[:space:]]+/, "password=[REDACTED]")
+      gsub(/[[:space:]]+/, " ")
+      sub(/^ /, "")
+      sub(/ $/, "")
+      if (length($0) > 384) printf "%s...", substr($0, 1, 381)
+      else printf "%s", $0
+    }
+  '
+}
+
 # PI4: the copied credentials never outlive the run, even when the scratch directory is kept.
 adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
   # An interrupted preflight leaves its model listing running; it must not outlive the run.
   if [ -n "${PI_LIST_PID:-}" ]; then pi_kill_tree KILL "$PI_LIST_PID"; PI_LIST_PID=""; fi
-  rm -rf "$1/pi-agent" "$1/pi-models.txt"
+  rm -rf "$1/pi-agent" "$1/pi-models.txt" "$1/pi-models.stderr"
 }
 
 adapter_build_command() {
-  local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row
+  local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row diagnostic
   case "$level" in '') ;; low|medium|high) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
   model="$(pi_model)"
   agent="$evidence_dir/pi-agent"
   pi_prepare_agent_dir "$agent"
   # PI6: refuse a model pi does not list exactly, and a level on a model without thinking support.
   local rc=0
-  pi_list_models "$agent" "$evidence_dir/pi-models.txt" || rc=$?
-  if [ "$rc" = 124 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s"; fi
+  pi_list_models "$agent" "$evidence_dir/pi-models.txt" "$evidence_dir/pi-models.stderr" || rc=$?
+  if [ "$rc" = 124 ]; then
+    diagnostic="$(pi_models_stderr "$evidence_dir/pi-models.stderr")"
+    adapter_cleanup "$evidence_dir"
+    die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s${diagnostic:+: $diagnostic}"
+  fi
   # Any other failure is a failed preflight too, even when the listing printed the model's row first.
-  if [ "$rc" != 0 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' failed with exit status $rc"; fi
+  if [ "$rc" != 0 ]; then
+    diagnostic="$(pi_models_stderr "$evidence_dir/pi-models.stderr")"
+    adapter_cleanup "$evidence_dir"
+    die 3 "'pi --list-models' failed with exit status $rc${diagnostic:+: $diagnostic}"
+  fi
   row="$(awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
         END { if (!found) exit 1; print thinking }' "$evidence_dir/pi-models.txt")" \
     || { adapter_cleanup "$evidence_dir"; die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"; }
