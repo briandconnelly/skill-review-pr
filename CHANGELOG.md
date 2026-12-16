@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- A `REVIEW.md` at the reviewed repository's root is now review guidance on every runner: it is read from the base branch, a pull request that changes it is reported in `policy_changes`, and the reviewer applies it as project policy under the review lens.
+  Only the root file is selected automatically, and an `@file` line in it does not restore a file or add one to the manifest.
+  A review stops when either commit holds `REVIEW.md` as a symlink, directory, or submodule.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

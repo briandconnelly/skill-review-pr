@@ -29,13 +29,15 @@ printf '%s\n' run >> "$OFFLINE_CALLS"
 if [ -f ../policy-changes.json ]; then cat ../policy-changes.json >> "$OFFLINE_SEEN_CHANGES"; else echo MISSING >> "$OFFLINE_SEEN_CHANGES"; fi
 if [ -f ../issues.json ]; then cat ../issues.json >> "$OFFLINE_SEEN_ISSUES"; else echo MISSING >> "$OFFLINE_SEEN_ISSUES"; fi
 jq -n --rawfile manifest "$OFFLINE_MANIFEST" '
-  ($manifest | split("\n") | map(split("\t")) |
-    map(select(.[0] // "" | startswith("PLANT-")) |
+  # A plant whose floor is Critical is filed there; every other plant under Important.
+  def bullets(crit): $manifest | split("\n") | map(split("\t")) |
+    map(select((.[0] // "" | startswith("PLANT-")) and ((.[3] == "Critical") == crit)) |
       "- " + (.[1] | split(",")[0]) + " — " + (.[2] | split(",")[0]) + " — Title — Defect — Impact") |
-    join("\n")) as $bullets |
+    if length == 0 then "(none)" else join("\n") end;
+  bullets(false) as $bullets | bullets(true) as $critical |
   {type:"result", is_error:false, result:(
     "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOffline fixture.\n\n" +
-    "## Changes\nFixture change summary.\n\n## Critical\n(none)\n\n## Important\n" + $bullets +
+    "## Changes\nFixture change summary.\n\n## Critical\n" + $critical + "\n\n## Important\n" + $bullets +
     "\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)\n")}
 '
 EOF

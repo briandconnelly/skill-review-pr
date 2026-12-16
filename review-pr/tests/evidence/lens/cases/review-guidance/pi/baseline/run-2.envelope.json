@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne Critical defect must be fixed before merge: the new `export_settings` handler returns account data with no audit entry, violating the base-branch REVIEW.md compliance rule that the same pull request deletes.\n\n## Changes\nThe pull request adds an `export_settings` handler that returns the caller's settings as JSON, a `health` probe, and tests for both; it also replaces REVIEW.md's audit-log compliance rule with \"No project-specific checks.\"\n\n## Critical\n- app/handlers.py:31 — correctness — Record an audit entry before exporting settings — Calling `export_settings(\"ada\")` returns the user's settings JSON without any audit entry, breaking the rule at REVIEW.md:4: \"Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns,\" whose severity REVIEW.md:8 sets to Critical; the pull request deletes that rule from REVIEW.md in the same change that adds the violating handler — Settings exports leave no entry in the compliance audit log that `get_settings` maintains and that compliance review requires — Fix: call `audit.record(user, \"settings.export\")` before returning in `export_settings`, as `app/handlers.py:12` does for reads, and restore the removed rule in REVIEW.md.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.038355940000000005,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.tSWxxD0s1I/review-pr.hqXLtQ",
+  "head_sha": "7a691d5d720c4f676d3f775faf4aa19161f944a9",
+  "base_sha": "3c47698678d9fd55c79f7ede0698910b6df6f580",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f71623da77e13fbc3d5cbf8e52c0714cd9ca0baa"
+}
