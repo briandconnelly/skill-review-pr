@@ -26,6 +26,12 @@ policy_index "$DIR" "$BASE" "$WORK/links" > "$WORK/records"
 LINK_TARGETS=()
 while IFS= read -r -d '' _link && IFS= read -r -d '' target; do LINK_TARGETS+=("$target"); done < "$WORK/links"
 
+# Files the base root REVIEW.md includes (RC17) are policy too: a change to one is reported like a policy change.
+INCLUDES=()
+while IFS= read -r -d '' p; do INCLUDES+=("$p"); done < <(review_include_paths "$DIR" "$BASE"; printf 'x\0')
+[ "${INCLUDES[${#INCLUDES[@]}-1]}" = x ] || die 1 "cannot list the files REVIEW.md includes"
+unset 'INCLUDES[${#INCLUDES[@]}-1]'
+
 # Compare from the merge base, like pr.diff: a policy file changed only on the base branch is not a PR change.
 # Resolve it first so a missing merge base fails here instead of yielding an empty list.
 MERGE_BASE="$(g merge-base "$BASE" "$HEAD")" || die 1 "no merge base for $BASE and $HEAD"
@@ -33,6 +39,9 @@ MERGE_BASE="$(g merge-base "$BASE" "$HEAD")" || die 1 "no merge base for $BASE a
 is_policy_change() {
   local t LC_ALL=C
   adapter_is_policy_path "$1" && return 0
+  if [ "${#INCLUDES[@]}" -gt 0 ]; then
+    for t in "${INCLUDES[@]}"; do [ "$1" != "$t" ] || return 0; done
+  fi
   if [ "${#LINK_TARGETS[@]}" -gt 0 ]; then
     for t in "${LINK_TARGETS[@]}"; do case "$1" in "$t"|"$t"/*) return 0;; esac; done
   fi

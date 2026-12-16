@@ -718,5 +718,73 @@ for runner in claude pi codex; do
   rc=0; "$SRC/isolate-policy.sh" "$runner" "$C" "$CB" "$CC" >/dev/null 2>&1 || rc=$?
   [ "$rc" = 0 ] || { echo "FAIL: $runner refused canonical policy names on a case-insensitive checkout (exit $rc)"; FAIL=1; }
 done
+
+# RC17: root REVIEW.md `@path` lines in the base commit select more review guidance, restored from base, reported when
+# the pull request changes it, and listed in the manifest on every runner. Head directives select nothing.
+I="$S/includes"; mkdir -p "$I/docs" "$I/notes"
+git -C "$I" init -q -b main; git -C "$I" config user.email t@example.com; git -C "$I" config user.name t
+# shellcheck disable=SC2016 # Backticks are a literal Markdown fence.
+printf '# Guidance\n\n  @docs/rules.md  \n@./docs/rules.md\n@REVIEW.md\n```\n@notes/style.md\n```\nsee @notes/style.md inline\n' > "$I/REVIEW.md"
+echo 'base rules' > "$I/docs/rules.md"; echo 'base style' > "$I/notes/style.md"; echo a > "$I/app.py"
+git -C "$I" add -A; git -C "$I" commit -qm base; IB="$(git -C "$I" rev-parse HEAD)"
+echo 'head rules' > "$I/docs/rules.md"; echo 'head style' > "$I/notes/style.md"; echo evil > "$I/evil.md"
+printf '@evil.md\n' >> "$I/REVIEW.md"
+git -C "$I" add -A; git -C "$I" commit -qm head; IH="$(git -C "$I" rev-parse HEAD)"
+for runner in claude codex pi; do
+  git -C "$I" checkout -q -f --detach "$IH"
+  out="$("$SRC/isolate-policy.sh" "$runner" "$I" "$IB" "$IH")" || { echo "FAIL: includes/$runner exited $?"; FAIL=1; continue; }
+  [ "$out" = '["REVIEW.md","docs/rules.md"]' ] || { echo "FAIL: includes/$runner policy_changes $out"; FAIL=1; }
+  [ "$(cat "$I/docs/rules.md")" = 'base rules' ] || { echo "FAIL: includes/$runner: docs/rules.md not restored"; FAIL=1; }
+  [ "$(cat "$I/notes/style.md")" = 'head style' ] || { echo "FAIL: includes/$runner: fenced or inline @ expanded"; FAIL=1; }
+  [ "$(cat "$I/evil.md")" = evil ] || { echo "FAIL: includes/$runner: head-only include touched"; FAIL=1; }
+  sel="$( ( load_adapter "$runner"; context_paths_json "$I" "$IB" ) )"
+  jq -e 'index("docs/rules.md") != null and index("notes/style.md") == null and index("evil.md") == null' <<<"$sel" >/dev/null \
+    || { echo "FAIL: includes/$runner manifest selection $sel"; FAIL=1; }
+done
+# Each malformed include stops isolation and selection before the tree is touched.
+include_reject() { # include_reject NAME NEEDLE DIRECTIVES [SETUP...]
+  local name="$1" needle="$2" fx="$S/inc-$1" rc err b h runner
+  mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  printf '%b' "$3" > "$fx/REVIEW.md"; echo a > "$fx/app.py"; shift 3
+  (cd "$fx" && for step in "$@"; do eval "$step"; done)
+  git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+  echo b > "$fx/app.py"; git -C "$fx" commit -qam head; h="$(git -C "$fx" rev-parse HEAD)"
+  for runner in claude codex pi; do
+    git -C "$fx" checkout -q -f --detach "$h"
+    rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
+    { [ "$rc" = 1 ] && grep -qF -- "$needle" <<<"$err"; } || { echo "FAIL: inc-$name/$runner exit $rc: $err"; FAIL=1; }
+    [ "$(cat "$fx/app.py")" = b ] && [ -f "$fx/REVIEW.md" ] || { echo "FAIL: inc-$name/$runner touched the tree"; FAIL=1; }
+    rc=0; ( load_adapter "$runner"; context_paths_json "$fx" "$b" ) >/dev/null 2>&1 || rc=$?
+    [ "$rc" != 0 ] || { echo "FAIL: inc-$name/$runner selection accepted it"; FAIL=1; }
+  done
+}
+# shellcheck disable=SC2016 # SETUP steps are evaluated inside the fixture.
+include_reject missing 'not in the base tree' '@docs/gone.md\n'
+include_reject dir 'not a regular file' '@docs\n' 'mkdir docs && echo x > docs/a.md'
+include_reject link 'not a regular file' '@rules.md\n' 'echo x > real.md && ln -s real.md rules.md'
+include_reject through-link 'not in the base tree' '@d/r.md\n' 'mkdir real && echo x > real/r.md && ln -s real d'
+include_reject dotdot "'..'" '@docs/../../x.md\n'
+include_reject absolute 'absolute path' '@/etc/passwd\n'
+# shellcheck disable=SC2016 # SETUP steps are evaluated inside the fixture.
+include_reject count 'more than 8' '@f1\n@f2\n@f3\n@f4\n@f5\n@f6\n@f7\n@f8\n@f9\n' 'for i in 1 2 3 4 5 6 7 8 9; do echo $i > f$i; done'
+include_reject bytes '150000 bytes' '@big.md\n' 'head -c 150000 /dev/zero | tr "\\0" x > big.md'
+# Known negative for the bounds: 8 includes and exactly 150,000 bytes with REVIEW.md pass.
+fx="$S/inc-bounds"; mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+printf '@f1\n@f2\n@f3\n@f4\n@f5\n@f6\n@f7\n@big\n' > "$fx/REVIEW.md"
+for i in 1 2 3 4 5 6 7; do echo "$i" > "$fx/f$i"; done
+head -c $((150000 - $(wc -c < "$fx/REVIEW.md") - 14)) /dev/zero | tr '\0' x > "$fx/big"
+git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+rc=0; "$SRC/isolate-policy.sh" claude "$fx" "$b" "$b" >/dev/null 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL: inc-bounds: 8 includes at exactly 150000 bytes refused (exit $rc)"; FAIL=1; }
+# Executable runner configuration cannot be guidance: claude removes .mcp.json, which codex and pi do not treat as config.
+fx="$S/inc-config"; mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+printf '@.mcp.json\n' > "$fx/REVIEW.md"; echo '{}' > "$fx/.mcp.json"
+git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+for runner in claude codex; do
+  rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$b" "$b" 2>&1 >/dev/null)" || rc=$?
+  want=0; [ "$runner" = claude ] && want=1
+  [ "$rc" = "$want" ] || { echo "FAIL: inc-config/$runner exit $rc, want $want: $err"; FAIL=1; }
+done
+
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

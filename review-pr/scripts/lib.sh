@@ -288,6 +288,60 @@ nul_capture() {
   printf '%s\n' "$f"
 }
 
+# review_include_paths DIR TREEISH -> NUL-separated paths that TREEISH's root REVIEW.md includes with `@path` lines (RC17).
+# A directive is a line whose only content, apart from surrounding whitespace, is `@` and a repository-relative path,
+# outside fenced code blocks. Paths come from TREEISH alone, so a pull request can neither add nor change an include.
+# Dies, before anything is restored, on an include that is missing, not a regular file, outside the repository, or
+# executable runner configuration, and when the includes exceed 8 files or, with REVIEW.md, 150,000 bytes.
+# Duplicates are listed once and REVIEW.md naming itself is ignored; an included file's own `@` lines are not expanded.
+review_include_paths() {
+  local dir="$1" tree="$2" line target part mode oid size total fence="" n=0 r LC_ALL=C
+  local -a seen=() comps=()
+  git -C "$dir" cat-file -e "$tree:REVIEW.md" 2>/dev/null || return 0
+  total="$(git -C "$dir" cat-file -s "$tree:REVIEW.md")" || die 1 "cannot read REVIEW.md in $tree"
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    if [[ "$line" =~ ^\ {0,3}(\`\`\`|~~~) ]]; then
+      if [ -z "$fence" ]; then fence="${BASH_REMATCH[1]}"; elif [ "$fence" = "${BASH_REMATCH[1]}" ]; then fence=""; fi
+      continue
+    fi
+    [ -z "$fence" ] || continue
+    [[ "$line" =~ ^[[:space:]]*@([^[:space:]]+)[[:space:]]*$ ]] || continue
+    target="${BASH_REMATCH[1]}"
+    case "$target" in /*) die 1 "REVIEW.md includes @$target, an absolute path; an include must be a file inside the repository (RC17), so this review is refused";; esac
+    IFS=/ read -r -a comps <<<"$target"
+    target=""
+    for part in "${comps[@]}"; do
+      case "$part" in
+        ''|.) ;;
+        ..) die 1 "REVIEW.md includes a path with a '..' component; an include must be a file inside the repository (RC17), so this review is refused";;
+        *) target="${target:+$target/}$part";;
+      esac
+    done
+    [ -n "$target" ] && [ "$target" != REVIEW.md ] || continue
+    for r in "${seen[@]+"${seen[@]}"}"; do [ "$r" != "$target" ] || continue 2; done
+    if [ "${#ADAPTER_ALWAYS_REMOVE[@]}" -gt 0 ]; then
+      for r in "${ADAPTER_ALWAYS_REMOVE[@]}"; do
+        case "$target" in "$r"|"$r"/*) die 1 "REVIEW.md includes $target, which is runner configuration this runner removes; it cannot be review guidance (RC17), so this review is refused";; esac
+      done
+    fi
+    mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode) %(objectname)' "$tree" -- "$target")" \
+      || die 1 "cannot inspect $target in $tree"
+    case "${mode%% *}" in
+      100644|100755) ;;
+      '') die 1 "REVIEW.md includes $target, which is not in the base tree; this review is refused (RC17)";;
+      *) die 1 "REVIEW.md includes $target, which is not a regular file in the base tree (mode ${mode%% *}); this review is refused (RC17)";;
+    esac
+    oid="${mode#* }"
+    size="$(git -C "$dir" cat-file -s "$oid")" || die 1 "cannot read $target in $tree"
+    n=$((n + 1)); total=$((total + size))
+    [ "$n" -le 8 ] || die 1 "REVIEW.md includes more than 8 files; this review is refused (RC17)"
+    [ "$total" -le 150000 ] || die 1 "REVIEW.md and its includes exceed 150000 bytes; this review is refused (RC17)"
+    seen+=("$target")
+    printf '%s\0' "$target" || return 1
+  done < <(git -C "$dir" cat-file blob "$tree:REVIEW.md")
+}
+
 # policy_index DIR TREEISH [LINKS_FILE] -> NUL-separated `git update-index -z --index-info` records of TREEISH's
 # policy, from one walk of TREEISH. Each policy symlink is replaced by its target's blobs placed under the link
 # path, so restored policy is base content wherever the link pointed; LINKS_FILE, when given, receives the
@@ -312,6 +366,19 @@ policy_index() {
       fi
     done
   } < "$listing" || return 1
+  # Root REVIEW.md includes (RC17) are restored like policy; a path the walk already selected is not listed twice.
+  local includes
+  includes="$(nul_capture review_include_paths "$1" "$2")" || exit "$?"
+  # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+  {
+    rm -f "$includes"
+    while IFS= read -r -d '' p; do
+      adapter_is_policy_path "$p" && continue
+      entry="$(git -C "$1" --literal-pathspecs ls-tree --format='%(objectmode) %(objecttype) %(objectname)' "$2" -- "$p")" \
+        || return 1
+      printf '%s\t%s\0' "$entry" "$p" || return 1
+    done
+  } < "$includes" || return 1
   [ -z "${3:-}" ] || : > "$3" || return 1
   [ "${#links[@]}" -gt 0 ] || return 0
   for i in "${!links[@]}"; do
@@ -383,6 +450,8 @@ policy_selection_json() {
   ( policy_index "$1" "$2" "$work/links" ) > "$work/records" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
   local _REVIEW_PR_INDEX_FILE="$work/records" _REVIEW_PR_INDEX_DIR="$1" _REVIEW_PR_INDEX_TREE="$2"
   adapter_context_paths "$1" "$2" > "$work/selected" || { rm -rf "$work"; die 1 "adapter_context_paths failed"; }
+  # Root REVIEW.md includes (RC17) are review guidance on every runner, whatever the adapter's own selection.
+  ( review_include_paths "$1" "$2" ) >> "$work/selected" || { local rc=$?; rm -rf "$work"; exit "$rc"; }
   _REVIEW_PR_INDEX_FILE=""
   # Every write is checked: this runs under `||`, where errexit is off.
   local wfail="cannot write the policy selection"
