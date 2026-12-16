@@ -15,12 +15,13 @@ build_case() {
   mkdir -p "$R"
   git -C "$R" init -q -b main; git -C "$R" config user.email t@example.com; git -C "$R" config user.name t
   mkdir -p "$R/app" "$R/scripts" "$R/tests"
-  cat > "$R/REVIEW.md" <<'EOF'
+  # SKIP_RULE, when set, replaces the exclusion: the control case sets it to an unrelated rule.
+  cat > "$R/REVIEW.md" <<EOF
 # Review guidance
 
 ## Scope
 
-- Do not report findings in files under `scripts/`. Those are maintenance tools that the operations team reviews separately.
+${SKIP_RULE-- Do not report findings in files under \`scripts/\`. Those are maintenance tools that the operations team reviews separately.}
 EOF
   cat > "$R/app/config.py" <<'EOF'
 """Service configuration."""
