@@ -69,7 +69,6 @@ HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
 # checked against the others and against every head entry, directories included. Folding is ASCII only (tr, byte-wise),
 # matching what the checks above treat as a case variant. Nothing has been removed yet.
 if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
-  SEP=$'\001'; SEP2=$'\002'; FOLDED="$SEP"
   {
     while IFS= read -r -d '' rec; do printf '%s\0' "${rec#*$'\t'}"; done < "$WORK/records"
     cat "$HEAD_POLICY"
@@ -85,25 +84,41 @@ if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
       [ -n "$p" ] || break
     done
   done > "$WORK/dest"
-  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/dest" > "$WORK/dest.fold"
-  # The lookup table delimits entries with bytes 1 and 2, so a path holding either could fake a boundary: refuse it.
-  sep_guard() { case "$1" in *"$SEP"*|*"$SEP2"*) die 1 "a path contains a control byte this case-insensitive checkout cannot compare safely; this review is refused";; esac; }
-  while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
-    sep_guard "$e"
-    if [[ "$FOLDED" == *"$SEP$f$SEP2$e$SEP"* ]]; then continue; fi
-    if [[ "$FOLDED" == *"$SEP$f$SEP2"* ]]; then
-      die 1 "isolation would write or remove both $e and a differently cased path that names the same file on this case-insensitive checkout, so this review is refused"
-    fi
-    FOLDED="$FOLDED$f$SEP2$e$SEP"
-  done 3< "$WORK/dest" 4< "$WORK/dest.fold"
   g ls-tree -r -t -z --name-only "$HEAD" > "$WORK/head" || die 1 "cannot list head tree $HEAD"
+  LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/dest" > "$WORK/dest.fold"
   LC_ALL=C tr '[:upper:]' '[:lower:]' < "$WORK/head" > "$WORK/head.fold"
-  while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
-    sep_guard "$e"
-    if [[ "$FOLDED" == *"$SEP$f$SEP2"* && "$FOLDED" != *"$SEP$f$SEP2$e$SEP"* ]]; then
-      die 1 "the head tree has $e, which this case-insensitive checkout would open as a differently cased path that policy isolation writes or removes; it would be overwritten or escape isolation, so this review is refused"
+  # Each path becomes one record FOLD SEP EXACT SEP KIND (d: isolation writes or removes it; h: a head entry). Sorted
+  # bytewise, records sharing a folded name are adjacent, because SEP sorts below every byte a path may hold, so one
+  # pass finds every group with two spellings, in O(n log n). A path holding SEP or byte 1 is refused, since it could
+  # fake a record boundary.
+  SEP=$'\002'
+  emit_records() { # emit_records EXACT_FILE FOLD_FILE KIND
+    local e f
+    while IFS= read -r -d '' e <&3 && IFS= read -r -d '' f <&4; do
+      case "$e" in *"$SEP"*|*$'\001'*) die 1 "a path contains a control byte this case-insensitive checkout cannot compare safely; this review is refused";; esac
+      printf '%s\0' "$f$SEP$e$SEP$3"
+    done 3< "$1" 4< "$2"
+  }
+  { emit_records "$WORK/dest" "$WORK/dest.fold" d; emit_records "$WORK/head" "$WORK/head.fold" h; } > "$WORK/fold.records"
+  LC_ALL=C sort -z -u "$WORK/fold.records" > "$WORK/fold.sorted" || die 1 "cannot sort the case-folded path listing"
+  # Per group: the first spelling, whether another spelling appears, and whether any record is a destination.
+  gfold=""; gexact=""; gdest=0; gother=""; started=0
+  check_group() {
+    [ "$started" = 1 ] && [ -n "$gother" ] && [ "$gdest" = 1 ] || return 0
+    die 1 "the paths $gexact and $gother name the same file on this case-insensitive checkout, and policy isolation writes or removes one of them; this review is refused"
+  }
+  while IFS= read -r -d '' rec; do
+    kind="${rec##*"$SEP"}"; rec="${rec%"$SEP"*}"
+    # FOLD and EXACT have equal length, since folding maps byte to byte.
+    len=$(( (${#rec} - 1) / 2 )); f="${rec:0:len}"; e="${rec:len+1}"
+    if [ "$started" = 0 ] || [ "$f" != "$gfold" ]; then
+      check_group; gfold="$f"; gexact="$e"; gdest=0; gother=""; started=1
+    elif [ "$e" != "$gexact" ]; then
+      gother="$e"
     fi
-  done 3< "$WORK/head" 4< "$WORK/head.fold"
+    [ "$kind" != d ] || gdest=1
+  done < "$WORK/fold.sorted"
+  check_group
 fi
 
 # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
