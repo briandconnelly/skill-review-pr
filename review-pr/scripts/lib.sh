@@ -433,7 +433,9 @@ scoped_review_paths() {
   ( review_guidance_entries "$dir" "$base" ) > "$work/cand" || { rm -rf "$work"; die 1 "cannot list REVIEW.md files in $base"; }
   # Without candidates the diff is not needed.
   [ -s "$work/cand" ] || { rm -rf "$work"; return 0; }
-  git -C "$dir" diff -z --name-only --no-renames "$mb" "$head" > "$work/changed" \
+  # --ignore-submodules=none: a .gitmodules `ignore` setting, which the pull request controls, would hide a submodule
+  # update and with it the guidance above that submodule.
+  git -C "$dir" diff -z --name-only --no-renames --ignore-submodules=none "$mb" "$head" > "$work/changed" \
     || { rm -rf "$work"; die 1 "git diff failed listing changed paths from merge base $mb to $head"; }
   while IFS= read -r -d '' p; do changed+=("$p"); done < "$work/changed"
   while IFS= read -r -d '' entry; do

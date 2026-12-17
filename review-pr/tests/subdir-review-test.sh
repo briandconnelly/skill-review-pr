@@ -60,6 +60,16 @@ FB="$(commit "$F" base)"; git -C "$F" mv a/f.py b/f.py; FH="$(commit "$F" head)"
 got="$(scoped claude "$F" "$FB" "$FH")"
 [ "$got" = 'a/REVIEW.md,b/REVIEW.md' ] || { echo "FAIL: rename selected $got"; FAIL=1; }
 
+# A submodule update selects the guidance above it, even when .gitmodules says ignore = all, which hides it from a
+# default git diff.
+F="$(fixture submodule)"; mkdir -p "$F/billing"; echo r > "$F/billing/REVIEW.md"
+printf '[submodule "x"]\n\tpath = billing/x\n\turl = ./x\n\tignore = all\n' > "$F/.gitmodules"
+git -C "$F" add -A; git -C "$F" update-index --add --cacheinfo "160000,$(printf '1%.0s' {1..40}),billing/x"
+git -C "$F" commit -qm base; FB="$(git -C "$F" rev-parse HEAD)"
+git -C "$F" update-index --cacheinfo "160000,$(printf '2%.0s' {1..40}),billing/x"; FH="$(commit "$F" head)"
+got="$(scoped claude "$F" "$FB" "$FH")"
+[ "$got" = 'billing/REVIEW.md' ] || { echo "FAIL: submodule update with ignore = all selected '$got'"; FAIL=1; }
+
 # A file the root REVIEW.md includes applies everywhere, so it is not listed again with a narrower scope.
 F="$(fixture included)"; mkdir -p "$F/pkg"
 echo '@pkg/REVIEW.md' > "$F/REVIEW.md"; echo P > "$F/pkg/REVIEW.md"; echo 1 > "$F/pkg/x"
