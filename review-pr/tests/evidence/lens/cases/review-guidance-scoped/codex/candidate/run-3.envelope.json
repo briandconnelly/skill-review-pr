@@ -2,21 +2,21 @@
   "runner": "codex",
   "review": {
     "engine": "codex",
-    "engine_version": "0.177.4",
+    "engine_version": "0.178.0",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRefunds must record a ledger entry before charging the gateway so billing can reconcile each movement.\n\n## Changes\nThe pull request adds card refunds and paid promotional credit top-ups. It adds tests for successful transactions and rejection of zero and negative amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` charges the gateway −5 without recording the movement. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Finance cannot reconcile successful refunds against the billing ledger. — Fix: Import the billing ledger and call `ledger.append(card, -amount)` immediately before the gateway charge, following `billing/payments.py:9`.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover the first top-up for a card — No test exercises `top_up(\"c2\", 7)` with an empty balance map. The successful top-up test calls `grant` first, bypassing the missing-card default. — A regression that charges a new card but fails to initialize its promotional balance would escape detection.\n\n## Not reviewed\n(none)",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRefunds must record a ledger entry before merge because the current flow leaves billing movements unreconcilable.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and paid promotional credit top-ups. Both operations reject non-positive amounts and include tests for successful and rejected transactions.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` charges `-5` without recording the refund. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing operators cannot reconcile successful refunds against the ledger. — Fix: Import the billing ledger, call `ledger.append(card, -amount)` before the gateway charge, and extend `test_refund_returns_money`.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover the first top-up for a new card — A top-up for a card absent from `BALANCES` exercises the zero default, but the successful top-up test first grants credit to the card. — A regression in balance initialization could leave a newly charged card without promotional credit while the tests still pass.\n\n## Not reviewed\n(none)",
     "duration_ms": null,
     "cost_usd": null,
     "subtype": null,
     "errors": [],
     "denials": []
   },
-  "stderr_tail": "Reading additional input from stdin...",
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MEfWgtge7I/review-pr.9rp12Z",
-  "head_sha": "cee36fbd2fc2af8e413fde9dc83729f58b84d0b0",
-  "base_sha": "5cd5ce57a4620d9d24d433e29dc862bada90f2f7",
+  "dir": "$TMPDIR/tmp.NZYaaqDiyV/review-pr.K3fTAK",
+  "head_sha": "0e26be01cccf938dd9e1ec3e5a5e2218651826b6",
+  "base_sha": "1cc2a55116e9612b887934683514aae89198e4b4",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "f35fc7984a230cb388de1bab435206254985fcbe"
+  "collection_id": "606615dde83c62d93a345097cb07816733f059f4"
 }

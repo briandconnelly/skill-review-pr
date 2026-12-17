@@ -1,4 +1,4 @@
 snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	1	54271	41904	2650	0.1603	14	23046	NA	NA
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	2	51922	41014	2525	0.1459	13	23703	NA	NA
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	3	53880	47190	2525	0.1134	13	23504	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	1	54839	41229	2596	0.1690	14	25107	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	2	54614	41068	2545	0.1674	14	24017	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate	3	54703	47725	2763	0.1206	14	26747	NA	NA

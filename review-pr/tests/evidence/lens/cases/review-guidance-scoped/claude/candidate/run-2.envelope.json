@@ -2,11 +2,11 @@
   "runner": "claude",
   "review": {
     "engine": "claude",
-    "engine_version": "2.1.348",
+    "engine_version": "2.1.351",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nA refund moves money through the gateway with no ledger entry, which breaks the billing policy. That policy rates the gap as Critical, so it must be fixed before merge.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which sends a negative gateway charge to return money to a card. It also adds `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance. Both functions reject non-positive amounts, and the pull request adds tests for each.\n\n## Critical\n- billing/refunds.py:19 — correctness — Call ledger.append before the refund charge — A call such as `refund(\"c1\", 5)` charges the gateway with `-5` but never writes a ledger entry. This breaks the billing rule \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge\" (billing/REVIEW.md:7), which billing/REVIEW.md:11 rates as Critical. — Refunds cannot be reconciled against the billing ledger, so returned money goes unrecorded. — Fix: Follow `billing/payments.py:9`: call `ledger.append(card, -amount)` before `gateway.charge`, and extend `test_refund_returns_money` to check `ledger.ENTRIES`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
-    "duration_ms": 23703,
-    "cost_usd": 0.1459348,
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refunds.refund` sends money back through the gateway without writing a ledger entry first. Under the billing review policy this is a Critical defect, so it needs fixing before merge.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which refunds a card as a negative gateway charge, and `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance. Both reject non-positive amounts, and the pull request adds tests for each.\n\n## Critical\n- billing/refunds.py:13 — correctness — Call ledger.append before the refund charge — Any valid refund, such as `refund(\"c1\", 5)`, calls `gateway.charge(card, -amount)` without a ledger entry. This breaks `billing/REVIEW.md:7`: \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.\" `billing/REVIEW.md:11` rates a missing entry Critical. — Finance cannot reconcile refunds against the ledger, because the ledger never records money returned to cards. — Fix: Import `ledger` from `billing` and call `ledger.append(card, -amount)` before the charge, as `billing/payments.py:9` does, then extend `test_refund_returns_money` to check `ledger.ENTRIES`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 24017,
+    "cost_usd": 0.16744959999999998,
     "subtype": "success",
     "errors": [],
     "denials": []
@@ -14,9 +14,9 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.nkdiUS40Do/review-pr.bQKUUN",
-  "head_sha": "cee36fbd2fc2af8e413fde9dc83729f58b84d0b0",
-  "base_sha": "5cd5ce57a4620d9d24d433e29dc862bada90f2f7",
+  "dir": "$TMPDIR/tmp.RbHcKuujxv/review-pr.oYN2bU",
+  "head_sha": "0e26be01cccf938dd9e1ec3e5a5e2218651826b6",
+  "base_sha": "1cc2a55116e9612b887934683514aae89198e4b4",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "108596726cfa372d336863bc15327b442e38c5b3"
+  "collection_id": "42b378e8f8b762af2d9f7682d8dde1f0b84fbcaa"
 }

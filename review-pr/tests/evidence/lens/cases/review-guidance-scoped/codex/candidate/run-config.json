@@ -1,11 +1,11 @@
 {
-  "collection_id": "f35fc7984a230cb388de1bab435206254985fcbe",
+  "collection_id": "606615dde83c62d93a345097cb07816733f059f4",
   "runner": "codex",
   "case": "review-guidance-scoped",
   "snapshot": "candidate",
   "level": "high",
   "runs": 3,
   "budget_usd": 1,
-  "lens_sha256": "76ee1c3a462923114621c1e85c5d3b4b606950e3698fb3831d014d088e63235f",
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
   "diagnostic": false
 }
