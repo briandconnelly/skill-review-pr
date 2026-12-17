@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- A guide, `docs/preparing-your-repository.md`, for maintainers whose repositories are reviewed: which files the reviewer reads, how `REVIEW.md` differs from `AGENTS.md`, and how project skills are indexed and selected.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
