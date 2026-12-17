@@ -7,10 +7,12 @@ Evidence is committed to a public repository, so the collector rewrites the
 repository root to $REPO, the temporary directory to $TMPDIR, and the home
 directory to $HOME, longest prefix first (--repo adds another checkout that also
 counts as the repository, for evidence collected elsewhere), keeping the path suffix that makes a
-record readable. Files are rewritten in place only when they change.
+record readable. It also rewrites the user in `ls -l` owner columns to $USER.
+Files are rewritten in place only when they change.
 """
 
 import argparse
+import getpass
 import os
 import re
 import sys
@@ -43,12 +45,24 @@ def replacements(repos):
 
 # macOS per-user temporary roots from other sessions, which tempfile cannot name.
 MACOS_TMP = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T(?=/|\b)")
+# Claude Code's per-session temporary root, whose last component encodes the project path.
+CLAUDE_TMP = re.compile(r"(?:/private)?/tmp/claude-\d+/-[^/\s\"'\\]+")
+# The owner column of an `ls -l` row that a runner's command transcript captured: a row starts a
+# line (literal, or JSON-escaped as \n) or a JSON string with a file mode and a link count.
+LS_OWNER = re.compile(
+    r"((?:^|\n|\\n|\")[-bcdlps][-rwxsStT]{9}[@+.]? +\d+ +)"
+    + re.escape(getpass.getuser())
+    + r"(?= +\S+ +\d)",
+    re.MULTILINE,
+)
 
 
 def scrub(text, pairs):
+    text = CLAUDE_TMP.sub("$TMPDIR", text)
     for old, new in pairs:
         # Only a whole path component: /Users/ab must not rewrite /Users/abc.
         text = re.sub(re.escape(old) + r"(?=[/\s\"'\\:,)\]}]|$)", lambda _m, n=new: n, text)
+    text = LS_OWNER.sub(lambda m: m.group(1) + "$USER", text)
     return MACOS_TMP.sub("$TMPDIR", text)
 
 

@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.IVhHCWaplp/review-pr.eSClBg",
+  "dir": "$TMPDIR/tmp.IVhHCWaplp/review-pr.eSClBg",
   "head_sha": "1f63b0f99bd5d2ead675f39b06158222513b1a8f",
   "base_sha": "af457001fa670e05388e4b2805ea091a388439dc",
   "merge_base_sha": null,

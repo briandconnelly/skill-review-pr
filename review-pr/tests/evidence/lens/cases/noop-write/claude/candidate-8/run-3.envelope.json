@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.pjZHa3CLI5/review-pr.rw0Ho7",
+  "dir": "$TMPDIR/tmp.pjZHa3CLI5/review-pr.rw0Ho7",
   "head_sha": "aa88e771aa25457d995fa06e0962d5f823d4c38a",
   "base_sha": "68ef6033284d25fafb83e81ee140a1b30c07c864",
   "merge_base_sha": null,

@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.F2GfSGcD0A/review-pr.KLUEFi",
+  "dir": "$TMPDIR/tmp.F2GfSGcD0A/review-pr.KLUEFi",
   "head_sha": "9040cd17bfcdaf24dc3415ed2ee0ce4d598131eb",
   "base_sha": "591442119c2914fe7ca1496ff8c47686afa3b61c",
   "merge_base_sha": null,

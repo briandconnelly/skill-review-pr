@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.JCdfTI6S60/review-pr.lNltp4",
+  "dir": "$TMPDIR/tmp.JCdfTI6S60/review-pr.lNltp4",
   "head_sha": "91780e0a9994f0efea44946181a92013c978384a",
   "base_sha": "9d434568380083ac0441813a479dce5d71eb050d",
   "merge_base_sha": null,

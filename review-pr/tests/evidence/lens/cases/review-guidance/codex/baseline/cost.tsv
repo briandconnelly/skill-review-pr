@@ -1,4 +1,4 @@
 snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	1	97350	91191	693	NA	1	NA	6	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	2	97227	91221	684	NA	1	NA	9	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	3	112137	106090	703	NA	1	NA	7	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	1	97350	91191	693	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	2	97227	91221	684	NA	1	NA	9	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance/codex/baseline	3	112137	106090	703	NA	1	NA	7	0

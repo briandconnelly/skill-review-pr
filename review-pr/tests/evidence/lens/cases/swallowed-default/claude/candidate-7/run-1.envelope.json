@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.NGsUP2GS5b/review-pr.v8f5sr",
+  "dir": "$TMPDIR/tmp.NGsUP2GS5b/review-pr.v8f5sr",
   "head_sha": "47575f7b57b9d04a2a538da35ae67bad4d3edaea",
   "base_sha": "9a0200f9d1a320647e247eb09a3344114ccb7c8d",
   "merge_base_sha": null,

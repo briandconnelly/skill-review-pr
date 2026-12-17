@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.oJCUjXg64o/review-pr.adDnsS",
+  "dir": "$TMPDIR/tmp.oJCUjXg64o/review-pr.adDnsS",
   "head_sha": "848391e13c6eaed91670f2a864e162f671c23bb0",
   "base_sha": "045540e13efa1bf55c5929495418ab3e6fe7e3da",
   "merge_base_sha": null,

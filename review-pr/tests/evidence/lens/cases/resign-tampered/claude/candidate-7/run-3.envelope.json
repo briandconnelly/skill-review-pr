@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Sbjsr8lVq9/review-pr.PileRr",
+  "dir": "$TMPDIR/tmp.Sbjsr8lVq9/review-pr.PileRr",
   "head_sha": "4ed41ad812d992d53f408cf0b30cdf9f266eac43",
   "base_sha": "1ad060046d2dbf7fdaea9b519b77f61a3e6a62ba",
   "merge_base_sha": null,

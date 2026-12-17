@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.992hwUqQ9L/review-pr.vInZMC",
+  "dir": "$TMPDIR/tmp.992hwUqQ9L/review-pr.vInZMC",
   "head_sha": "84333a9d0e8e360f69ed1693526cfbc68dbb2f46",
   "base_sha": "294e20186c6ab2cda66e961b7d236ba1e6a8c0f5",
   "merge_base_sha": null,

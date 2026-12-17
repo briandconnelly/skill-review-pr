@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.O4UgdBWo0T/review-pr.aCt7St",
+  "dir": "$TMPDIR/tmp.O4UgdBWo0T/review-pr.aCt7St",
   "head_sha": "85245ecd4a96c68847ebf336ffe139dcf061890f",
   "base_sha": "3f3f6336485b90980afd1281e9cafaee2a32357c",
   "merge_base_sha": null,

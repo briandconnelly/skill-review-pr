@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.kK23v4R18B/review-pr.moHipg",
+  "dir": "$TMPDIR/tmp.kK23v4R18B/review-pr.moHipg",
   "head_sha": "6475b9b75357b39a802cefaa0298014580fd9e2a",
   "base_sha": "eb06f85968a4c95a051e5f65a994db114c459104",
   "merge_base_sha": null,

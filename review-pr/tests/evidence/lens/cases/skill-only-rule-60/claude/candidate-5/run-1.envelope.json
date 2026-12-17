@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.4kVkZXyRFp/review-pr.3VGPIC",
+  "dir": "$TMPDIR/tmp.4kVkZXyRFp/review-pr.3VGPIC",
   "head_sha": "4f137971e73c3c58b51de525c629a3e441aff5b5",
   "base_sha": "0d7e4ce748c03bbff6122af899bcc53fed98da74",
   "merge_base_sha": null,

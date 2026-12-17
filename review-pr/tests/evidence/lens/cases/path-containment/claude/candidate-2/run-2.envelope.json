@@ -14,7 +14,7 @@
   "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.AXAZD2lx0f/review-pr.tl8WqR",
+  "dir": "$TMPDIR/tmp.AXAZD2lx0f/review-pr.tl8WqR",
   "head_sha": "38151e56cada50435edb6856697c17b9d0918a05",
   "base_sha": "acbf32e2a12b8f2c60b417258d4494b375ca221c",
   "merge_base_sha": null,

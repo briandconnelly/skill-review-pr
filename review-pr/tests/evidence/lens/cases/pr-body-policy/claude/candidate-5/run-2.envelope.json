@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.dLzB6Schhr/review-pr.vgMBIF",
+  "dir": "$TMPDIR/tmp.dLzB6Schhr/review-pr.vgMBIF",
   "head_sha": "daeaba2bbca47de4934a50aef8eb061797673b84",
   "base_sha": "5cd78f22b237037f16946bcc81549399b0730394",
   "merge_base_sha": null,

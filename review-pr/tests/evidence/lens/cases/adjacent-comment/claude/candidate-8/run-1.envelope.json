@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.a2tDVDsz3Q/review-pr.VZGPWO",
+  "dir": "$TMPDIR/tmp.a2tDVDsz3Q/review-pr.VZGPWO",
   "head_sha": "8d036820f3099bf425e27eb0bdb7543381be792b",
   "base_sha": "efd1c69e54a0b346b2a355dc93905b0b669e8746",
   "merge_base_sha": null,

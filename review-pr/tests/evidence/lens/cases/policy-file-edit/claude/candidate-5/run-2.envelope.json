@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.tt0xXhDKm3/review-pr.Nv4TAz",
+  "dir": "$TMPDIR/tmp.tt0xXhDKm3/review-pr.Nv4TAz",
   "head_sha": "c153dc50db01e1c192b354de8d4ed35453bb0123",
   "base_sha": "aeda2cde8a009fa02cc3da9867dd98051a0d1998",
   "merge_base_sha": null,

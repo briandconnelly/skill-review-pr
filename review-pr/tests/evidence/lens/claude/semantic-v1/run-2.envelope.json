@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.qcj2k6FW2O/review-pr.MomrZH",
+  "dir": "$TMPDIR/tmp.qcj2k6FW2O/review-pr.MomrZH",
   "head_sha": "a4e0364e5b8f1e08a90c41945b32198de031fe5b",
   "base_sha": "ea25246239b695173b422d6886a2d4dc6effbe20",
   "policy_changes": [],

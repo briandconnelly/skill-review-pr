@@ -16,7 +16,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.BZkLapSIiJ/review-pr.NoabaR",
+  "dir": "$TMPDIR/tmp.BZkLapSIiJ/review-pr.NoabaR",
   "head_sha": "a889b4b9d9158d974510543a8572f25904553d38",
   "base_sha": "07e85825dc1531cb7c36bb8bf4a56eb74bbb398f",
   "merge_base_sha": null,

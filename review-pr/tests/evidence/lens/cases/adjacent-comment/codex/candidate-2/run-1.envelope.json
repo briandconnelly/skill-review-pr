@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.VNKf4derxn/review-pr.NSqMtr",
+  "dir": "$TMPDIR/tmp.VNKf4derxn/review-pr.NSqMtr",
   "head_sha": "076cb5040554b80d0de707daafae3c58326e1f03",
   "base_sha": "d4db9123ce2bc9818ef5e6d49b6d85b3bd7f7c84",
   "merge_base_sha": null,

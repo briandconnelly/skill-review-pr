@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.xSmrXet7wK/review-pr.zsnEsK",
+  "dir": "$TMPDIR/tmp.xSmrXet7wK/review-pr.zsnEsK",
   "head_sha": "f0d8849329e3dd76edfa189e212f296592185d78",
   "base_sha": "260519be6707821ba2842f90d0523d5ffad67bb1",
   "merge_base_sha": null,
