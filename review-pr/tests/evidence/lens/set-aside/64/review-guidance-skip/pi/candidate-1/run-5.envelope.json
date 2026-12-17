@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNo reportable defects were found within the project-policy review scope.\n\n## Changes\nThe pull request adds a log-pruning script, a human-readable byte formatter, and tests for expired rotated-log removal and basic size formatting.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05964734,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0hrf9AWAg3/review-pr.AiusW1",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "57d1f5e62a7815d409582e4691068d7f5f11c2ad"
+}

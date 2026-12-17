@@ -1,4 +1,6 @@
 snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
-$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	1	49110	38954	3226	0.1231	11	32078	NA	NA
-$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	2	48223	44290	2720	0.0829	10	25802	NA	NA
-$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	3	48530	44378	3136	0.0923	10	31206	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	1	53348	40747	3495	0.1788	10	34757	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	2	52338	40416	3092	0.1653	10	31409	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	3	37630	33155	3300	0.1084	9	31335	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	4	52045	46880	2870	0.1081	11	28656	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/claude/baseline	5	52562	47061	3156	0.1165	10	29586	NA	NA

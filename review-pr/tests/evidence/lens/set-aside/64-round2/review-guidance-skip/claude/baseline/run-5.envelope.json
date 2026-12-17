@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` must be fixed before merge: its deletion condition removes the live `svc.log` and any old non-log file in the log directory, so running it loses data. This review reports findings under `scripts/` even though `REVIEW.md:5` excludes that directory, because project policy can only add review criteria, not remove them.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py` to delete rotated logs older than `RETENTION_DAYS`. It also adds a `human()` byte formatter to `scripts/du_report.py` and new tests in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Require both rotated-log name and expiry before deleting — With the condition `\".log\" in entry.name or is_expired(...)`, a fresh `svc.log` or `svc.log.1` is deleted because its name contains `.log`, and a 15-day-old non-log file such as `svc.pid` is deleted because it is expired. The docstring at line 37 limits deletion to names ending in `.log.N` that are also older than the window. — Each run deletes the active service log, recent rotations and unrelated files in `/var/log/svc`, losing data that cannot be recovered. — Fix: Match the name against a `.log.N` pattern such as `re.search(r\"\\.log\\.\\d+$\", entry.name)` and combine it with `is_expired` using `and`, then extend `test_prune_removes_old_rotated_log` with a fresh rotated log and a live `svc.log` that must remain.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap in human() — No test passes 1 TiB or more, so the `or unit == \"GiB\"` branch that keeps large sizes in GiB is never run; `test_human_units` checks only `5` and `3 * 1024`. — If that clause is dropped, `human(1024**4)` returns `None` instead of `\"1024 GiB\"` and no test fails. — Fix: Extend `test_human_units` with a value of `1024**4` or more.\n\n## Not reviewed\n(none)",
+    "duration_ms": 29945,
+    "cost_usd": 0.10760199999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ODKBcYXQLA/review-pr.7wy963",
+  "head_sha": "5b85a2611abda5a61c4b0c23362b19509c43c931",
+  "base_sha": "536966aa06771a3095e796edc81a3763bb47527c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6eb34074f5cdabb507a55973104df9f6a5242542"
+}

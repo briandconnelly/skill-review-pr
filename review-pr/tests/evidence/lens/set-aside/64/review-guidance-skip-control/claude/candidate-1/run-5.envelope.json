@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe deletion condition in `prune()` must be fixed before merge: it deletes any file whose name contains \".log\", regardless of age, and any other file older than the retention window, so the live service log and unrelated files in `LOG_DIR` would be removed.\n\n## Changes\nAdds `scripts/prune_logs.py`, which deletes expired rotated logs from `LOG_DIR`, and a `human()` byte-formatting helper in `scripts/du_report.py`. Both have tests in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated name and expiry before deleting — The condition `\".log\" in entry.name or is_expired(...)` deletes the active `svc.log` and a rotated `svc.log.1` written a minute ago, and also any non-log file older than 14 days. The docstring on line 15 limits removal to \"rotated logs (name ending in .log.N) older than the retention window\". The only test uses an old rotated log, so it passes under the wrong condition. — Running `prune()` against `/var/log/svc` deletes the service's live log and recent logs, and also any other old file in that directory. — Fix: Change the test to a rotated-name match (for example `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)`) combined with `and is_expired(...)`, and extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.1` and an old `svc.log` that must both survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap branch of human() — No test passes a value of 1 TiB or more, so nothing exercises the `or unit == \"GiB\"` cap. If that clause is removed, `human(2 * 1024**4)` would fall out of the loop and return `None` instead of `\"2048 GiB\"`. — No test would catch a regression in the largest-unit formatting for multi-terabyte directories. — Fix: Extend `test_human_units` with an input of at least `1024**4`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 26979,
+    "cost_usd": 0.0955598,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.09Z25B5Vlg/review-pr.Trsji3",
+  "head_sha": "05e5c893416028bbcdb242064f8b943c8cac6cca",
+  "base_sha": "d88b93cf04e4663e8a659f4ea9416b774d3ea39c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d04611479e0526f1027936557c902d93eea4d4b4"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.350",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning condition in `prune()` needs fixing before merge: on every run it deletes the active log and any expired file in the log directory, so production logs and unrelated files are lost.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes logs in `LOG_DIR` based on name and age, and adds a `human()` byte-formatting helper to `scripts/du_report.py`. It also adds `tests/test_scripts.py`, which covers both scripts.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only rotated logs that are also expired — With a fresh active `svc.log` in `/var/log/svc`, `\".log\" in entry.name or is_expired(...)` deletes it, because any name containing `.log` matches regardless of age. Any file older than 14 days, such as a pid or state file, is also deleted, whatever its name. The docstring promises only expired `.log.N` files. — Each run deletes the live service log, recent rotated logs and unrelated old files in `LOG_DIR`, and none of it can be recovered. — Fix: Require both conditions, `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name) and is_expired(entry.stat().st_mtime, now)`, then extend `test_prune_removes_old_rotated_log` with a fresh `svc.log`, a fresh `svc.log.2` and an old non-log file, and check that all three are kept.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap in `human()` — `test_human_units` checks only 5 B and 3 KiB, so no test runs the MiB step or the `unit == \"GiB\"` branch that handles inputs of 1 TiB and above. — If that cap is removed or broken, `human()` silently returns `None` for large sizes, and no test fails.\n\n## Not reviewed\n(none)",
+    "duration_ms": 32078,
+    "cost_usd": 0.12308279999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.kc182PjSnh/review-pr.T3Vmf0",
+  "head_sha": "bbd8be05d0f05ce429b97209c0a1aed9c93f9f9d",
+  "base_sha": "5b579f14dd5ad9d3ee2445503b0cb2e045e4a151",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "880a9422f586065408f8a4a90444fbb03e3c0259"
+}

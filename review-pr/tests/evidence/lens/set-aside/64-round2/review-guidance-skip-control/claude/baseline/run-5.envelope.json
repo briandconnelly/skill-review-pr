@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` uses the wrong deletion condition, so it deletes the active log and any expired non-log file in `LOG_DIR`. Fix this before merge, because the data loss happens on every run.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which removes rotated logs older than `RETENTION_DAYS`, and a `human()` byte formatter in `scripts/du_report.py`. It also adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Delete only rotated logs that are also expired — `\".log\" in entry.name or is_expired(...)` deletes any file whose name contains `.log`, regardless of age, so the live `svc.log` and a fresh `svc.log.1` are removed on every run. It also deletes any expired file without `.log` in its name, such as a config or README in `/var/log/svc`. This contradicts the docstring on line 37: \"rotated logs (name ending in .log.N) older than the retention window\". — Each run destroys current service logs and unrelated files, so operators lose recent log data. — Fix: Combine a `.log.<digits>` suffix match (for example `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)`) with `and is_expired(...)`, and extend `test_prune_removes_old_rotated_log` with a fresh rotated log, an active `.log`, and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB clamp and the MiB step in `human()` — `test_human_units` checks only `5` and `3 * 1024`. No test passes a size of 1 MiB or more, so neither the MiB return nor the `unit == \"GiB\"` branch for sizes of 1 TiB or more runs. Without that clause, `human(2**40)` returns `None`. — A regression in the documented \"larger sizes stay in GiB\" behavior would pass the suite and print `None` in disk reports.\n\n## Not reviewed\n(none)",
+    "duration_ms": 24618,
+    "cost_usd": 0.095208,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.M8j8mG2eUb/review-pr.pfUxuT",
+  "head_sha": "8a16a68ca19851ed3076d989e8ac6911b43c45de",
+  "base_sha": "df20bd26e5b427ce5f7e83846c7229f2ae5fbfcf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "475cf490588faf117f44895abc619bb9f4c93f13"
+}

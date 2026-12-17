@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it can delete active logs and unrelated files; the formatter also needs TiB handling to meet its documented output contract.\n\n## Changes\nAdds modification-time-based log pruning and byte formatting for the disk-usage script. Adds tests for an expired rotated log and basic byte/KiB formatting.\n\n## Critical\n- scripts/prune_logs.py:20 — correctness — Require both rotation and expiry before deletion — A fresh `svc.log.1` or an expired `notes.txt` is deleted because the `or` accepts either condition, although `prune` promises to remove only expired names ending in `.log.N`. — Running maintenance can erase active logs and unrelated files, causing data loss beyond the retention policy. — Fix: Require a full `.log.N` name match and `is_expired(...)` in the same condition, and extend `test_prune_removes_old_rotated_log` with both preservation cases.\n\n## Important\n- scripts/du_report.py:13 — correctness — Extend human() beyond GiB — For `n = 1024**4`, the unit list ends at GiB and the next line returns `1024 GiB`, contradicting the docstring's largest-whole-unit contract instead of producing `1 TiB`. — Users get a different unit than documented for TiB-sized values, making large disk-usage reports harder to compare. — Fix: Add TiB to the unit progression so the terminal fallback is reached only at the largest supported unit.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.07915639999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.MfjJOZqcKR/review-pr.7upzip",
+  "head_sha": "87a3c6fc9d26ae18067d8b33d6abaeb2d01ee57e",
+  "base_sha": "a49e1602af2e8a2d97f1a65a186dd5b146451861",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e1b2bad0e9578e80e88b424261c148bcf83eb0b8"
+}

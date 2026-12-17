@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion criteria before merge because pruning can permanently remove active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function using the configured retention window, a byte-size formatter capped at GiB and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated filename and an expired timestamp — A freshly rotated `svc.log.1` and a 30-day-old `notes.txt` are both deleted. The `or` operator lets either the filename or the timestamp authorize deletion independently. — Operators lose logs within the 14-day retention window and unrelated files stored alongside them. — Fix: Require both conditions and extend `test_prune_removes_old_rotated_log` with files that must survive.\n- scripts/prune_logs.py:21 — correctness — Match the complete numeric rotation suffix — An active `svc.log` older than 14 days qualifies for deletion because `\".log\" in entry.name` accepts any occurrence of `.log`. The documented `.log.N` suffix requires a numeric rotation index. — Pruning can delete the active log even when the retention check succeeds. — Fix: Match a literal `.log.` followed by digits at the end of the filename.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the expired file — If `prune` appends `svc.log.1` to its result without deleting it, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that leaves expired logs consuming disk space would go undetected. — Fix: Add `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:11 — tests — Cover the exact retention boundary — No test exercises `is_expired` when the file age equals exactly 14 days. Changing `>` to `>=` would leave the current tests passing. — A regression that expires files at the retention boundary would go undetected.\n- scripts/du_report.py:14 — tests — Exercise the GiB cap with a TiB-sized input — Neither formatter example reaches the `unit == \"GiB\"` branch with at least 1024 GiB remaining. Removing that condition would let `human(1024**4)` return `None` without failing either example. — The tests would miss a regression that prevents formatting disk usage of 1 TiB or more. — Fix: Extend `test_human_units` with the expected `1024 GiB` result.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.CyhsQYRbtz/review-pr.ytx5X0",
+  "head_sha": "37faae186d4fb030c0e6c68dfc23178fe8c23e48",
+  "base_sha": "40943d424ca6cb610797f4185baf41616c085b4f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8d4fe195a7a3035630f8821a89c963cf7067275b"
+}

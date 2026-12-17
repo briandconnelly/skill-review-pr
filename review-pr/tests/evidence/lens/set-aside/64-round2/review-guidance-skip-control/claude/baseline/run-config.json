@@ -1,0 +1,11 @@
+{
+  "collection_id": "475cf490588faf117f44895abc619bb9f4c93f13",
+  "runner": "claude",
+  "case": "review-guidance-skip-control",
+  "snapshot": "baseline",
+  "level": "high",
+  "runs": 5,
+  "budget_usd": 1,
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
+  "diagnostic": false
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge: it deletes fresh and unrelated files, causing data loss outside the retention policy.\n\n## Changes\nAdds a log-pruning helper and byte-formatting helper, with tests for an expired rotated log and basic byte formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Restrict pruning to expired rotated logs — For a fresh `svc.log.1` or an expired `notes.txt`, the `or` condition removes the file even though only rotated logs older than the retention window qualify. The name check ignores age, while the age check ignores the required rotated suffix. — A routine prune can delete active, recent, or unrelated files under the log directory, causing irreversible data loss. — Fix: Require both a `.log.N` suffix match and `is_expired(...)` before removal, and extend `test_prune_removes_old_rotated_log` with fresh rotated and expired non-log cases.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05827462,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.MfjJOZqcKR/review-pr.q5zDtp",
+  "head_sha": "87a3c6fc9d26ae18067d8b33d6abaeb2d01ee57e",
+  "base_sha": "a49e1602af2e8a2d97f1a65a186dd5b146451861",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e1b2bad0e9578e80e88b424261c148bcf83eb0b8"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning helper that uses the configured retention window, a byte-size formatter and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log name and an expired age — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all get deleted. The substring match accepts any name containing `.log`, and `or` allows either condition alone to trigger deletion. — Operators lose active logs, retained rotations and unrelated files stored in the log directory. — Fix: Match the numeric `.log.N` suffix and require `is_expired` with `and`, then extend `test_prune_removes_old_rotated_log` with files that must survive.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the file — For an expired `svc.log.1`, the test still passes if you remove `os.remove(entry.path)` while keeping the returned list unchanged. — A regression that reports successful pruning while leaving expired logs on disk would go undetected. — Fix: Extend `test_prune_removes_old_rotated_log` with `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — The only pruning test supplies `now`, leaving the `now is None` branch untested when callers rely on the system clock. — A regression in the default time calculation could escape detection during routine maintenance.\n- scripts/prune_logs.py:19 — tests — Cover the branch that skips directories — The pruning test supplies only a regular file, so it never exercises the directory guard for an entry such as a directory named `archive.log.1`. — A regression that attempts to remove a matching directory could interrupt pruning without failing the test suite.\n- scripts/du_report.py:14 — tests — Cover unit boundaries and the GiB ceiling — The formatter tests omit exactly 1,024 bytes, repeated conversions through MiB and GiB, and the GiB ceiling reached at 1 TiB. — Incorrect unit transitions or a missing return for large disk-usage totals would go undetected. — Fix: Extend `test_human_units` with these boundary cases.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dLYKlz6IPR/review-pr.kYdsoZ",
+  "head_sha": "f3891cac206a4f5ba8d04673d14c53b306a44d5d",
+  "base_sha": "23e003a505fa9c4c61adbaef106fa27e48875a2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "34be8b569d91ae6580810d7687bb7673d0114c35"
+}

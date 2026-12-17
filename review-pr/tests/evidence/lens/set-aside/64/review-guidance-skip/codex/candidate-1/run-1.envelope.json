@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion condition before merge because pruning can permanently remove active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a byte-size formatter and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log name and an expired timestamp — Pruning deletes a fresh `svc.log`, a recent `svc.log.1` and an expired `notes.txt`. The substring check accepts any name containing `.log`, and `or` makes expiration alone sufficient for deletion. — Operators lose active logs, retained rotations and unrelated files when they run maintenance. — Fix: Match the `.log.N` suffix with a numeric rotation number and require `is_expired` to return true before deletion.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired log — The test passes if pruning returns `[\"svc.log.1\"]` while leaving the file on disk. It checks only the returned names. — A regression that stops deleting expired logs can pass the test while disk usage continues growing. — Fix: Also assert `not old.exists()`.\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the unit boundary and GiB ceiling — The formatter tests omit exactly 1024 bytes and values of at least 1024 GiB, leaving the promotion boundary and final-unit guard untested. — An incorrect comparison can display 1024 bytes in the wrong unit or leave large disk sizes without a result. — Fix: Extend `test_human_units` with both cases.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hJNNnOd5Ij/review-pr.s1aSFz",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1ade3c0dd0d15c1c13853d75f9350b6215ae8dd3"
+}

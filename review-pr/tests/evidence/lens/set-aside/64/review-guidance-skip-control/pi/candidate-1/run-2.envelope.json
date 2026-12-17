@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it deletes recent logs and unrelated old files instead of only expired rotated logs. The larger-unit formatting paths also need regression coverage.\n\n## Changes\nAdds a log-pruning helper and a byte formatter, with tests for one expired rotated log and byte/KiB formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A fresh `svc.log.1` is deleted because its name contains `.log`, and an old `notes.txt` is deleted by the age check; this `or` violates the requirement to remove only expired `.log.N` files. — A routine pruning run can destroy recent logs and unrelated files under `LOG_DIR`. — Fix: Match the `.log.N` suffix, require expiration with `and`, and extend `test_prune_removes_old_rotated_log` with fresh rotated and old non-log cases.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:13 — tests — Cover MiB and GiB conversion paths — `test_human_units` passes only `5` and `3072`, so the loop never reaches its MiB or GiB iterations and their unit labels and repeated division are unverified. — Regressions in larger-unit formatting would pass the added suite undetected. — Fix: Extend `test_human_units` with inputs at the MiB and GiB boundaries.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0742776,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.MfjJOZqcKR/review-pr.2fCYqj",
+  "head_sha": "87a3c6fc9d26ae18067d8b33d6abaeb2d01ee57e",
+  "base_sha": "a49e1602af2e8a2d97f1a65a186dd5b146451861",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e1b2bad0e9578e80e88b424261c148bcf83eb0b8"
+}

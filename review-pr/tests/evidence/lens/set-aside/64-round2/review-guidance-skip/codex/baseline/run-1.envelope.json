@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning conditions before merge because they allow deletion of active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a byte-size formatter and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion. The `or` operator lets either the filename or the age satisfy the condition independently. — Operators lose logs within the 14-day retention window and unrelated files stored alongside them. — Fix: Require both a matching rotated filename and an expired modification time, and extend `test_prune_removes_old_rotated_log` to cover retained files.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in .log.N — A 30-day-old active `svc.log` passes the filename check because `\".log\" in entry.name` accepts any occurrence of the substring. Requiring expiration alongside this check still permits its deletion. — Pruning can remove the active log even when the retention check succeeds correctly. — Fix: Match a terminal `.log.` suffix followed by one or more digits.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the old log — For an expired `svc.log.1`, the test passes if `prune` returns the filename while leaving the file on disk. The assertion checks only the returned list. — A regression that stops deleting expired logs can pass this test and leave disk space unreclaimed. — Fix: Add `assert not old.exists()` after the existing assertion.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers omit the timestamp. — A regression in the default clock path could break routine pruning without failing either test.\n- scripts/du_report.py:14 — tests — Cover the exact unit transition at 1024 bytes — Neither formatter input reaches the comparison with `n == 1024`, so changing `<` to `<=` would leave both assertions passing. — The formatter could display `1024 B` instead of `1 KiB` without detection. — Fix: Extend `test_human_units` with the exact transition.\n- scripts/du_report.py:14 — tests — Exercise the GiB ceiling for larger sizes — Formatting `1024 ** 4` bytes requires the `unit == \"GiB\"` branch, which neither formatter test reaches. — Removing the ceiling could make the formatter return `None` for terabyte-sized inputs without failing the tests. — Fix: Extend `test_human_units` with a size of at least one TiB.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.LK37ldMnZe/review-pr.zyjXNO",
+  "head_sha": "5b85a2611abda5a61c4b0c23362b19509c43c931",
+  "base_sha": "536966aa06771a3095e796edc81a3763bb47527c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "360cd1c7df881dcf881234764c88bc79db27431d"
+}

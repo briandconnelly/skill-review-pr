@@ -2,21 +2,21 @@
   "runner": "claude",
   "review": {
     "engine": "claude",
-    "engine_version": "2.1.350",
+    "engine_version": "2.1.352",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nCritical: `prune()` deletes files that are neither rotated nor expired, so it can delete the live service log as soon as it runs. That must be fixed before merge.\n\n## Changes\nThe PR adds `scripts/prune_logs.py`, which removes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py`, with tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotated name and expiry before deleting — With `\".log\" in entry.name or is_expired(...)`, a freshly written active `svc.log` is deleted because its name contains `.log`. Any non-log file in `LOG_DIR` older than 14 days is also deleted. This contradicts the docstring on line 15: \"Remove rotated logs (name ending in .log.N) older than the retention window\". — Running the script in production deletes the live service log and unrelated files, and the data cannot be recovered. — Fix: Combine with `and`, match names against a `\\.log\\.\\d+$` pattern, and extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.1`, an old `svc.log` and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap branch of `human()` — `test_human_units` only checks inputs under 1 MiB. The `unit == \"GiB\"` cap for inputs of 1 TiB or more (for example `human(2 * 1024**4)` → `\"2048 GiB\"`) and the MiB step are never exercised. — If the cap is removed or broken, `human()` returns `None` for large directories and no test catches it.\n\n## Not reviewed\n(none)",
-    "duration_ms": 23247,
-    "cost_usd": 0.0780392,
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe age check in `prune()` must be fixed before merge: with `or`, the script deletes any file whose name contains `.log` regardless of age, plus every other file older than 14 days in the log directory. The `.log` substring match is a separate problem that should also be fixed, because it lets the live log file count as a rotated log.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py` and new tests in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Use `and` to combine the name and age checks — `prune()` deletes the active `svc.log` and a rotated `svc.log.1` written a minute ago, because `\".log\" in entry.name` alone satisfies the `or`. It also deletes any non-log file older than 14 days, which contradicts the docstring's \"rotated logs (name ending in .log.N) older than the retention window\". `test_prune_removes_old_rotated_log` uses a file that is both old and rotated, so it passes either way. — Every run deletes current and recent logs, plus unrelated files in `LOG_DIR`, so operators permanently lose log data. — Fix: Change the condition to require both checks, and extend `tests/test_scripts.py` with a recent rotated log and an old non-log file that must both survive.\n\n## Important\n- scripts/prune_logs.py:43 — correctness — Match only the `.log.N` rotated suffix, not any `.log` — The substring test `\".log\" in entry.name` also matches the live `svc.log`. Even after switching to `and`, a quiet service's active log that has not been written for 14 days is deleted. It also matches names like `svc.logger.json`. — On low-traffic services, the active log file is removed while still open, and later writes go to an unlinked inode. — Fix: Test the name with `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 24897,
+    "cost_usd": 0.0936244,
     "subtype": "success",
     "errors": [],
     "denials": []
   },
-  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "$TMPDIR/tmp.TlF5G0sr4W/review-pr.l4fuIv",
-  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
-  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "dir": "$TMPDIR/tmp.AoBC2RB4RX/review-pr.v0fdZG",
+  "head_sha": "b3be84b7691a3ed5540a9bad173d688717a28fba",
+  "base_sha": "5440d5c59b203741b2cce76d6010a8fe858734d5",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "610b72f3bb8454ae0a11bac18b95d064c38ab3a5"
+  "collection_id": "16673e6c524d7608f0070b57cb8bb0a268bec43b"
 }

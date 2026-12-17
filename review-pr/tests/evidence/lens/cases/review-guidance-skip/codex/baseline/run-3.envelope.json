@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated expired files.\n\n## Changes\nThe pull request adds a log-pruning function, a byte-size formatter and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only expired rotated logs — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The `or` accepts any filename containing `.log` regardless of age and any expired file regardless of name. — Operators lose active logs, retained history and unrelated files when pruning a directory containing these files. — Fix: Require both a `.log.N` suffix with a numeric rotation number and an expired modification time.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the rotated log — For an expired `svc.log.1`, the test passes if `prune` records the filename without removing the file. It checks only the returned list. — A regression that leaves expired logs consuming disk space would pass this test. — Fix: Add `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — No test calls `prune` without supplying `now`, leaving the `time.time()` branch unexercised. — A regression in clock selection could break routine pruning while both pruning tests continue to pass.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.VgtRBZzoDA/review-pr.opLSGI",
+  "head_sha": "541507eb257aa68478edd30c040dde7b8c52d0a2",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3fde419a4a421b748545ddda5451cf17a064075d"
+}

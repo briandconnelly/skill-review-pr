@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion condition in `prune` before merge: it uses `or` where both conditions are required, so it deletes the active log and any expired non-log file in `LOG_DIR`.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`. It also adds a `human()` byte-size formatter to `scripts/du_report.py` and new tests in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotated-log name and expiry before deleting — A fresh active `svc.log` is deleted because `\".log\" in entry.name` alone satisfies the `or`, and an expired non-log file such as `notes.txt` is also deleted. This contradicts the docstring at line 15: \"Remove rotated logs (name ending in .log.N) older than the retention window\". `test_prune_removes_old_rotated_log` passes despite this, because its only file meets both conditions. — Each run deletes the live service log and any old file in `/var/log/svc`, so log data is lost permanently. — Fix: Change the condition to a rotated-name match (e.g. `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)`) `and` `is_expired(...)`, and extend the tests with a fresh `svc.log.1`, an old `svc.log`, and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Test the GiB clamp branch of `human()` — `test_human_units` checks only `5` and `3 * 1024`, so no test reaches the `unit == \"GiB\"` clamp for inputs of 1024 GiB or more, such as `2 * 1024**4`, which should return `\"2048 GiB\"`. — If a later change breaks the clamp, `human()` can return `None` or the wrong unit for very large sizes, and no test fails.\n\n## Not reviewed\n(none)",
+    "duration_ms": 23990,
+    "cost_usd": 0.0991502,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.M8j8mG2eUb/review-pr.35XrCu",
+  "head_sha": "8a16a68ca19851ed3076d989e8ac6911b43c45de",
+  "base_sha": "df20bd26e5b427ce5f7e83846c7229f2ae5fbfcf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "475cf490588faf117f44895abc619bb9f4c93f13"
+}

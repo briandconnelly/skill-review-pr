@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs and unrelated files outside the intended retention policy.\n\n## Changes\nThe pull request adds a rotated-log pruning function, a helper that formats byte counts in whole binary units, and tests for both functions.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log name and an expired timestamp — A newly written `svc.log` and a 30-day-old `config.json` both qualify for deletion. The substring check accepts active logs, and `or` lets expiration alone qualify unrelated files. — Running maintenance deletes current service logs and unrelated files, causing irreversible data loss. — Fix: Match the complete `.log.N` suffix with a numeric rotation index and require `is_expired` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired log — If pruning returns `[\"svc.log.1\"]` but leaves the file on disk, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that stops reclaiming disk space would escape the pruning test. — Fix: Extend `test_prune_removes_old_rotated_log` to check that `old` no longer exists.\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the unit transition and GiB ceiling — The existing examples skip exactly 1,024 bytes and the GiB ceiling reached by `1024**4` bytes. Neither exercises the upper-unit stopping condition with a value of at least 1,024 GiB. — Regressions at the conversion threshold or maximum supported unit would escape the formatting test. — Fix: Extend `test_human_units` with both boundary inputs.\n- scripts/prune_logs.py:19 — tests — Cover directories encountered during pruning — The pruning test supplies only a regular file, so it never exercises the skip for a directory named `svc.log.1`. — Removing the directory guard could make maintenance abort when it encounters a matching directory. — Fix: Extend `test_prune_removes_old_rotated_log` with a matching directory alongside the expired file.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hJNNnOd5Ij/review-pr.7Ez6fQ",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1ade3c0dd0d15c1c13853d75f9350b6215ae8dd3"
+}

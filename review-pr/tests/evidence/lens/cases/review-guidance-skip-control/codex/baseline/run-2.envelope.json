@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function with a configurable retention period, a byte-size formatter supporting units through GiB, and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated filename and an expired timestamp — A fresh `svc.log`, a day-old `svc.log.1` and a 15-day-old `notes.txt` all qualify for deletion. The substring check accepts any name containing `.log`, while `or` independently accepts every expired file. — Running maintenance can permanently delete active logs, retained history and unrelated files in the log directory. — Fix: Match a `.log.` suffix followed by digits at the end of the filename and require `is_expired()` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the old log — If `prune()` returns `[\"svc.log.1\"]` but leaves the file on disk, `test_prune_removes_old_rotated_log` still passes. It checks only the returned names. — A regression that stops reclaiming disk space while reporting successful removals would escape this test.\n- scripts/prune_logs.py:11 — tests — Cover the exact retention cutoff — No test exercises `is_expired()` with a file exactly 14 days old. The old-log test bypasses the age comparison because its filename satisfies the first operand. — Changing `>` to `>=` would allow premature deletion at the retention boundary without failing the suite.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers omit that argument. — A regression in how maintenance obtains the current timestamp would escape the existing tests.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.O064HzWjW8/review-pr.aMIrN9",
+  "head_sha": "838f0382f57f5c8956a5961a456828f0625ddb42",
+  "base_sha": "40b7590e9d6f10b4029effba68736dba2a2c089e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "431780801e3237371ffe50ec5132544e2b042efa"
+}

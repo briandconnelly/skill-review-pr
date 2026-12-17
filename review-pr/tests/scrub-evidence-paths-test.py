@@ -5,6 +5,7 @@
 
 import getpass
 import importlib.util
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -35,6 +36,52 @@ class ScrubTest(unittest.TestCase):
         self.assertEqual(
             self.run_scrub('"/private/var/folders/q1/abc123/T/tmp.X/run"'), '"$TMPDIR/tmp.X/run"'
         )
+
+    def test_streamed_macos_tmp_fragments(self):
+        # A runner streams a tool call's path in pieces, so no piece holds the whole root.
+        for piece, want in (
+            ('{"delta":"/var/folders/4_/s6fbcj"}', '{"delta":"$TMPDIR"}'),
+            ('{"delta":"/var/folders/4_/"}', '{"delta":"$TMPDIR"}'),
+            ('{\\"path\\":\\"/private/var/folders/4_/s6"}', '{\\"path\\":\\"$TMPDIR"}'),
+            ('"delta":"e/var/folders/4_/s6fbcjyn4b1"', '"delta":"e$TMPDIR"'),
+            ('"/var/folders/q1/abc123/C/cache"', '"$TMPDIR/C/cache"'),
+        ):
+            self.assertEqual(self.run_scrub(piece), want)
+        # A whole root still keeps its suffix, and an unrelated /var path is untouched.
+        self.assertEqual(self.run_scrub('"/var/folders/q1/abc123/T/x"'), '"$TMPDIR/x"')
+        self.assertEqual(self.run_scrub('"/var/log/svc"'), '"/var/log/svc"')
+
+    def test_fragment_keeps_delimiters(self):
+        self.assertEqual(
+            self.run_scrub("Using `/var/folders/q1/abc123` now"), "Using `$TMPDIR` now"
+        )
+        self.assertEqual(self.run_scrub("cd /var/folders/q1/abc123;pwd"), "cd $TMPDIR;pwd")
+
+    def test_root_split_across_deltas(self):
+        def stream(*pieces):
+            return "\n".join(f'{{"delta":"{p}"}}' for p in pieces)
+
+        # Raw: the user's components arrive in records after the one naming /var/folders/.
+        raw = stream(
+            '{\\"path\\": \\"',
+            "/private",
+            "/var/folders/",
+            "q1",
+            "/abc12",
+            "3def",
+            "/T/tmp.X",
+            "/run",
+        )
+        want = stream('{\\"path\\": \\"', "$TMPDIR", "", "", "", "", "/tmp.X", "/run")
+        self.assertEqual(self.run_scrub(raw), want)
+        # Already cut short by an earlier scrub, with the leftover components still exposed.
+        cut = stream("/private", "$TMPDIR", "yy47kpf51gb", "44d8wg1yw", "/T/tmp.eop5f")
+        self.assertEqual(self.run_scrub(cut), stream("$TMPDIR", "", "", "", "/tmp.eop5f"))
+        joined = "".join(json.loads(line)["delta"] for line in self.run_scrub(cut).splitlines())
+        self.assertNotIn("yy47", joined)
+        # A root already scrubbed whole is left as it is.
+        done = stream("$TMPDIR", "/tmp.X/run")
+        self.assertEqual(self.run_scrub(done), done)
 
     def test_claude_code_session_tmp(self):
         text = '"/private/tmp/claude-501/-Users-someone-projects-x/abc/tasks/t.output"'

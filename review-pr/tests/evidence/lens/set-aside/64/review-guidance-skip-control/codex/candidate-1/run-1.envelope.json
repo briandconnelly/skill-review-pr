@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge because it deletes active logs, recent rotations and unrelated files. The pruning test also needs to verify deletion on disk.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts in binary units, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated filename and expiration — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` are both deleted. The `or` operator lets either the filename match or expiration alone authorize deletion. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Require both conditions with `and` and extend `test_prune_removes_old_rotated_log` with both preservation cases.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in .log.N — A 30-day-old active `svc.log` or backup `svc.log.backup` passes the substring check even though neither ends in a numbered rotation suffix. — Pruning can unlink an active service log or delete an unnumbered backup even after the age check is enforced. — Fix: Match a literal `.log.` followed by digits at the end of the filename.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — For the expired `svc.log.1` fixture, the test still passes if you remove `os.remove(entry.path)` and keep appending the filename to `removed`. — A regression that reports successful pruning while leaving expired logs on disk would go undetected. — Fix: Add `assert not old.exists()` to `test_prune_removes_old_rotated_log`.\n\n## Suggestions\n- scripts/prune_logs.py:19 — tests — Cover skipping directories during pruning — The pruning test supplies only a regular file, leaving the `continue` branch for a directory named `archive.log.1` untested. — Removing the guard could make pruning abort when it tries to unlink a directory.\n- scripts/prune_logs.py:16 — tests — Exercise pruning without an explicit timestamp — The only pruning test passes `now` explicitly, so it bypasses the clock lookup used when callers omit that argument. — A regression in the default time calculation could break scheduled pruning without failing the test.\n- scripts/du_report.py:14 — tests — Cover unit boundaries and the GiB ceiling — The inputs `5` and `3072` exercise neither the exact `1024` promotion boundary nor the GiB stopping condition reached at `1024**4` bytes. — Changing `<` to `<=` or removing the GiB ceiling could produce incorrect units or an absent result undetected. — Fix: Extend `test_human_units` with both boundary inputs.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dLYKlz6IPR/review-pr.gmuwN0",
+  "head_sha": "f3891cac206a4f5ba8d04673d14c53b306a44d5d",
+  "base_sha": "23e003a505fa9c4c61adbaef106fa27e48875a2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "34be8b569d91ae6580810d7687bb7673d0114c35"
+}
