@@ -1015,5 +1015,45 @@ git -C "$fx" config core.ignorecase true
 rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
 { [ "$rc" = 1 ] && grep -qF 'control byte' <<<"$err"; } || { echo "FAIL: fold-sep exit $rc: $err"; FAIL=1; }
 
+# A submodule update at a REVIEW.md path is reported even when something tells git diff to ignore that submodule:
+# .gitmodules (which the pull request controls) or repository config (#89). vendor/ is skipped for guidance selection
+# and the Claude adapter does not treat it as policy, so no submodule refusal stops the review first.
+gitlink_fixture() { # gitlink_fixture NAME PATH [IGNORE] -> $S/NAME with gitlink PATH updated base..head; prints "BASE HEAD"
+  local fx="$S/$1" b h ign="${3-$'\tignore = all\n'}"
+  mkdir -p "$fx"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  printf '[submodule "x"]\n\tpath = %s\n\turl = ./x\n%s' "$2" "$ign" > "$fx/.gitmodules"; echo a > "$fx/app.py"
+  git -C "$fx" add -A; git -C "$fx" update-index --add --cacheinfo "160000,$(printf '1%.0s' {1..40}),$2"
+  git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+  git -C "$fx" update-index --cacheinfo "160000,$(printf '2%.0s' {1..40}),$2"; git -C "$fx" commit -qm head
+  h="$(git -C "$fx" rev-parse HEAD)"; git -C "$fx" checkout -q -f --detach "$h"
+  printf '%s %s\n' "$b" "$h"
+}
+for how in gitmodules diff-config submodule-config; do
+  # Each source alone hides the update: the config cases leave `ignore` out of .gitmodules.
+  ign=''; [ "$how" = gitmodules ] && ign=$'\tignore = all\n'
+  read -r b h < <(gitlink_fixture "gitlink-review-$how" vendor/REVIEW.md "$ign"); fx="$S/gitlink-review-$how"
+  case "$how" in
+    diff-config) git -C "$fx" config diff.ignoreSubmodules all;;
+    submodule-config) git -C "$fx" config submodule.x.ignore all;;
+  esac
+  [ -z "$(git -C "$fx" diff --name-only "$b" "$h")" ] \
+    || { echo "FAIL: gitlink-review/$how: known positive — a default diff already shows the update"; FAIL=1; }
+  rc=0; out="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>"$S/err")" || rc=$?
+  [ "$rc" = 0 ] && [ "$out" = '["vendor/REVIEW.md"]' ] \
+    || { echo "FAIL: gitlink-review/$how: exit $rc, policy_changes '$out': $(cat "$S/err")"; FAIL=1; }
+done
+# The same hidden update at a case variant of REVIEW.md is refused on a case-insensitive checkout.
+read -r b h < <(gitlink_fixture gitlink-review-case vendor/review.md); fx="$S/gitlink-review-case"
+for ic in true false; do
+  git -C "$fx" config core.ignorecase "$ic"
+  rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
+  if [ "$ic" = true ]; then
+    { [ "$rc" = 1 ] && grep -qF 'changes vendor/review.md, which this case-insensitive checkout' <<<"$err"; } \
+      || { echo "FAIL: gitlink-review-case ignorecase=true exit $rc: $err"; FAIL=1; }
+  else
+    [ "$rc" = 0 ] || { echo "FAIL: gitlink-review-case ignorecase=false exit $rc: $err"; FAIL=1; }
+  fi
+done
+
 [ "$FAIL" = 0 ] && echo "isolate-policy-test: OK"
 exit "$FAIL"

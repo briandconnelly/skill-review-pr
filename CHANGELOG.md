@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- A submodule update now appears in the pinned diff and in `policy_changes` even when the pull request's `.gitmodules` or the repository's config tells Git to ignore that submodule.
+  Before, a pull request whose only change was such an update was refused as having nothing to review.
 - Restored base policy files now take Git attributes from the base commit, so a pull request's `.gitattributes`, such as a `working-tree-encoding` rule, can no longer change the text the reviewer reads.
 - On a case-insensitive checkout, a review is now refused when policy isolation would overwrite or remove a head path that differs from a policy path only in letter case, including unchanged files such as `review.md` and directories such as `review.md/` or `Docs/`.
 - Prerequisite checks now accept vendor-suffixed `jq` versions such as macOS's built-in `jq-1.7.1-apple` while still rejecting prereleases, and `checkout-pr.sh` now checks `git --version` exit status and format before comparing versions.
