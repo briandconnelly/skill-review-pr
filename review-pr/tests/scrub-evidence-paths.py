@@ -46,10 +46,51 @@ def replacements(repos):
 
 # macOS per-user temporary roots from other sessions, which tempfile cannot name.
 MACOS_TMP = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T(?=/|\b)")
-# What remains of a macOS per-user temporary root after MACOS_TMP: a fragment that a runner
-# streamed in pieces (a JSON delta such as "/var/folders/4_/s6f"), or a sibling of T such as C.
-# Its first two components still identify the machine's user.
-MACOS_TMP_FRAGMENT = re.compile(r"(?:/private)?/var/folders/[^/\s\"'\\]*(?:/[^/\s\"'\\]*)?")
+# What remains of a macOS per-user temporary root after MACOS_TMP, such as a sibling of T (C) or a
+# root cut short. Its first two components identify the machine's user; only their identifier
+# characters are matched, so a closing backtick or shell punctuation after them is kept.
+MACOS_TMP_FRAGMENT = re.compile(r"(?:/private)?/var/folders/[\w+-]*(?:/[\w+-]*)?")
+# A runner that streams a tool call sends its path in JSON deltas, so a root's identifying
+# components can sit in records after the one that names /var/folders/. Matched on the deltas
+# joined in order: a raw root, or one an earlier scrub cut short, followed by its leftover
+# components and its /T.
+DELTA = re.compile(r'"delta":"((?:[^"\\]|\\.)*)"')
+STREAMED_TMP = re.compile(
+    r"(?:/private)?/var/folders/[\w+-]*(?:/[\w+-]*)?(?:/T(?=/|\b))?"
+    # $TMPDIR followed by a slash is already whole; only leftovers fused to it, or a second
+    # component that still leads to /T, belong to the root.
+    r"|(?:/private)?\$TMPDIR[\w+-]*(?:/[\w+-]+(?=/T(?:/|\b)))?(?:/T(?=/|\b))?"
+)
+
+
+def scrub_streamed(text):
+    """Redact temporary roots that span consecutive "delta" strings, in every piece they cover."""
+    spans = [m.span(1) for m in DELTA.finditer(text)]
+    joined = "".join(text[a:b] for a, b in spans)
+    starts, at = [], 0
+    for a, b in spans:
+        starts.append(at)
+        at += b - a
+    edits = {}
+    for m in STREAMED_TMP.finditer(joined):
+        if m.group() == "$TMPDIR":
+            continue
+        first = True
+        for (a, b), base in zip(spans, starts, strict=True):
+            lo, hi = max(m.start(), base), min(m.end(), base + b - a)
+            if lo < hi:
+                edits.setdefault((a, b), []).append(
+                    (lo - base, hi - base, "$TMPDIR" if first else "")
+                )
+                first = False
+    for (a, b), cuts in sorted(edits.items(), reverse=True):
+        body = text[a:b]
+        for lo, hi, new in sorted(cuts, reverse=True):
+            body = body[:lo] + new + body[hi:]
+        text = text[:a] + body + text[b:]
+    return text
+
+
 # Claude Code's per-session temporary root, whose last component encodes the project path.
 CLAUDE_TMP = re.compile(r"(?:/private)?/tmp/claude-\d+/-[\w.-]+")
 # The owner column of an `ls -l` row that a runner's command transcript captured: a row starts a
@@ -63,6 +104,7 @@ LS_OWNER = re.compile(
 
 
 def scrub(text, pairs):
+    text = scrub_streamed(text)
     text = CLAUDE_TMP.sub("$TMPDIR", text)
     for old, new in pairs:
         # Only a whole path component: /Users/ab must not rewrite /Users/abc.
