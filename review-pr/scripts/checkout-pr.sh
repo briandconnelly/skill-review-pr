@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # checkout-pr.sh OWNER/REPO N
-# Implements RC4, RC12, RC13, RC15, RC16 and RC17 in references/runner-contract.md.
+# Implements RC4, RC12, RC13, RC15, RC16, RC17 and RC18 in references/runner-contract.md.
 set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 # shellcheck disable=SC1091
@@ -97,7 +97,7 @@ NOW_HEAD="$(gh pr view "$N" -R "$REPO" --json headRefOid -q .headRefOid)" \
 # The policy-changes array is PR-sized, so it reaches jq as a file, never as an argument.
 "$HERE/isolate-policy.sh" "$RUNNER" "$CLONE" "$BASE_SHA" "$HEAD_SHA" > "$JOB/policy-changes.json" \
   || die 1 "isolate-policy.sh failed (exit $?)"
-write_policy_manifest "$CLONE" "$BASE_SHA" "$JOB/policy-manifest.json"
+write_policy_manifest "$CLONE" "$BASE_SHA" "$JOB/policy-manifest.json" "$HEAD_SHA"
 
 # Status is as observed at checkout. Booleans are copied with has(), since jq's // would turn false into null.
 # The metadata comes from pr.json on disk, never from argv: a PR body can exceed a single argument's size limit.

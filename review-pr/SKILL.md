@@ -13,8 +13,9 @@ The workflow checks out pinned base and head commits, reviews a precomputed diff
 A reviewed repository can add review-only guidance in a `REVIEW.md` at its root, the file hosted code-review services read for review-only instructions.
 The reviewer reads it from the base branch, never from the pull request, as project policy under the review lens, which no policy can change.
 A line of the base `REVIEW.md` that holds only `@path` includes that repository file as guidance too, read from the base branch; at most 8 files, 150,000 bytes with `REVIEW.md`, and includes are not nested (RC17).
-Only the root `REVIEW.md` is selected automatically: a `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it, an include path cannot contain whitespace, and policy always comes from the base branch, whatever its branch protection.
-A `REVIEW.md` that is a symlink, directory, or submodule in either commit stops the review (RC14 in [references/runner-contract.md](references/runner-contract.md)).
+A `REVIEW.md` in a subdirectory is guidance for changes under that directory, read from the base branch, when the pull request changes a file there; at most 8 such files and 150,000 bytes, none under `test`, `tests`, `__tests__`, `spec`, `vendor`, `third_party`, `node_modules`, or `generated` directories, and their `@` lines are not includes (RC18).
+A pull request over those limits is refused rather than reviewed with some guidance dropped, an include path cannot contain whitespace, and policy always comes from the base branch, whatever its branch protection.
+A root `REVIEW.md` that is a symlink, directory, or submodule in either commit stops the review (RC14 in [references/runner-contract.md](references/runner-contract.md)), as does a selected subdirectory one.
 
 ## Inputs
 

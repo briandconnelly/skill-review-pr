@@ -50,6 +50,57 @@ for p in "${INCLUDES[@]+"${INCLUDES[@]}"}"; do
   done
 done
 
+# Subdirectory REVIEW.md files (RC18). Every head copy at a path that can hold one is set aside, and every base copy is
+# restored, whether or not it applies to this pull request, so no head text sits in the checkout under the name of review
+# guidance. Only the files scoped_review_paths selects are review guidance in the manifest. A restore that would delete
+# head content (a head directory or submodule at the path, or a head file or symlink at an ancestor) is refused for a
+# selected file and skipped for any other, which then stays absent. Nothing has been removed yet.
+scoped_review_paths "$DIR" "$BASE" "$HEAD" > "$WORK/scoped"
+review_guidance_entries "$DIR" "$BASE" > "$WORK/guide.base"
+review_guidance_entries "$DIR" "$HEAD" > "$WORK/guide.head"
+restore_conflict() { # restore_conflict PATH -> prints why restoring PATH from the base would delete head content, or nothing;
+  # fails only when a lookup fails, so a conflict is never confused with an inspection error
+  local a="$1" m
+  # Each lookup is status-checked: a failed one must not read as an absent entry.
+  m="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$1")" || die 1 "cannot inspect $1 in $HEAD"
+  case "$m" in
+    040000|160000) printf 'the head tree holds %s as a directory or submodule' "$1"; return 0;;
+  esac
+  while [[ "$a" == */* ]]; do
+    a="${a%/*}"
+    m="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" || die 1 "cannot inspect $a in $HEAD"
+    case "$m" in
+      ''|040000) ;;
+      *) printf 'the head tree holds %s as a file or symlink' "$a"; return 0;;
+    esac
+  done
+}
+: > "$WORK/guide.rm"
+while IFS= read -r -d '' rec; do
+  p="${rec#*$'\t'}"
+  case "${rec%% *}" in 100644|100755|120000) printf '%s\0' "$p" >> "$WORK/guide.rm";; esac
+done < "$WORK/guide.head"
+while IFS= read -r -d '' rec; do
+  p="${rec#*$'\t'}"
+  case "${rec%% *}" in 100644|100755) ;; *) continue;; esac
+  selected=0
+  while IFS= read -r -d '' s; do [ "$s" != "$p" ] || { selected=1; break; }; done < "$WORK/scoped"
+  why="$(restore_conflict "$p")" || exit 1
+  if [ -n "$why" ]; then
+    [ "$selected" = 0 ] || die 1 "$p applies to this pull request, but $why; restoring it would delete head content (RC18), so this review is refused"
+    continue
+  fi
+  # A path the adapter already restores is not written twice, and the adapter alone decides what returns under the
+  # configuration trees it removes.
+  adapter_is_policy_path "$p" && continue
+  owned=0
+  for r in "${ADAPTER_ALWAYS_REMOVE[@]+"${ADAPTER_ALWAYS_REMOVE[@]}"}" "${ADAPTER_POLICY_ROOTS[@]+"${ADAPTER_POLICY_ROOTS[@]}"}"; do
+    case "$p" in "$r"/*) owned=1;; esac
+  done
+  [ "$owned" = 0 ] || continue
+  printf '%s\0' "$rec" >> "$WORK/records"
+done < "$WORK/guide.base"
+
 # Compare from the merge base, like pr.diff: a policy file changed only on the base branch is not a PR change.
 # Resolve it first so a missing merge base fails here instead of yielding an empty list.
 MERGE_BASE="$(g merge-base "$BASE" "$HEAD")" || die 1 "no merge base for $BASE and $HEAD"
@@ -57,6 +108,8 @@ MERGE_BASE="$(g merge-base "$BASE" "$HEAD")" || die 1 "no merge base for $BASE a
 is_policy_change() {
   local t LC_ALL=C
   adapter_is_policy_path "$1" && return 0
+  # Every subdirectory REVIEW.md is isolated (RC18), so a change to one is reported whether or not it applies.
+  [[ "$1" != */REVIEW.md ]] || return 0
   if [ "${#INCLUDES[@]}" -gt 0 ]; then
     for t in "${INCLUDES[@]}"; do [ "$1" != "$t" ] || return 0; done
   fi
@@ -81,7 +134,7 @@ changes="$(
 if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
   while IFS= read -r -d '' p; do
     is_policy_change "$p" && continue
-    if (shopt -s nocasematch; adapter_is_policy_path "$p"); then
+    if (shopt -s nocasematch; adapter_is_policy_path "$p" || [[ "$p" == */REVIEW.md ]]); then
       die 1 "the pull request changes $p, which this case-insensitive checkout would open as a policy file; it would escape policy isolation, so this review is refused"
     fi
   done < "$WORK/changed"
@@ -98,7 +151,7 @@ HEAD_POLICY="$(nul_capture policy_paths "$DIR" "$HEAD")" || exit "$?"
 if [ "$(g config --bool core.ignorecase 2>/dev/null)" = true ]; then
   {
     while IFS= read -r -d '' rec; do printf '%s\0' "${rec#*$'\t'}"; done < "$WORK/records"
-    cat "$HEAD_POLICY"
+    cat "$HEAD_POLICY" "$WORK/guide.rm"
     for p in "${ADAPTER_POLICY_ROOTS[@]+"${ADAPTER_POLICY_ROOTS[@]}"}" "${ADAPTER_ALWAYS_REMOVE[@]+"${ADAPTER_ALWAYS_REMOVE[@]}"}"; do
       printf '%s\0' "$p"
     done
@@ -150,6 +203,7 @@ fi
 
 # shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
 { rm -f "$HEAD_POLICY"; while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done; } < "$HEAD_POLICY"
+while IFS= read -r -d '' p; do rm -f "${DIR:?}/$p"; done < "$WORK/guide.rm"
 if [ "${#ADAPTER_POLICY_ROOTS[@]}" -gt 0 ]; then
   for p in "${ADAPTER_POLICY_ROOTS[@]}"; do rm -rf "${DIR:?}/$p"; done
 fi

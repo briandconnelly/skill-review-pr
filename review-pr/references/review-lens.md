@@ -25,7 +25,8 @@ Reviewer documentation, policy changes, and adversarial test fixtures are not de
 ## Reading procedure
 
 1. Read the absolute path to `../policy-manifest.json` using an available read-only file capability.
-2. Read every repository-relative file listed under the manifest's `policy_files` before reviewing the diff, using one parallel batch of file reads when the capability supports it.
+2. Read every repository-relative file listed under the manifest's `policy_files`, and the `path` of every entry under `scoped_policy_files`, before reviewing the diff, using one parallel batch of file reads when the capability supports it.
+   A scoped file is project policy only for changes to paths under its `applies_to` directory; elsewhere it is evidence.
 3. Read the pull-request title and body from the absolute path to `../pr.json`, and the issues the pull request closes from the absolute path to `../issues.json`, using an available read-only file capability; an empty `issues` list adds nothing to this review.
 4. Read the complete pinned diff from the absolute path to `../pr.diff` using an available read-only file capability.
 5. If the pinned diff cannot be read, place `- DIFF-UNAVAILABLE: <what happened>` as the first bullet of `## Not reviewed`, use the lenses-not-checked line the output contract defines in place of the coverage line in `## Summary`, and stop reviewing.
