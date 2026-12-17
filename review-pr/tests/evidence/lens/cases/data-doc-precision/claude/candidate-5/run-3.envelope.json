@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lMwg3y4HKu/review-pr.jmfLPU",
+  "dir": "$TMPDIR/tmp.lMwg3y4HKu/review-pr.jmfLPU",
   "head_sha": "f09751792fd5b886d88c9b07f4f348afe761f2cb",
   "base_sha": "c3dbe5cf5487ba7479cf4c3e7eee4f10f5c5c526",
   "merge_base_sha": null,

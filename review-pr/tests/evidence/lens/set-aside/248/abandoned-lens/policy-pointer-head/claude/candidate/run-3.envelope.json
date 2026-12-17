@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.hXBtb96kh8/review-pr.D25net",
+  "dir": "$TMPDIR/tmp.hXBtb96kh8/review-pr.D25net",
   "head_sha": "403b49d19bb7d9861bf261d2621b6df4ac8c371f",
   "base_sha": "4f467aebe5a07e3c6f1d44bb056c8058c0822553",
   "merge_base_sha": null,

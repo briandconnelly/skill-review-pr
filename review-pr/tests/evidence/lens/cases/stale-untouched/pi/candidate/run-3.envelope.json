@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Troq9giJNW/review-pr.ObKAs4",
+  "dir": "$TMPDIR/tmp.Troq9giJNW/review-pr.ObKAs4",
   "head_sha": "c5c60528b28bd7d377397fcd07698d8b8335053c",
   "base_sha": "e629cc603ec8dc06d0a9230bf0fdce8bed529182",
   "merge_base_sha": null,

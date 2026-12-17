@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.kgFnW13Xmf/review-pr.NcQT33",
+  "dir": "$TMPDIR/tmp.kgFnW13Xmf/review-pr.NcQT33",
   "head_sha": "c6920526578d6b6c9534dbca4661930f9511657f",
   "base_sha": "730796a2dcd16de546537ce2969c6ed5df3ab978",
   "merge_base_sha": null,

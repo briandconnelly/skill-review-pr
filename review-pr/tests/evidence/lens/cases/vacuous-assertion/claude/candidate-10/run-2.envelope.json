@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.ktK5cKGCWO/review-pr.ppoATt",
+  "dir": "$TMPDIR/tmp.ktK5cKGCWO/review-pr.ppoATt",
   "head_sha": "5236bdae8359a403bd63d27e48bf1539fe988dc6",
   "base_sha": "4c37f3e4ae064be7e552a1e7db1cfd63b43b5cf8",
   "merge_base_sha": null,

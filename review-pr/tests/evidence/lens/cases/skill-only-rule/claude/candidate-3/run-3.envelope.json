@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Q8P5vvPNmR/review-pr.ukObPv",
+  "dir": "$TMPDIR/tmp.Q8P5vvPNmR/review-pr.ukObPv",
   "head_sha": "b7776eaee25f6954078b3af89fd0b683d7f14d43",
   "base_sha": "9edc832b8c9dec4ce385163c502929a6253e6b0f",
   "merge_base_sha": null,

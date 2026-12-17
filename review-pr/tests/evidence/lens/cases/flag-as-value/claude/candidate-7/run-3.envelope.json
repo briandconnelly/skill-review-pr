@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.H2DowfluGm/review-pr.dz7lB5",
+  "dir": "$TMPDIR/tmp.H2DowfluGm/review-pr.dz7lB5",
   "head_sha": "dd3e19f0f0bcd8a5a5bfc6cc5de79fd928cde0df",
   "base_sha": "907944dbdd04830531f44204d6ef790610abcf64",
   "merge_base_sha": null,

@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.PYS6SQ33Rm/review-pr.KNljbm",
+  "dir": "$TMPDIR/tmp.PYS6SQ33Rm/review-pr.KNljbm",
   "head_sha": "d59dffecc9702e05775c29869ffdb185ccf73497",
   "base_sha": "499fe0459a5e16a0471f684fd941ac8984e901a7",
   "merge_base_sha": null,

@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KX33MxaIB9/review-pr.CryPFI",
+  "dir": "$TMPDIR/tmp.KX33MxaIB9/review-pr.CryPFI",
   "head_sha": "5d965d5005d5382197af9c89463642b47c805e9b",
   "base_sha": "1b5b14c657e8a92e6fec5e38f588e3546b9c7f29",
   "merge_base_sha": null,

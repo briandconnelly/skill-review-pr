@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MU1S3NnnNZ/review-pr.SSU5FS",
+  "dir": "$TMPDIR/tmp.MU1S3NnnNZ/review-pr.SSU5FS",
   "head_sha": "168904922fb07e5c54b59918d04357e82f7f46f0",
   "base_sha": "b13d2ddbf3584dea086c9dae10a963e57dfb06df",
   "merge_base_sha": null,

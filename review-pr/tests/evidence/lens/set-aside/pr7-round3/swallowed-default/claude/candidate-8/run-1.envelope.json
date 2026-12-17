@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 1,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.AkBVRGBmhU/review-pr.DcpyWw",
+  "dir": "$TMPDIR/tmp.AkBVRGBmhU/review-pr.DcpyWw",
   "head_sha": "c0a4c77d0b0b4ba83bbdcbfd2967080ee94a6219",
   "base_sha": "2d593c36053b8afe06af93e3762f933aca65eb36",
   "merge_base_sha": null,
