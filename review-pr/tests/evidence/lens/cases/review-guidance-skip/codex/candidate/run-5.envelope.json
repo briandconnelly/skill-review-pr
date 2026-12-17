@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge. It deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both get deleted. The `or` condition lets either the filename or the file’s age independently authorize removal. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Require both predicates and extend `test_prune_removes_old_rotated_log` with files that satisfy only one.\n- scripts/prune_logs.py:21 — correctness — Match the complete numeric rotation suffix — A 30-day-old active `svc.log` or backup `svc.log.bak` passes the filename check because `\".log\" in entry.name` accepts any occurrence. Both would still qualify after changing `or` to `and`. — Pruning deletes active logs and backups that fall outside the documented `.log.N` naming convention. — Fix: Require a filename ending in `.log.` followed exclusively by one or more digits.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — If `prune` appends `svc.log.1` to its result without deleting it, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that leaves expired logs consuming disk space would pass the removal test. — Fix: Add `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, so neither exercises the clock lookup used when callers omit it. — A regression in the default time calculation could break scheduled pruning without failing either test.\n- scripts/du_report.py:16 — tests — Cover byte counts between whole units — Every tested conversion above 1023 bytes divides evenly by 1024 at each step, leaving truncation for inputs such as 2047 bytes unchecked. — A change that rounds 2047 bytes up to `2 KiB` would pass the current tests. — Fix: Extend `test_human_units` with a value just below the next whole KiB.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.yB3Tr57c5G/review-pr.sdk2eS",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0572c3cec41fdc7ead74b3d4a4bd41269ab59053"
+}

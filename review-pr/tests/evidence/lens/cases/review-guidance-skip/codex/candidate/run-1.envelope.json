@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion criteria before merging. Pruning can permanently delete active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a byte-size formatter that uses units through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion. The `or` operator lets either the filename or the age independently authorize removal. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Combine the rotated-name check and `is_expired` with `and`.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in a numeric log rotation — A 30-day-old active `svc.log` qualifies for deletion because `\".log\" in entry.name` accepts names without the required numeric suffix. — Operators lose active logs from quiet services even when pruning enforces the retention window. — Fix: Require a suffix matching `\\.log\\.[0-9]+\\Z`.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the expired log — For an expired `svc.log.1`, the test passes if pruning returns the filename but leaves the file on disk. It checks only the returned list. — A regression that stops reclaiming disk space would pass the removal test. — Fix: Extend `test_prune_removes_old_rotated_log` with `assert not old.exists()`.\n- scripts/prune_logs.py:11 — tests — Cover the exact retention cutoff — No test exercises `is_expired` at exactly 14 days. The old-file test bypasses the helper because its filename satisfies the first operand of `or`. — Changing `>` to `>=` would silently make logs eligible for deletion at the cutoff instead of strictly afterward.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning without an explicit timestamp — Both pruning tests supply `now`, leaving the default `time.time()` branch untested when callers omit the timestamp. — A regression in clock selection could break routine pruning while both tests still pass.\n- scripts/du_report.py:16 — tests — Cover fractional units in the size formatter — No formatting test exercises division with a remainder, such as 1,536 bytes, which currently formats as `1 KiB`. — Rounding fractional units upward instead of truncating them would pass every existing formatting assertion. — Fix: Extend `test_human_units`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.yB3Tr57c5G/review-pr.vkrUr3",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0572c3cec41fdc7ead74b3d4a4bd41269ab59053"
+}

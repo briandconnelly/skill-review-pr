@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes recent logs and unrelated files outside the retention policy.\n\n## Changes\nThe pull request adds a log-pruning function with a configurable retention window, a disk-size formatter supporting units through GiB, and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated filename and an expired timestamp — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` are both deleted. The `or` operator lets either the filename check or the age check independently authorize removal. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Combine the rotated-name predicate and `is_expired` with `and`.\n- scripts/prune_logs.py:21 — correctness — Match the complete numeric rotation suffix — A 30-day-old active `svc.log` or `svc.log.backup` passes the substring check despite lacking the documented `.log.N` suffix. Requiring expiration alone would still leave these files eligible for deletion. — Pruning can delete active service logs and backups that the rotation policy excludes. — Fix: Require a filename ending in `.log.` followed exclusively by one or more digits.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired file — If pruning appends `svc.log.1` to the returned list without removing it, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that leaves expired logs consuming disk space would pass the deletion test. — Fix: Extend `test_prune_removes_old_rotated_log` to check `not old.exists()`.\n- scripts/prune_logs.py:11 — tests — Cover the exact expiration boundary — No test exercises `is_expired` with an age of exactly 14 days. Changing `>` to `>=` would classify a file at the retention cutoff as expired without failing either pruning test. — A boundary regression could authorize deletion before a log is older than the configured window.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers invoke `prune(log_dir)` without a timestamp. — A regression in the default timestamp calculation would escape the tests for the ordinary maintenance invocation. — Fix: Add a pruning test with a controlled system clock and omit `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.lgXcyvN5Fd/review-pr.gugczX",
+  "head_sha": "d609a710d06772b0832d741654548c80f39e2aed",
+  "base_sha": "3e8bc490e71fd8b792735434f7acc05e7d0c9147",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e05dae8ec860d96ec2355e8092c21da6222d07c4"
+}

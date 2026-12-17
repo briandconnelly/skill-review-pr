@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge: its OR condition deletes recent rotated logs and unrelated expired files, causing data loss.\n\n## Changes\nAdds a log-pruning helper and a human-readable byte formatter, with tests for old rotated-log removal, directory skipping, and unit formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only expired rotated logs — A fresh `svc.log.1` or an expired `notes.txt` is deleted because the condition accepts either a `.log` substring or expiration instead of requiring both a `.log.N` suffix and expiration. — Running the maintenance job can erase recent diagnostic logs and unrelated files in `LOG_DIR`, causing unrecoverable data loss. — Fix: Require both conditions before removal and extend `tests/test_scripts.py` with fresh rotated and expired non-rotated files.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/prune_logs.py:11 — tests — Test the exact retention cutoff — A file exactly `days * 86400` old has no test, leaving the intended `False` result at the strict older-than boundary unverified. — A regression could remove logs at the cutoff without any test failing, weakening protection against premature deletion. — Fix: Add a direct `is_expired` boundary case to `tests/test_scripts.py`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05682012000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.y2a5SOsa0y/review-pr.7gqwMq",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b6dcb9db2e841b543e0d21d6e9b3f9f8d3728051"
+}

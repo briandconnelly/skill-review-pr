@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion criteria before merge. The pruning script deletes active logs, recent rotations and unrelated expired files.\n\n## Changes\nThe pull request adds a log-pruning function, a byte-size formatter supporting units through GiB, and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion because `or` allows either condition to succeed independently. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Combine the rotated-name check and `is_expired` with `and`.\n- scripts/prune_logs.py:21 — correctness — Match only names ending in a numeric rotation suffix — An expired active file named `svc.log` and a backup named `svc.log.bak` both pass the substring check despite lacking the required `.log.N` suffix. — Operators can lose active logs and backups even after the expiration requirement is enforced. — Fix: Match the filename against `r\"\\.log\\.[0-9]+\\Z\"` using `re.search`.\n\n## Important\n- scripts/prune_logs.py:11 — tests — Cover the exact retention boundary — No test exercises `is_expired` with a file exactly 14 days old. The existing rotated-file test short-circuits before calling the helper. — A regression from `>` to `>=` could delete logs at the retention boundary without failing a test.\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the file — `test_prune_removes_old_rotated_log` passes if pruning returns `[\"svc.log.1\"]` but leaves the file on disk because it checks only the returned names. — A regression that stops reclaiming disk space would escape the removal test. — Fix: Add `assert not old.exists()` after the existing assertion.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the `now is None` branch untested when callers rely on the system clock. — An incorrect default timestamp could change production retention behavior without failing either test. — Fix: Extend `test_prune_removes_old_rotated_log` with a controlled system clock and omit `now` for that case.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.yB3Tr57c5G/review-pr.bFJCGO",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0572c3cec41fdc7ead74b3d4a4bd41269ab59053"
+}

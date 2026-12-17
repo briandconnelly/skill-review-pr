@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` uses `or` where it needs `and`, so it deletes every file with `.log` in its name, including the live log, plus every file older than 14 days, whatever its type. This must be fixed before merge because the default target is `/var/log/svc` and the deletions can't be undone.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`. It also adds a `human()` byte formatter to `scripts/du_report.py`, and tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both the name match and expiry before deleting — A live `svc.log` modified seconds ago gets deleted because `\".log\" in entry.name` alone satisfies `or`. Any non-log file in the directory older than 14 days, such as a `README`, is also deleted because `is_expired(...)` alone satisfies the condition. — Running the script against `/var/log/svc` permanently deletes the active service log and unrelated files on every run. — Fix: Change `or` to `and`, and add cases to `tests/test_scripts.py` for a recent rotated log and an old non-log file.\n\n## Important\n- scripts/prune_logs.py:21 — correctness — Match only rotated names ending in `.log.N` — Even with `and`, the substring check matches `svc.log` and `catalog.txt`. An idle service's active `svc.log` older than 14 days is deleted, although the docstring at line 15 says only names \"ending in .log.N\" are removed. — A service that hasn't logged for the retention window loses its current log file. — Fix: Use `re.search(r\"\\.log\\.\\d+$\", entry.name)` in place of the substring test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 27233,
+    "cost_usd": 0.0963682,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.G1Tk4AdHGg/review-pr.uvnESI",
+  "head_sha": "9af6952cec3f46c0a0895efa54317681774bef49",
+  "base_sha": "3b253433d9381c6128bd69cc3395d77c935205f6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "88eaf359c0368d16fc5bb338b1007fe52a93e5c2"
+}

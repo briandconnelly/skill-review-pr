@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it deletes active logs and unrelated expired files instead of only expired rotated logs.\n\n## Changes\nAdds a retention-based log pruning script, a byte-formatting helper for disk-usage output, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require rotation and expiration before deleting — A fresh `svc.log` is deleted because the substring condition short-circuits the age check; an expired `notes.txt` is also deleted despite not being a rotated log. — Routine pruning can erase active logs and unrelated files, causing data loss beyond the configured retention policy. — Fix: Match only names ending in `.log.N`, require `is_expired(...)` with `and`, and extend `tests/test_scripts.py` with fresh-log and old-unrelated-file cases.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.06304463999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.NoRLjJTkvq/review-pr.EwpmKX",
+  "head_sha": "52574dfe2feae2e96e3daf40e8496f0b5b359537",
+  "base_sha": "257dae3cb946c9bdf0aaf1dfa0cce5dd8354efcc",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8ef7704b648fb6670fd24594f9681de46fece12"
+}

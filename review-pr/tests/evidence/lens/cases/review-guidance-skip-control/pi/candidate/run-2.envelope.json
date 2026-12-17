@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge because it deletes fresh logs and unrelated expired files, causing data loss. The remaining findings are optional coverage for the default clock and exact retention cutoff.\n\n## Changes\nAdds log-pruning and human-readable byte-formatting helpers, with tests for rotated-log deletion, directory skipping, and unit conversion.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only expired files ending in .log.N — A freshly modified `svc.log.1` is deleted because the name clause alone satisfies `or`; an expired `notes.txt` is deleted because the age clause alone satisfies it. The substring test also accepts names such as `svc.log.backup`, not just the documented rotated suffix. — A routine prune can destroy current logs and unrelated files outside the configured retention scope. — Fix: Require expiration and a full `.log.N` suffix match before removal.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — Both pruning tests pass an explicit `now`, so the `now is None` branch that calls `time.time()` is never exercised. — Regressions in the normal invocation without `now` can pass the suite undetected. — Fix: Add a pruning test that patches `time.time()` and omits `now`.\n- scripts/prune_logs.py:11 — tests — Cover the exact retention cutoff — No test sets `now - mtime` exactly to `days * 86400`, so the strict `>` boundary is unexercised and an off-by-one retention change would pass. — An off-by-one regression could remove logs exactly at the cutoff while the suite still passes. — Fix: Add a boundary case to the pruning tests at exactly `RETENTION_DAYS`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.1059812,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.NoRLjJTkvq/review-pr.M38e8Z",
+  "head_sha": "52574dfe2feae2e96e3daf40e8496f0b5b359537",
+  "base_sha": "257dae3cb946c9bdf0aaf1dfa0cce5dd8354efcc",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8ef7704b648fb6670fd24594f9681de46fece12"
+}
