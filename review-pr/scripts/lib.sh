@@ -121,8 +121,10 @@ git_wt() {
 }
 
 # pinned_diff CLONE BASE_SHA HEAD_SHA -> the pinned diff on stdout; returns git's status. Implements RC12.
+# --ignore-submodules=none: a .gitmodules `ignore` setting, which the pull request controls, would hide a submodule
+# update from the diff, and leave a pull request that changes only that submodule with nothing to review.
 pinned_diff() {
-  git_wt -C "$1" --attr-source="$2" diff --no-ext-diff --no-textconv "$2...$3"
+  git_wt -C "$1" --attr-source="$2" diff --no-ext-diff --no-textconv --ignore-submodules=none "$2...$3"
 }
 
 # tree_listing DIR TREEISH [--name-only] -> path of a new temporary file holding TREEISH's `ls-tree -r -z` output.
