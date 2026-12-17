@@ -4,7 +4,7 @@ An agent skill that reviews a GitHub pull request from any directory through a t
 
 It reads the reviewed repository's agent instructions, standards documents, and root `REVIEW.md`, with the files it includes, from the base branch as review policy, and a subdirectory `REVIEW.md` as policy for the changes under its directory.
 
-See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works.
+See [`review-pr/SKILL.md`](review-pr/SKILL.md) for how it works, and [Preparing your repository](docs/preparing-your-repository.md) for how to arrange `REVIEW.md`, agent instructions, and project skills so reviews apply your rules.
 
 ## Requirements
 
