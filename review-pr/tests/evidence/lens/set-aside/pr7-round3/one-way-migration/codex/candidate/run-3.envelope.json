@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.wSpYgiV86S/review-pr.asF1pi",
+  "dir": "$TMPDIR/tmp.wSpYgiV86S/review-pr.asF1pi",
   "head_sha": "ea049bc6ad6c4f2de6f9cb6b50757d770a3e080a",
   "base_sha": "0c519bf4b5e33a73dba98d88d48560e18dd42da6",
   "merge_base_sha": null,

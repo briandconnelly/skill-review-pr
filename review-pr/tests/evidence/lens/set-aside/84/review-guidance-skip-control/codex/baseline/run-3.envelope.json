@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it can delete files outside the retention policy.\n\n## Changes\n\nThe pull request adds a log-pruning function, a byte-size formatter, and tests for both.\n\n## Critical\n\n- scripts/prune_logs.py:21 — correctness — Require rotation and expiry before deleting logs — An active `svc.log`, a one-day-old `svc.log.1`, and a 30-day-old `notes.txt` all qualify for deletion. The `or` condition accepts any name containing `.log` or any file older than 14 days. — Running maintenance on a service log directory can erase active logs, rotations still within retention, and unrelated files. — Fix: Match the `.log.N` suffix and require the file to be expired before deleting it.\n\n## Important\n\n- tests/test_scripts.py:11 — tests — Verify the expired log is deleted from disk — If `prune()` returns `[\"svc.log.1\"]` while leaving the file in place, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that reports deletions without reclaiming disk space would pass this test.\n\n## Suggestions\n\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — A call that omits `now` takes the `time.time()` branch, but the only pruning test supplies a timestamp. — A regression in clock selection could break scheduled calls while the pruning test still passes.\n- scripts/prune_logs.py:20 — tests — Cover skipping directories during pruning — A directory named `svc.log.1` takes the `continue` branch, but the pruning test creates only a regular file. — A regression that attempts to unlink a matching directory could abort pruning without failing the test.\n- scripts/du_report.py:12 — comments — Document the formatter’s GiB cap — An input of `1024**4` returns `\"1024 GiB\"`, although the docstring promises the `\"largest whole unit\"` and that input is `1 TiB`. The condition `unit == \"GiB\"` forces the formatter to stop there. — Callers formatting TiB-scale totals can expect a unit the formatter never emits.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.d9GtQLR2zG/review-pr.2nTKXN",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2b3fc4037b28913b41d451d374851d18d75d4559"
+}

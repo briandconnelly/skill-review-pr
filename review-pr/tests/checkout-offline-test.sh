@@ -46,8 +46,9 @@ case "\$1 \$2" in
     [ -z "\${FAKE_GH_WARN:-}" ] || echo 'gh: warning on a successful call' >&2
     n="\$3"; head="$HEAD"; [ "\$n" = 2 ] && head="$BASE"
     if [[ " \$* " == *" -q .headRefOid "* ]]; then echo "\$head"; exit 0; fi
-    jq -n --arg b "$BASE" --arg h "\$head" --argjson n "\$n" --argjson refs "\${FAKE_REFS:-[]}" \
-      '{number:\$n,title:"t",body:"b",baseRefName:"main",baseRefOid:\$b,headRefOid:\$h,headRepository:{nameWithOwner:"o/r"},
+    jq -n --arg b "$BASE" --arg h "\$head" --argjson n "\$n" --argjson refs "\${FAKE_REFS:-[]}" --argjson deleted "\${FAKE_DELETED_FORK:-false}" \
+      '{number:\$n,title:"t",body:"b",baseRefName:"main",baseRefOid:\$b,headRefOid:\$h,
+        headRepository:(if \$deleted then null else {nameWithOwner:"o/r"} end),
         headRefName:"feat",isCrossRepository:false,url:"https://github.com/o/r/pull/\(\$n)",state:"OPEN",isDraft:false,
         mergedAt:null,author:{login:"a",is_bot:false},closingIssuesReferences:\$refs}';;
   "issue view")
@@ -117,6 +118,12 @@ for runner in claude codex pi; do
   grep -q 'is empty; nothing to review' "$S/err" || { echo "FAIL: $runner: empty diff stderr: $(cat "$S/err")"; FAIL=1; }
   [ "$(find "$REVIEW_PR_SCRATCH" -mindepth 1 -maxdepth 1 | wc -l)" = "$before" ] || { echo "FAIL: $runner: empty diff left scratch behind"; FAIL=1; }
 done
+
+# A deleted source fork is JSON null, not the string produced by jq -r (#81).
+export REVIEW_PR_RUNNER=claude
+out="$(FAKE_DELETED_FORK=true "$SRC/checkout-pr.sh" o/r 1)" || { echo "FAIL: deleted-fork checkout failed"; FAIL=1; }
+jq -e '.head_repo == null' <<<"$out" >/dev/null || { echo "FAIL: deleted-fork head_repo is not JSON null: $(jq -c .head_repo <<<"$out")"; FAIL=1; }
+
 rc=0; REVIEW_PR_MAX_ISSUES=x "$SRC/checkout-pr.sh" o/r 1 >/dev/null 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL: non-integer REVIEW_PR_MAX_ISSUES exit $rc, want 2"; FAIL=1; }
 

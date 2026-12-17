@@ -205,6 +205,12 @@ reject_case self-ancestor .claude/skills ../.claude 'target directory contains a
 reject_case via-symlink .claude/skills ../alias/skills 'target is not reached through directories only: alias' 'ln -s shared alias'
 reject_case inner-symlink .claude/skills ../shared/skills 'target directory contains a symlink or submodule: shared/skills' 'ln -s /etc/hosts shared/skills/a/leak.md'
 reject_case nested-link CLAUDE.md site/AGENTS.md 'target is not reached through directories only: site' 'ln -s shared site'
+reject_case dotdot-symlink CLAUDE.md dir/sym/../real.md 'target is not reached through directories only: dir/sym' \
+  'mkdir dir && ln -s ../shared dir/sym && echo base > dir/real.md'
+reject_case dotdot-file CLAUDE.md dir/file.txt/../real.md 'target is not reached through directories only: dir/file.txt' \
+  'mkdir dir && echo file > dir/file.txt && echo base > dir/real.md'
+reject_case dotdot-missing CLAUDE.md dir/missing/../real.md 'target is not reached through directories only: dir/missing' \
+  'mkdir dir && echo keep > dir/keep && echo base > dir/real.md'
 reject_case target-symlink .claude/skills ../alias 'target is neither a regular file nor a directory: alias' 'ln -s shared/skills alias'
 reject_case target-gitlink .claude/skills ../mod 'target is neither a regular file nor a directory: mod' \
   'mkdir mod && git update-index --add --cacheinfo 160000,1111111111111111111111111111111111111111,mod'
@@ -215,6 +221,73 @@ reject_case nul-byte .claude/skills '../shared/sk\0ills' 'link text contains a N
 # shellcheck disable=SC2016 # SETUP steps are evaluated inside the fixture.
 reject_case large-inner-symlink .claude/skills ../shared/skills 'target directory contains a symlink or submodule: shared/skills' \
   'ln -s /etc/hosts shared/skills/0aaa-link.md' 'for i in $(seq 20000); do : > "shared/skills/f$i.md"; done'
+
+# A newline-bearing policy link parent, including its trailing newline, survives resolution and restoration exactly.
+fixture="$S/newline-parent-link"; nl=$'line\nbreak\n'
+mkdir -p "$fixture/$nl" "$fixture/targets"
+git -C "$fixture" init -q -b main
+git -C "$fixture" config user.email t@example.com; git -C "$fixture" config user.name t
+printf '%s\n' 'base linked policy' > "$fixture/targets/policy.md"
+ln -s ../targets/policy.md "$fixture/$nl/CLAUDE.md"
+git -C "$fixture" add -A && git -C "$fixture" commit -qm base
+base="$(git -C "$fixture" rev-parse HEAD)"
+printf '%s\n' 'HEAD linked policy' > "$fixture/targets/policy.md"
+git -C "$fixture" commit -qam head
+head="$(git -C "$fixture" rev-parse HEAD)"
+out="$("$SRC/isolate-policy.sh" claude "$fixture" "$base" "$head")"
+[ "$out" = '["targets/policy.md"]' ] || { echo "FAIL: newline-parent policy changes=$out"; FAIL=1; }
+[ ! -L "$fixture/$nl/CLAUDE.md" ] && [ "$(cat "$fixture/$nl/CLAUDE.md")" = 'base linked policy' ] \
+  || { echo "FAIL: policy link in newline-bearing parent did not restore exact base content"; FAIL=1; }
+[ "$(cat "$fixture/targets/policy.md")" = 'HEAD linked policy' ] \
+  || { echo "FAIL: newline-parent link target's head content changed"; FAIL=1; }
+manifest="$(context_paths_json "$fixture" "$base")"
+jq -e --arg p "$nl/CLAUDE.md" 'index($p) != null' <<<"$manifest" >/dev/null \
+  || { echo "FAIL: newline-parent policy path missing from manifest: $manifest"; FAIL=1; }
+
+# Lexically removing a real directory after '..' is valid, and still restores the target's base content.
+fixture="$S/dotdot-directory"; mkdir -p "$fixture/dir/sub"
+git -C "$fixture" init -q -b main
+git -C "$fixture" config user.email t@example.com; git -C "$fixture" config user.name t
+printf '%s\n' 'base real policy' > "$fixture/dir/real.md"
+echo keep > "$fixture/dir/sub/keep"
+ln -s dir/sub/../real.md "$fixture/CLAUDE.md"
+git -C "$fixture" add -A && git -C "$fixture" commit -qm base
+base="$(git -C "$fixture" rev-parse HEAD)"
+printf '%s\n' 'HEAD real policy' > "$fixture/dir/real.md"
+git -C "$fixture" commit -qam head
+head="$(git -C "$fixture" rev-parse HEAD)"
+out="$("$SRC/isolate-policy.sh" claude "$fixture" "$base" "$head")"
+[ "$out" = '["dir/real.md"]' ] || { echo "FAIL: directory-dotdot policy changes=$out"; FAIL=1; }
+[ ! -L "$fixture/CLAUDE.md" ] && [ "$(cat "$fixture/CLAUDE.md")" = 'base real policy' ] \
+  || { echo "FAIL: link through a real directory and '..' was not restored"; FAIL=1; }
+
+# A base gitlink at any selected policy path is refused before the checkout is changed.
+policy_gitlink_case() { # policy_gitlink_case POLICY_PATH
+  local policy="$1" fx="$S/policy-gitlink-$2" base head rc=0 err before
+  mkdir -p "$fx/$(dirname "$policy")"
+  git -C "$fx" init -q -b main
+  git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+  git -C "$fx" update-index --add --cacheinfo "160000,1111111111111111111111111111111111111111,$policy"
+  git -C "$fx" commit -qm base; base="$(git -C "$fx" rev-parse HEAD)"
+  git -C "$fx" rm -q --cached "$policy"; rm -rf "${fx:?}/$policy"
+  if [ "$policy" = .claude ]; then
+    mkdir -p "$fx/$policy"; echo 'head root' > "$fx/$policy/head.txt"
+  else
+    echo 'head policy' > "$fx/$policy"
+  fi
+  git -C "$fx" add -A && git -C "$fx" commit -qm head
+  head="$(git -C "$fx" rev-parse HEAD)"
+  before="$(git -C "$fx" status --porcelain; git -C "$fx" rev-parse HEAD)"
+  err="$("$SRC/isolate-policy.sh" claude "$fx" "$base" "$head" 2>&1 >/dev/null)" || rc=$?
+  if [ "$rc" != 1 ] || ! grep -qF "base reviewer policy path must not be a submodule: $policy" <<<"$err"; then
+    echo "FAIL: base gitlink at $policy was not refused before restoration (exit $rc): $err"; FAIL=1
+  fi
+  [ "$before" = "$(git -C "$fx" status --porcelain; git -C "$fx" rev-parse HEAD)" ] \
+    || { echo "FAIL: base gitlink refusal at $policy changed the checkout"; FAIL=1; }
+}
+policy_gitlink_case CLAUDE.md instruction
+policy_gitlink_case .claude/skills/foo/SKILL.md skill
+policy_gitlink_case .claude root
 
 # An in-tree directory or file symlink is restored as its target's base content, never the head's.
 in_tree_fixture() { # in_tree_fixture DIR -> prints "BASE HEAD"; the amicus layout, checked out at HEAD
@@ -795,6 +868,22 @@ printf '````md\n```\n@docs/missing.md\n```\n````\n~~~\n@docs/missing.md\n~~~~ \n
 git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
 rc=0; err="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$b" 2>&1 >/dev/null)" || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL: inc-fence: an example inside a longer fence was read as an include: $err"; FAIL=1; }
+# A single-line backtick code span is not an unclosed fence; a following include is selected, but a real fence still hides includes.
+fx="$S/inc-inline-code"; mkdir -p "$fx/docs"
+git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
+# shellcheck disable=SC2016 # Backticks are literal Markdown code spans and fences.
+printf '```@ignored.md```\n@docs/real-rule.md\n```md\n@docs/fenced.md\n```\n' > "$fx/REVIEW.md"
+for p in ignored.md docs/real-rule.md docs/fenced.md; do echo "base $p" > "$fx/$p"; done
+git -C "$fx" add -A; git -C "$fx" commit -qm base; b="$(git -C "$fx" rev-parse HEAD)"
+for p in ignored.md docs/real-rule.md docs/fenced.md; do echo "head $p" > "$fx/$p"; done
+git -C "$fx" add -A; git -C "$fx" commit -qm head; h="$(git -C "$fx" rev-parse HEAD)"
+out="$("$SRC/isolate-policy.sh" claude "$fx" "$b" "$h")"
+[ "$out" = '["docs/real-rule.md"]' ] || { echo "FAIL: inc-inline-code policy changes=$out"; FAIL=1; }
+[ "$(cat "$fx/docs/real-rule.md")" = 'base docs/real-rule.md' ] \
+  || { echo "FAIL: inc-inline-code did not restore the include after the code span"; FAIL=1; }
+for p in ignored.md docs/fenced.md; do
+  [ "$(cat "$fx/$p")" = "head $p" ] || { echo "FAIL: inc-inline-code selected $p outside real guidance"; FAIL=1; }
+done
 # An included skill body is a mandatory policy file, never an optional skill-index entry.
 fx="$S/inc-skill"; mkdir -p "$fx/.claude/skills/x"; git -C "$fx" init -q -b main; git -C "$fx" config user.email t@example.com; git -C "$fx" config user.name t
 printf -- '---\nname: x\ndescription: a skill\n---\nbody\n' > "$fx/.claude/skills/x/SKILL.md"

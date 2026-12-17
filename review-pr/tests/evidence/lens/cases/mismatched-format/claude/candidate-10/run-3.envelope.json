@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fptR4yyfNC/review-pr.lrITWA",
+  "dir": "$TMPDIR/tmp.fptR4yyfNC/review-pr.lrITWA",
   "head_sha": "80da3cfa23983379e09f4fb14f9133b37d7de72b",
   "base_sha": "fa7d8b017916d24fd480b9ab5dac0f52fbb9db6a",
   "merge_base_sha": null,

@@ -21,8 +21,17 @@ MAX_SKILL_INDEX="${REVIEW_PR_MAX_SKILL_INDEX:-200}"
 
 for c in git jq gh cmp; do need_cmd "$c"; done
 # pinned_diff needs --attr-source (RC12), which git 2.41 added.
-GIT_VERSION="$(git --version 2>/dev/null | awk '{print $3}')"
-semver_at_least "${GIT_VERSION:-0}" 2.41 || die 3 "git 2.41 or newer is required, found ${GIT_VERSION:-unknown}"
+GIT_VERSION_OUTPUT="$(git --version 2>/dev/null)" || die 3 "cannot run 'git --version'"
+[[ "$GIT_VERSION_OUTPUT" == "git version "* ]] || die 3 "cannot parse git version: ${GIT_VERSION_OUTPUT:-empty}"
+GIT_VERSION_TOKEN="$(awk 'NR == 1 { print $3 }' <<<"$GIT_VERSION_OUTPUT")"
+if [[ "$GIT_VERSION_TOKEN" =~ ^([0-9]+[.][0-9]+([.][0-9]+)?)(([.][0-9A-Za-z]+)*)$ ]]; then
+  GIT_VERSION="${BASH_REMATCH[1]}"
+  GIT_VERSION_SUFFIX="${BASH_REMATCH[3]}"
+else
+  die 3 "cannot parse git version: ${GIT_VERSION_OUTPUT:-empty}"
+fi
+! prerelease_suffix "$GIT_VERSION_SUFFIX" || die 3 "cannot parse git version: $GIT_VERSION_OUTPUT"
+semver_at_least "$GIT_VERSION" 2.41 || die 3 "git 2.41 or newer is required, found $GIT_VERSION"
 require_jq
 require_gh
 
@@ -35,7 +44,6 @@ META="$(gh pr view "$N" -R "$REPO" --json number,title,body,baseRefName,baseRefO
   || die 1 "gh pr view failed for $SLUG#$N (gh's message is above)"
 BASE_SHA="$(jq -r .baseRefOid <<<"$META")"
 HEAD_SHA="$(jq -r .headRefOid <<<"$META")"
-HEAD_REPO="$(jq -r '.headRepository.nameWithOwner' <<<"$META")"
 PR_URL="$(jq -r '.url' <<<"$META")"
 [[ "$PR_URL" == "https://github.com/"* ]] || die 1 "gh returned a pull request outside github.com: $PR_URL"
 [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || die 1 "could not resolve base/head SHAs from gh: $META"
@@ -93,11 +101,11 @@ write_policy_manifest "$CLONE" "$BASE_SHA" "$JOB/policy-manifest.json" "$HEAD_SH
 
 # Status is as observed at checkout. Booleans are copied with has(), since jq's // would turn false into null.
 # The metadata comes from pr.json on disk, never from argv: a PR body can exceed a single argument's size limit.
-jq -n --arg dir "$JOB" --arg runner "$RUNNER" --arg base "$BASE_SHA" --arg head "$HEAD_SHA" --arg mb "$MERGE_BASE_SHA" --arg hr "$HEAD_REPO" --arg default_ref "$DEFAULT_REF" \
+jq -n --arg dir "$JOB" --arg runner "$RUNNER" --arg base "$BASE_SHA" --arg head "$HEAD_SHA" --arg mb "$MERGE_BASE_SHA" --arg default_ref "$DEFAULT_REF" \
   --arg diff "$JOB/pr.diff" --arg meta "$JOB/pr.json" --arg context "$JOB/policy-manifest.json" --arg issues "$JOB/issues.json" \
   --slurpfile changes_doc "$JOB/policy-changes.json" --slurpfile meta_doc "$JOB/pr.json" \
   '$meta_doc[0] as $pr |
-   {dir:$dir, runner:$runner, base_sha:$base, head_sha:$head, merge_base_sha:$mb, head_repo:$hr, policy_changes:$changes_doc[0],
+   {dir:$dir, runner:$runner, base_sha:$base, head_sha:$head, merge_base_sha:$mb, head_repo:($pr.headRepository.nameWithOwner // null), policy_changes:$changes_doc[0],
     pr_state:($pr.state // null), pr_is_draft:(if ($pr | has("isDraft")) then $pr.isDraft else null end), pr_merged_at:($pr.mergedAt // null),
     pr_author:($pr.author.login // null), pr_author_is_bot:(if (($pr.author | type) == "object" and ($pr.author | has("is_bot"))) then $pr.author.is_bot else null end),
     pr_base_ref:(($pr.baseRefName // "") | if . == "" then null else . end),

@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.83mCD8wNEz/review-pr.cmSYmq",
+  "dir": "$TMPDIR/tmp.83mCD8wNEz/review-pr.cmSYmq",
   "head_sha": "bba710a9b9ba941d2d815d60c15db1ae93009ccc",
   "base_sha": "35ce34802d237edfe921919566f287844a3f508f",
   "merge_base_sha": null,

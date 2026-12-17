@@ -105,6 +105,22 @@ adapter_normalize "$S/success.jsonl" 0 "$S/success.json"
 jq -e '.engine == "codex" and .engine_version == "0.151.0" and .status == "completed" and .result == "final review" and .errors == [] and .denials == []' "$S/success.json" >/dev/null \
   || { echo "FAIL: successful Codex JSONL normalization failed: $(cat "$S/success.json")"; FAIL=1; }
 
+cat > "$S/unterminated.jsonl" <<'EOF'
+{"type":"item.completed","item":{"type":"agent_message","text":"partial"}}
+EOF
+adapter_normalize "$S/unterminated.jsonl" 0 "$S/unterminated.json"
+jq -e '.status == "error" and .result == "partial" and .errors == []' "$S/unterminated.json" >/dev/null \
+  || { echo "FAIL: unterminated Codex JSONL became completed: $(cat "$S/unterminated.json")"; FAIL=1; }
+
+cat > "$S/later-message.jsonl" <<'EOF'
+{"type":"item.completed","item":{"type":"agent_message","text":"complete"}}
+{"type":"turn.completed"}
+{"type":"item.completed","item":{"type":"agent_message","text":"unterminated"}}
+EOF
+adapter_normalize "$S/later-message.jsonl" 0 "$S/later-message.json"
+jq -e '.status == "error" and .result == "unterminated" and .errors == []' "$S/later-message.json" >/dev/null \
+  || { echo "FAIL: message after turn.completed did not require another completion: $(cat "$S/later-message.json")"; FAIL=1; }
+
 cat > "$S/error.jsonl" <<'EOF'
 {"type":"item.completed","item":{"type":"agent_message","text":"partial"}}
 {"type":"turn.failed","error":{"message":"model failed"}}
@@ -132,6 +148,7 @@ jq -e '.status == "error" and .result == ""' "$S/empty.json" >/dev/null \
 {
   for i in $(seq 1 500); do printf '{"type":"item.completed","item":{"type":"agent_message","text":"msg %s"}}\n' "$i"; done
   printf '%s\n' '{"type":"item.completed","item":{"type":"command_execution","text":"ignored"}}'
+  printf '%s\n' '{"type":"turn.completed"}'
 } > "$S/many.jsonl"
 adapter_normalize "$S/many.jsonl" 0 "$S/many.json"
 jq -e '.status == "completed" and .result == "msg 500" and .errors == []' "$S/many.json" >/dev/null \

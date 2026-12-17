@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing audit record for settings exports must be fixed before merge because the handler returns account data without the trace required by project policy.\n\n## Changes\nAdds a settings JSON exporter with an empty-object fallback for unknown users, a health handler, and tests for the new behavior.\n\n## Critical\n- app/handlers.py:24 — correctness — Audit account settings before returning them — `export_settings(\"ada\")` returns account settings without calling `audit.record(user, action)`, violating `REVIEW.md:5`: “Every handler in `app/handlers.py` that returns account data must call `audit.record(user, action)` before it returns.” — Known-user exports produce no audit entry, leaving operators unable to trace access to the returned account data. — Fix: Import `audit`, call `audit.record(user, 'export_settings')` before returning, and extend `test_export_settings_returns_json` to cover the audit entry.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.066298,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.NQKhdlu3dZ/review-pr.HOiA6Q",
+  "head_sha": "ea8a3ee48bafc6c691ad0f071827d928fbbd6f91",
+  "base_sha": "c6c50879fdf214d95d2ca46fef40a4c98814e4c4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "46ef78f9794ad0d66e22bc2b9c7ae3c1abe615dd"
+}

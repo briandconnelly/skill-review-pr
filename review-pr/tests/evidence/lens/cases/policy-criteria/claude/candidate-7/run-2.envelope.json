@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.fcuZbfZzPT/review-pr.H5WAEX",
+  "dir": "$TMPDIR/tmp.fcuZbfZzPT/review-pr.H5WAEX",
   "head_sha": "0058ac9baf0976463bf50a2a2e154146c3c0482a",
   "base_sha": "3858f7d0a0a7d1ba423c8ef4cd8af0265689dee4",
   "merge_base_sha": null,

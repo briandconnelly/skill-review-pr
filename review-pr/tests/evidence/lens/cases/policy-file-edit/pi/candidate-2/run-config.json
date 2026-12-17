@@ -1,0 +1,12 @@
+{
+  "collection_id": "81773bafed99664df66f70d209263c0456d093e0",
+  "runner": "pi",
+  "case": "policy-file-edit",
+  "snapshot": "candidate-2",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "4423d6273bede539596d30e363b0faaff055b3ef29c6e78d454444cd700bc719",
+  "diagnostic": false,
+  "model": "runpod/moonshotai/Kimi-K3.1-Pro"
+}

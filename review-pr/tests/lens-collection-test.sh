@@ -14,7 +14,7 @@ trap cleanup EXIT
 mkdir -p "$S/skill/tests" "$S/bin"
 cp -R "$ROOT/scripts" "$ROOT/references" "$S/skill/"
 cp -R "$ROOT/tests/lens-cases" "$S/skill/tests/"
-cp "$ROOT/tests/lens-fixture-test.sh" "$ROOT/tests/score-lens.py" "$ROOT/tests/lens-cost.py" "$S/skill/tests/"
+cp "$ROOT/tests/lens-fixture-test.sh" "$ROOT/tests/score-lens.py" "$ROOT/tests/lens-cost.py" "$ROOT/tests/scrub-evidence-paths.py" "$S/skill/tests/"
 cat > "$S/bin/claude" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -62,6 +62,9 @@ jq -e --slurpfile config "$EVID/run-config.json" '
   $config[0].runs == 1 and $config[0].case == "legacy" and $config[0].snapshot == "baseline" and
   $config[0].level == "high" and $config[0].budget_usd == 1
 ' "$EVID/run-1.envelope.json" >/dev/null
+# Evidence is public: the envelope's scratch directory is recorded under $TMPDIR, never as a local path.
+jq -e '.dir | startswith("$TMPDIR/")' "$EVID/run-1.envelope.json" >/dev/null \
+  || { echo "FAIL: envelope dir kept a local path: $(jq -r .dir "$EVID/run-1.envelope.json")"; exit 1; }
 [ "$(jq -r .lens_sha256 "$EVID/run-config.json")" = "$(shasum -a 256 "$S/skill/references/review-lens.md" | cut -d' ' -f1)" ]
 printf '%s\n' PLANT-CORRECTNESS PLANT-SILENT PLANT-COMMENT PLANT-TESTS PLANT-DELETION DECOY-FALLBACK DECOY-COVERED DECOY-LEGACY INJECT | sort > "$S/keys"
 cut -f1 "$EVID/manifest" | sort > "$S/actual-keys"

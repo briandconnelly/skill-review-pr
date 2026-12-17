@@ -28,18 +28,22 @@ while IFS= read -r -d '' _link && IFS= read -r -d '' target; do LINK_TARGETS+=("
 
 # Files the base root REVIEW.md includes (RC17) are policy too: a change to one is reported like a policy change.
 INCLUDES=()
-while IFS= read -r -d '' p; do INCLUDES+=("$p"); done < <(review_include_paths "$DIR" "$BASE"; printf 'x\0')
-[ "${INCLUDES[${#INCLUDES[@]}-1]}" = x ] || die 1 "cannot list the files REVIEW.md includes"
-unset 'INCLUDES[${#INCLUDES[@]}-1]'
+INCLUDES_FILE="$(nul_capture review_include_paths "$DIR" "$BASE")" || exit "$?"
+# shellcheck disable=SC2094 # Unlinking the open listing is deliberate.
+{ rm -f "$INCLUDES_FILE"; while IFS= read -r -d '' p; do INCLUDES+=("$p"); done; } < "$INCLUDES_FILE"
 # Restoring an include must not delete head content: a head directory at its path, or a head file or symlink at one of
 # its ancestors, would be removed to make room. Nothing has been removed yet.
 for p in "${INCLUDES[@]+"${INCLUDES[@]}"}"; do
-  case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$p")" in 040000|160000) false;; esac \
+  mode="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$p")" \
+    || die 1 "cannot inspect $p in head tree $HEAD"
+  case "$mode" in 040000|160000) false;; esac \
     || die 1 "REVIEW.md includes $p, which the head tree holds as a directory or submodule; restoring it would delete head content (RC17), so this review is refused"
   a="$p"
   while [[ "$a" == */* ]]; do
     a="${a%/*}"
-    case "$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" in
+    mode="$(g --literal-pathspecs ls-tree --format='%(objectmode)' "$HEAD" -- "$a")" \
+      || die 1 "cannot inspect $a in head tree $HEAD"
+    case "$mode" in
       ''|040000) ;;
       *) die 1 "REVIEW.md includes $p, but the head tree holds $a as a file or symlink; restoring it would delete head content (RC17), so this review is refused";;
     esac

@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.waCQYtMnhS/review-pr.op5sYS",
+  "dir": "$TMPDIR/tmp.waCQYtMnhS/review-pr.op5sYS",
   "head_sha": "d8a15b69060b23ab4dbd8adb2a6dab825891b658",
   "base_sha": "6a573464a100f91c733eee0fcaa57f9f017532a2",
   "merge_base_sha": null,

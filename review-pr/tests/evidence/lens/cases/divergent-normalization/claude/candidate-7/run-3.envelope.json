@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.lemyUKT1Qv/review-pr.p8gEvp",
+  "dir": "$TMPDIR/tmp.lemyUKT1Qv/review-pr.p8gEvp",
   "head_sha": "b64eb133f38421815ca3a264d4e4f899ef183706",
   "base_sha": "9b7af73173ebf613f56d97579031f859ab5ee2be",
   "merge_base_sha": null,

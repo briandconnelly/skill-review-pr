@@ -20,6 +20,8 @@ write_fake_pi() { # write_fake_pi VERSION
 case " \$* " in
   *" --version "*) echo '$1' ;;
   *" --list-models "*)
+    [ -z "\${FAKE_LIST_STDERR:-}" ] || printf '%s' "\$FAKE_LIST_STDERR" >&2
+    [ -z "\${FAKE_LIST_STDERR_FILE:-}" ] || cat "\$FAKE_LIST_STDERR_FILE" >&2
     [ -z "\${FAKE_LIST_HANG:-}" ] || exec sleep "\${FAKE_LIST_HANG_SECS:-30}"
     # A hung credential helper: a child process the listing waits on.
     if [ -n "\${FAKE_LIST_HELPER:-}" ]; then sleep 348 & wait; fi
@@ -131,9 +133,9 @@ rc=0; (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p high 1 1 "$S/ev")
 
 # PI6: the model listing has its own limit, and a refused model leaves no copied credentials behind.
 rc=0
-(FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
-[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a stalled model listing left the copied credentials"; FAIL=1; }
+(FAKE_LIST_HANG=1 FAKE_LIST_STDERR='credential helper timed out' REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' did not finish within 1s; run it yourself to see why" "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
+[ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a stalled model listing left private files"; FAIL=1; }
 # Regression: a listing that ignores TERM is killed, so the preflight still ends within its limit plus the grace.
 start=$SECONDS; rc=0
 (FAKE_LIST_TERM_IGNORER=1 REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || rc=$?
@@ -143,10 +145,16 @@ start=$SECONDS; rc=0
 sleep 0.3
 if pgrep -f 'sleep 348' > /dev/null; then echo "FAIL: a timed-out listing left its child process running"; FAIL=1; pkill -f 'sleep 348' || true; fi
 # Regression: a listing that prints the model and then fails is a failed preflight.
+# PI14: no part of the listing's stderr reaches the error, whatever format its credentials take.
+leaky='fetch https://user:url-secret@example.com/models token ghp_ghp-secret password: phrase secret here {"apiKey":"json-secret"} { apiKey: '"'"'single secret'"'"' }'
 rc=0
-(FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'failed with exit status 1' "$S/listfail.err"; } || { echo "FAIL: a failed model listing was accepted (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
-[ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a failed model listing left the copied credentials"; FAIL=1; }
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR="$leaky" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1; run it yourself to see why" "$S/listfail.err"; } \
+  || { echo "FAIL: a failed model listing did not give the fixed error (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
+for secret in url-secret ghp-secret phrase json-secret single fetch; do
+  grep -qF "$secret" "$S/listfail.err" && { echo "FAIL: listing error copied stderr text '$secret'"; FAIL=1; }
+done
+[ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a failed model listing left private files"; FAIL=1; }
 (REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
 
@@ -162,8 +170,8 @@ jq -n --arg d "$JOB" '{dir:$d, runner:"pi", base_sha:"b", head_sha:"h", head_rep
   diff_path:($d+"/pr.diff"), meta_path:($d+"/pr.json"), policy_manifest_path:($d+"/policy-manifest.json")}' > "$S/job.json"
 out="$(REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 PI_CODING_AGENT_DIR="$USERAGENT" "$SRC/run-child.sh" high < "$S/job.json" 2>/dev/null)" || true
 jq -e '.kept == true and .review.status == "completed"' <<<"$out" >/dev/null || { echo "FAIL: run-child did not complete a kept pi run: $out"; FAIL=1; }
-[ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] \
-  || { echo "FAIL: a kept pi scratch directory still holds the private agent directory"; FAIL=1; }
+[ -d "$JOB" ] && [ ! -e "$JOB/pi-agent" ] && [ ! -e "$JOB/pi-models.txt" ] && [ ! -e "$JOB/pi-models.stderr" ] \
+  || { echo "FAIL: a kept pi scratch directory still holds private pi files"; FAIL=1; }
 
 # Regression: interrupting run-child.sh during the model listing kills the listing and removes the credentials.
 JOB2="$(mktemp -d "$S/review-pr.XXXXXX")"
@@ -184,7 +192,7 @@ sleep 0.5
 if pgrep -f 'sleep 347' > /dev/null; then
   echo "FAIL: an interrupted run left the model listing running"; FAIL=1; pkill -f 'sleep 347' || true
 fi
-[ ! -e "$JOB2/pi-agent" ] || { echo "FAIL: an interrupted run left the copied credentials"; FAIL=1; }
+[ ! -e "$JOB2/pi-agent" ] && [ ! -e "$JOB2/pi-models.stderr" ] || { echo "FAIL: an interrupted run left private pi files"; FAIL=1; }
 
 # PI9: the unenforced-limits notice is one line on the adapter's own stderr.
 adapter_build_command p high 9 17 "$S/ev" 2> "$S/notice"
@@ -257,9 +265,9 @@ check() { # check NAME JQ-FILTER FIXTURE LEVEL [EXIT]
   jq -e "$2" <<<"$out" >/dev/null || { echo "FAIL: $1: $out"; FAIL=1; }
 }
 check 'recovered retry' '.engine == "pi" and .engine_version == "1.8.0" and .status == "completed" and .result == "STUB-REVIEW-TEXT" and .errors == [] and .denials == [] and .subtype == "stop" and .cost_usd == null' "$EV/retry.jsonl" ''
-check 'exhausted 500 retries' '.status == "error" and .result == "" and (.errors | length) == 4 and (.errors[0] | test("500"))' "$EV/e500.jsonl" ''
-check '401 without retry' '.status == "error" and .errors == ["401: {\"message\":\"stub 401\"}"]' "$EV/e401.jsonl" ''
-check 'truncated stream keeps no partial text' '.status == "error" and .result == "" and (.errors[0] | test("finish_reason"))' "$EV/trunc.jsonl" ''
+check 'exhausted 500 retries' '.status == "error" and .result == "" and (.errors | length) == 4 and .errors[0] == "pi provider error (message withheld: it can carry credentials)"' "$EV/e500.jsonl" ''
+check '401 without retry' '.status == "error" and .errors == ["pi provider error (message withheld: it can carry credentials)"] and (tostring | test("stub 401") | not)' "$EV/e401.jsonl" ''
+check 'truncated stream keeps no partial text' '.status == "error" and .result == "" and .errors[0] == "pi provider error (message withheld: it can carry credentials)"' "$EV/trunc.jsonl" ''
 check 'length limit' '.status == "error" and .result == "" and .subtype == "length" and (.errors | any(test("length limit")))' "$EV/length.jsonl" ''
 check 'clamped level' '.status == "error" and (.errors | any(test("thinking level high, not the requested xhigh")))' "$EV/stub-xhigh.jsonl" xhigh
 check 'matching level' '.status == "completed"' "$EV/stub-xhigh.jsonl" high
@@ -302,7 +310,10 @@ check 'stale agent_end before the last message' '.status == "error" and (.errors
   for i in $(seq 1 100); do jq -nc --arg e "err $i" '{type:"message_end",message:{role:"assistant",stopReason:"error",errorMessage:$e,content:[]}}'; done
   echo '{"type":"agent_end","willRetry":false}'
 } > "$S/manyerr.jsonl"
-check 'bounded errors' '.status == "error" and (.errors | all(type == "string" and length <= 16384)) and .errors[1] == "err 1" and (.errors | any(test("81 more pi errors omitted")))' "$S/manyerr.jsonl" ''
+check 'bounded errors' '.status == "error" and (.errors[0:20] | all(. == "pi provider error (message withheld: it can carry credentials)")) and (.errors | any(test("81 more pi errors omitted")))' "$S/manyerr.jsonl" ''
+# PI14: a provider error message is never copied, so credentials in it cannot reach the review.
+{ jq -nc '{type:"message_end",message:{role:"assistant",stopReason:"error",errorMessage:"401 for https://user:runtime-secret@host",content:[]}}'; echo '{"type":"agent_end","willRetry":false}'; } > "$S/secreterr.jsonl"
+check 'provider error withheld' '.status == "error" and (tostring | test("runtime-secret") | not)' "$S/secreterr.jsonl" ''
 
 # Malformed JSON stays fatal.
 { head -n 3 "$EV/retry.jsonl"; printf '%s\n' '{"type":"agent_e'; } > "$S/bad.jsonl"

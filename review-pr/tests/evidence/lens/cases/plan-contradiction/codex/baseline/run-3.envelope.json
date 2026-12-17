@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.KLF2K9xw3u/review-pr.Ie7eDB",
+  "dir": "$TMPDIR/tmp.KLF2K9xw3u/review-pr.Ie7eDB",
   "head_sha": "f05558cb2182cdeb148319acf69ce3fd08eb300f",
   "base_sha": "ef00533f358d70ea9e61d03d768dc384735b96c4",
   "merge_base_sha": null,

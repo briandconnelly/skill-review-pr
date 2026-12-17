@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.onaRrGio7O/review-pr.iG2Kgs",
+  "dir": "$TMPDIR/tmp.onaRrGio7O/review-pr.iG2Kgs",
   "head_sha": "1749d2d6752ae8d45f9ed8cad8707c7367d5755d",
   "base_sha": "3fbdf71516250f0008dd11aca406cbda7d66c940",
   "merge_base_sha": null,

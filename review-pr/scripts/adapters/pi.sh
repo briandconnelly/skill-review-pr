@@ -97,10 +97,10 @@ pi_kill_tree() { # pi_kill_tree SIGNAL PID
 
 # PI6: list pi's models with closed stdin, bounded by REVIEW_PR_PI_LIST_TIMEOUT seconds (default 60), because it runs
 # before the review watchdog starts. Writing to a file, not a pipe, also lets pi finish however long the listing is.
-pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
+pi_list_models() { # pi_list_models AGENT_DIR OUTPUT STDERR
   local limit="${REVIEW_PR_PI_LIST_TIMEOUT:-60}" pid ticks=0
   [[ "$limit" =~ ^[1-9][0-9]*$ ]] || die 2 "REVIEW_PR_PI_LIST_TIMEOUT must be a positive integer, got '$limit'"
-  PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>/dev/null &
+  PI_CODING_AGENT_DIR="$1" pi --agent-dir "$1" --offline --list-models < /dev/null > "$2" 2>"$3" &
   pid=$!
   # Recorded so adapter_cleanup can kill it if the caller is interrupted mid-listing.
   PI_LIST_PID="$pid"
@@ -128,7 +128,7 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT
 adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
   # An interrupted preflight leaves its model listing running; it must not outlive the run.
   if [ -n "${PI_LIST_PID:-}" ]; then pi_kill_tree KILL "$PI_LIST_PID"; PI_LIST_PID=""; fi
-  rm -rf "$1/pi-agent" "$1/pi-models.txt"
+  rm -rf "$1/pi-agent" "$1/pi-models.txt" "$1/pi-models.stderr"
 }
 
 adapter_build_command() {
@@ -139,10 +139,17 @@ adapter_build_command() {
   pi_prepare_agent_dir "$agent"
   # PI6: refuse a model pi does not list exactly, and a level on a model without thinking support.
   local rc=0
-  pi_list_models "$agent" "$evidence_dir/pi-models.txt" || rc=$?
-  if [ "$rc" = 124 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s"; fi
+  pi_list_models "$agent" "$evidence_dir/pi-models.txt" "$evidence_dir/pi-models.stderr" || rc=$?
+  if [ "$rc" = 124 ]; then
+    adapter_cleanup "$evidence_dir"
+    die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s; run it yourself to see why"
+  fi
+  # PI14: pi's stderr can carry credentials from provider configuration, so no part of it is copied into the error.
   # Any other failure is a failed preflight too, even when the listing printed the model's row first.
-  if [ "$rc" != 0 ]; then adapter_cleanup "$evidence_dir"; die 3 "'pi --list-models' failed with exit status $rc"; fi
+  if [ "$rc" != 0 ]; then
+    adapter_cleanup "$evidence_dir"
+    die 3 "'pi --list-models' failed with exit status $rc; run it yourself to see why"
+  fi
   row="$(awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
         END { if (!found) exit 1; print thinking }' "$evidence_dir/pi-models.txt")" \
     || { adapter_cleanup "$evidence_dir"; die 3 "pi does not list REVIEW_PR_PI_MODEL '$model' exactly; see 'pi --list-models'"; }
@@ -170,20 +177,19 @@ adapter_build_command() {
 adapter_normalize() {
   local raw="$1" child_exit="$2" output="$3" version
   version="$(pi --version 2>/dev/null | awk 'NR == 1 { print $NF }')" || version=""
-  jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 --argjson maxlen 16384 \
+  jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 \
     --arg model "${PI_REQUESTED_MODEL:-${REVIEW_PR_PI_MODEL:-}}" --arg level "${PI_REQUESTED_LEVEL:-}" '
-    def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
     reduce inputs as $e ({last: null, ended: false, retry: false, errors: [], count: 0, cost: null};
       if $e.type == "message_end" and ($e.message.role // "") == "assistant" then
         .ended = false
-        | .last = ($e.message | {stopReason, errorMessage, provider, model, thinkingLevel,
+        | .last = ($e.message | {stopReason, provider, model, thinkingLevel,
                                text: ([.content[]? | select(.type == "text") | .text] | join(""))})
         # An unpriced model reports total 0 with totalFromProvider false: unknown, not free.
         | ($e.message.usage.cost // {}) as $c
         | .cost = (if ($c.total | type) == "number" and ($c.total > 0 or $c.totalFromProvider == true)
                    then (.cost // 0) + $c.total else .cost end)
         | if $e.message.stopReason == "error" then
-            .count += 1 | if (.errors | length) < $cap then .errors += [(($e.message.errorMessage // "pi provider error") | tostring | clip)] else . end
+            .count += 1 | if (.errors | length) < $cap then .errors += ["pi provider error (message withheld: it can carry credentials)"] else . end
           else . end
       # Only an explicit false ends the run: a missing or non-boolean willRetry is not a completion.
       elif $e.type == "agent_end" then .ended = true | .retry = ($e.willRetry != false)

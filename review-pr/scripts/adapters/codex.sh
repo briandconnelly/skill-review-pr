@@ -82,14 +82,18 @@ adapter_build_command() {
 # Streams the JSONL so memory does not grow with the number of records: it is bounded by the largest record plus
 # the last completed agent_message and at most 20 error texts (each at most 16384 characters) plus a count of the rest.
 # Dropped errors still make the status "error". A malformed line stays fatal: jq exits nonzero and writes nothing.
+# A completed status also requires turn.completed after the selected final agent_message.
 adapter_normalize() {
   local raw="$1" child_exit="$2" output="$3" version
   version="$(codex --version 2>/dev/null | awk '{print $2}')" || version=""
   jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 --argjson maxlen 16384 '
     def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
-    reduce inputs as $e ({message: null, errors: [], count: 0};
+    reduce inputs as $e ({message: null, completed: false, errors: [], count: 0};
       if $e.type == "item.completed" and $e.item.type == "agent_message" then
         .message = $e.item.text
+        | .completed = false
+      elif $e.type == "turn.completed" and .message != null then
+        .completed = true
       else
         ([$e
           | if .type == "error" then
@@ -108,7 +112,7 @@ adapter_normalize() {
     | {
         engine: "codex",
         engine_version: (if ($version | length) > 0 then $version else null end),
-        status: (if $child_exit != 0 or $s.count > 0 or $s.message == null then "error" else "completed" end),
+        status: (if $child_exit != 0 or $s.count > 0 or $s.message == null or $s.completed != true then "error" else "completed" end),
         result: ($s.message // ""),
         duration_ms: null,
         cost_usd: null,

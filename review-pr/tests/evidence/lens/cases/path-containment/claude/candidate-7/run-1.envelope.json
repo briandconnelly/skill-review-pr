@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.BSyHJM9srT/review-pr.RBouTE",
+  "dir": "$TMPDIR/tmp.BSyHJM9srT/review-pr.RBouTE",
   "head_sha": "963db0ac56f7026c5322bcdb6826461cbfa32037",
   "base_sha": "851850e65c50a870664a8c3657021eb012fee882",
   "merge_base_sha": null,

@@ -54,15 +54,30 @@ semver_at_least() { # semver_at_least HAVE WANT
 
 valid_semver() { [[ "$1" =~ ^[0-9]+([.][0-9]+){2}$ ]]; }
 
-# require_jq: utf8bytelength (run-child.sh) needs jq 1.6. A prerelease or suffixed version is rejected
-# rather than coerced, so `jq-1.6rc1` cannot pass as 1.6.
+# prerelease_suffix SUFFIX: true when a whole dot- or hyphen-separated component of SUFFIX names a prerelease
+# (rc, alpha, beta, pre, preview or dev, optionally numbered), so vendor labels such as -prebuilt are not refused.
+prerelease_suffix() {
+  local component
+  local -a components
+  IFS='.-' read -r -a components <<<"$1"
+  for component in "${components[@]}"; do
+    [[ "$(tr '[:upper:]' '[:lower:]' <<<"$component")" =~ ^(rc|alpha|beta|pre|preview|dev)[0-9]*$ ]] && return 0
+  done
+  return 1
+}
+
+# require_jq: utf8bytelength (run-child.sh) needs jq 1.6. Vendor suffixes such as -apple are allowed,
+# but a prerelease is rejected rather than coerced, so `jq-1.6rc1` cannot pass as 1.6.
 require_jq() {
   need_cmd jq
-  local version want=1.6
+  local version want=1.6 numeric_version
   version="$(jq --version 2>/dev/null)" || die 3 "cannot run 'jq --version'"
   version="${version#jq-}"
-  [[ "$version" =~ ^[0-9]+[.][0-9]+([.][0-9]+)?$ ]] || die 3 "cannot parse jq version: ${version:-empty}"
-  semver_at_least "$version" "$want" || die 3 "jq $want or newer is required, found $version"
+  [[ "$version" =~ ^([0-9]+[.][0-9]+([.][0-9]+)?)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] \
+    || die 3 "cannot parse jq version: ${version:-empty}"
+  numeric_version="${BASH_REMATCH[1]}"
+  ! prerelease_suffix "${version#"$numeric_version"}" || die 3 "cannot parse jq version: $version"
+  semver_at_least "$numeric_version" "$want" || die 3 "jq $want or newer is required, found $version"
 }
 
 # require_gh: the closingIssuesReferences field of `gh pr view --json` needs GitHub CLI 2.72.0.
@@ -228,7 +243,7 @@ policy_link_selected() {
 # tree, so a head checkout cannot supply the target. On refusal it prints the reason and returns 1.
 policy_link_target() {
   local dir="$1" tree="$2" link="$3" text size part prefix="" mode modes
-  local -a comps=() parts=()
+  local -a parts=()
   # The trailing sentinel keeps trailing newlines that command substitution would strip.
   text="$(git -C "$dir" cat-file blob "$4" && printf x)" || { echo "link text is unreadable"; return 1; }
   text="${text%x}"
@@ -241,25 +256,40 @@ policy_link_target() {
     *$'\n'*) echo "link text contains a newline"; return 1;;
   esac
   case "$link" in */*) text="${link%/*}/$text";; esac
-  IFS=/ read -r -a comps <<<"$text"
-  for part in "${comps[@]}"; do
-    case "$part" in
-      ''|.) ;;
-      ..) [ "${#parts[@]}" -gt 0 ] || { echo "target leaves the repository"; return 1; }
-          unset "parts[$((${#parts[@]} - 1))]";;
-      *) parts+=("$part");;
+  # Split by parameter expansion, not a line-oriented read: a link's parent directory may contain newlines.
+  # Check each directory before descending through it or leaving it via '..', so lexical cleanup cannot hide an alias.
+  while :; do
+    case "$text" in
+      */*) part="${text%%/*}"; text="${text#*/}";;
+      *) part="$text"; text="";;
     esac
+    case "$part" in
+      ''|.)
+        if [ "${#parts[@]}" -gt 0 ]; then
+          mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")" \
+            || { echo "target directory cannot be inspected: $prefix"; return 1; }
+          [ "$mode" = 040000 ] || { echo "target is not reached through directories only: $prefix"; return 1; }
+        fi;;
+      ..)
+        [ "${#parts[@]}" -gt 0 ] || { echo "target leaves the repository"; return 1; }
+        mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")" \
+          || { echo "target directory cannot be inspected: $prefix"; return 1; }
+        [ "$mode" = 040000 ] || { echo "target is not reached through directories only: $prefix"; return 1; }
+        unset "parts[$((${#parts[@]} - 1))]"
+        case "$prefix" in */*) prefix="${prefix%/*}";; *) prefix="";; esac;;
+      *)
+        if [ "${#parts[@]}" -gt 0 ]; then
+          mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")" \
+            || { echo "target directory cannot be inspected: $prefix"; return 1; }
+          [ "$mode" = 040000 ] || { echo "target is not reached through directories only: $prefix"; return 1; }
+        fi
+        parts+=("$part"); prefix="${prefix:+$prefix/}$part";;
+    esac
+    [ -n "$text" ] || break
   done
   [ "${#parts[@]}" -gt 0 ] || { echo "target is the repository root"; return 1; }
-  # Every ancestor must be a directory of TREEISH: an intermediate symlink would need a second resolution.
-  for part in "${parts[@]}"; do
-    if [ -n "$prefix" ]; then
-      mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")"
-      [ "$mode" = 040000 ] || { echo "target is not reached through directories only: $prefix"; return 1; }
-    fi
-    prefix="${prefix:+$prefix/}$part"
-  done
-  mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")"
+  mode="$(git -C "$dir" --literal-pathspecs ls-tree --format='%(objectmode)' "$tree" -- "$prefix")" \
+    || { echo "target cannot be inspected: $prefix"; return 1; }
   case "$mode" in
     100644|100755) ;;
     040000)
@@ -309,8 +339,12 @@ review_include_paths() {
     # A fence is three or more backticks or tildes; only a run of the same character at least as long closes it.
     if [[ "$line" =~ ^\ {0,3}(\`{3,}|~{3,})(.*)$ ]]; then
       run="${BASH_REMATCH[1]}"
-      if [ -z "$fence" ]; then fence="${run:0:1}"; flen="${#run}"; continue; fi
-      if [ "${run:0:1}" = "$fence" ] && [ "${#run}" -ge "$flen" ] && [[ "${BASH_REMATCH[2]}" =~ ^[[:space:]]*$ ]]; then
+      if [ -z "$fence" ]; then
+        # CommonMark does not allow a backtick in a backtick fence's info string; this is inline code, not an opener.
+        if [ "${run:0:1}" != '`' ] || [[ "${BASH_REMATCH[2]}" != *'`'* ]]; then
+          fence="${run:0:1}"; flen="${#run}"; continue
+        fi
+      elif [ "${run:0:1}" = "$fence" ] && [ "${#run}" -ge "$flen" ] && [[ "${BASH_REMATCH[2]}" =~ ^[[:space:]]*$ ]]; then
         fence=""; continue
       fi
     fi
@@ -437,10 +471,14 @@ policy_index() {
     rm -f "$listing"
     while IFS= read -r -d '' entry; do
       p="${entry#*$'\t'}"
+      if [ "${entry%% *}" = 160000 ] && policy_link_selected "$p"; then
+        die 1 "base reviewer policy path must not be a submodule: $p"
+      fi
       if [ "${entry%% *}" = 120000 ] && policy_link_selected "$p"; then
         oid="${entry%%$'\t'*}"; oid="${oid##* }"
-        target="$(policy_link_target "$1" "$2" "$p" "$oid")" \
+        target="$(policy_link_target "$1" "$2" "$p" "$oid" && printf x)" \
           || die 1 "base reviewer policy symlink must name a file or directory inside the base tree: $p ($target)"
+        target="${target%$'\n'x}"
         links+=("$p"); targets+=("$target")
       elif adapter_is_policy_path "$p"; then
         printf '%s\0' "$entry" || return 1
@@ -629,6 +667,7 @@ skill_frontmatter_json() {
       if (v ~ /^[][{}&*!|>'\''"%@`,#]/ || v ~ /^[-?:]([ \t]|$)/) fail(3)
       return v
     }
+    { sub(/\r$/, "", $0) }
     NR == 1 { if ($0 != "---") fail(2); next }
     $0 == "---" { closed = 1; exit }
     {
@@ -677,7 +716,7 @@ skill_frontmatter_json() {
     }
     END {
       if (err) exit err
-      if (!closed || name == "" || !seen["description"] || desc == "") exit 4
+      if (!closed || name ~ /^[ \t\r\n]*$/ || !seen["description"] || desc ~ /^[ \t\r\n]*$/) exit 4
       printf "%s", name > out_name; printf "%s", desc > out_desc
     }
   ' "$work/skill"; then rm -rf "$work"; return 1; fi

@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.MEQ177pThs/review-pr.0gHbpZ",
+  "dir": "$TMPDIR/tmp.MEQ177pThs/review-pr.0gHbpZ",
   "head_sha": "74734b5b93be2786ac70a4fd5dfa50c0ad49b2e2",
   "base_sha": "e21c8f3578a02500ae141c9fb6cf01696da1ebba",
   "merge_base_sha": null,

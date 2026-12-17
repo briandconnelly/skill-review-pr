@@ -16,10 +16,27 @@
 
 - `policy-manifest.json` is now version 3, adding `scoped_policy_files`.
 
+### Changed
+
+- The review lens now states that a report carrying the `DIFF-UNAVAILABLE` sentinel holds only `(none)` in `Critical`, `Important`, and `Suggestions`, which `validate-result.sh` already enforced.
+- The `pi` runner no longer copies pi's own error text into the review: a failed or timed-out `pi --list-models` preflight reports only its exit status or timeout, and a provider error reports a fixed message, because that text can carry credentials from the reviewer's configuration.
+- The Claude runner reference now records that `--restricted` does not auto-load `CLAUDE.md`, its `@path` imports, or `.claude/rules/`, and qualifies CA8 file-tool confinement for Claude Code's runner-owned exceptions.
+- The review lens now qualifies that a path in `policy-changes.json` may hold base text, be absent from the working tree, or hold head text as a symlink target outside policy, while still taking head line numbers from the pinned diff's hunk headers.
+
 ### Fixed
 
 - Restored base policy files now take Git attributes from the base commit, so a pull request's `.gitattributes`, such as a `working-tree-encoding` rule, can no longer change the text the reviewer reads.
 - On a case-insensitive checkout, a review is now refused when policy isolation would overwrite or remove a head path that differs from a policy path only in letter case, including unchanged files such as `review.md` and directories such as `review.md/` or `Docs/`.
+- Prerequisite checks now accept vendor-suffixed `jq` versions such as macOS's built-in `jq-1.7.1-apple` while still rejecting prereleases, and `checkout-pr.sh` now checks `git --version` exit status and format before comparing versions.
+- `checkout-pr.sh` now preserves JSON `null` for `head_repo` when a pull request's source fork has been deleted, instead of serializing the string `"null"`.
+- Policy symlink resolution now preserves newline-bearing parent directory names and verifies that every component traversed before `..` is a directory in the base tree.
+- Base gitlink submodules (`160000`) at policy paths or adapter policy roots are now refused before policy restoration.
+- `REVIEW.md` include head-displacement checks now fail closed on `git ls-tree` errors and capture include paths without an in-band sentinel.
+- The `REVIEW.md` include parser no longer treats a single-line triple-backtick inline code span as an unclosed fenced code block.
+- `skill_frontmatter_json` now handles CRLF line endings and rejects whitespace-only `name` and `description` values.
+- The result validator now requires `Critical`, `Important`, and `Suggestions` to be `(none)` when `DIFF-UNAVAILABLE` is set, and the relay surfaces `schema_errors` when a diff-unavailable report also violates the contract.
+- `run-child.sh` now defers `INT` and `TERM` across runner and watchdog PID assignment so signals arriving during launch still reap the runner process group.
+- The Codex adapter now requires a `turn.completed` event after the final `agent_message` before marking a review as `completed`.
 
 ## [0.3.0] - 2026-12-12
 

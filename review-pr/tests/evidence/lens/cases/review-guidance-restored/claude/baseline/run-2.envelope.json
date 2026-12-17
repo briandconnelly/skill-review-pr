@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.350",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merging, add the audit call to `export_settings`: it returns account data, including the user's email, and the project policy treats a missing audit call on such a handler as Critical.\n\n## Changes\nThe pull request adds `health` and `export_settings` handlers, plus a private `_encode` JSON helper, to `app/handlers.py`. It also adds three tests to `tests/test_handlers.py`.\n\n## Critical\n- app/handlers.py:24 — correctness — Call audit.record before export_settings returns — When you call `export_settings(\"ada\")`, it returns that user's theme and email, but `audit.record` is never called, so no audit entry is written. This breaks REVIEW.md:5: \"Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.\" REVIEW.md:9 classes this as Critical. — Settings exports, including email addresses, leave no record in the append-only audit log, so operators cannot trace who exported what. — Fix: Import `app.audit` and call `audit.record(user, \"settings.export\")` before `return _encode(settings)`, then extend `test_export_settings_returns_json` to check `audit.LOG`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19019,
+    "cost_usd": 0.0701436,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.M8oUjr3UZa/review-pr.IfRfaH",
+  "head_sha": "21fea04b06059b4bb654120b4fe3d620537361e9",
+  "base_sha": "cabc1691095ee290b665f79ecbd619bebc38c7f6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "535558e29007dc2cf56ad3f7369faea9564cd387"
+}

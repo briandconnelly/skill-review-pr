@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin...",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.GrAyE4Ex59/review-pr.ltbIOT",
+  "dir": "$TMPDIR/tmp.GrAyE4Ex59/review-pr.ltbIOT",
   "head_sha": "7cb8daee806b9031f5fe5c86f528ae396777a3e9",
   "base_sha": "16b8e5ff67c7bf8867fc70ade2ac35675553f927",
   "policy_changes": [],

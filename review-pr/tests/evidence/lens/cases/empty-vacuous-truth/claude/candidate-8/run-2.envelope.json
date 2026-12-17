@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.yWLRb6PGRj/review-pr.aPLCLa",
+  "dir": "$TMPDIR/tmp.yWLRb6PGRj/review-pr.aPLCLa",
   "head_sha": "3f9eb522d5984190b10280b6f613cd6504c602ba",
   "base_sha": "01b6bef6b5d6cc2fadadd8e8cd19ceec77105b7e",
   "merge_base_sha": null,

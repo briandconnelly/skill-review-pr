@@ -14,7 +14,7 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.CTsmGZtHOz/review-pr.tCRanN",
+  "dir": "$TMPDIR/tmp.CTsmGZtHOz/review-pr.tCRanN",
   "head_sha": "a9f1072af55e38cabe0036fbfc93bc7e444429e8",
   "base_sha": "4af861ae13d109e9800c5e07272844ba3442f458",
   "merge_base_sha": null,
