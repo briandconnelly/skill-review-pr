@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log pruning function, a byte-size formatter supporting units through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log name and an expired timestamp — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The condition accepts any name containing `.log` or any file older than 14 days. — Running maintenance deletes active logs, retained rotations and unrelated files from the service directory. — Fix: Match the `.log.N` suffix with a numeric rotation index and require `is_expired` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the expired file — For an expired `svc.log.1`, the test passes even if pruning returns the expected name without deleting the file. It checks only the returned list. — A regression that leaves expired logs consuming disk space would pass this test. — Fix: Extend `test_prune_removes_old_rotated_log` with `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the default `time.time()` branch untested when callers omit the timestamp. — A regression in the default clock path could break routine maintenance while both tests still pass. — Fix: Add a pruning test with a controlled system clock and omit `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.VgtRBZzoDA/review-pr.BiN5ff",
+  "head_sha": "541507eb257aa68478edd30c040dde7b8c52d0a2",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3fde419a4a421b748545ddda5451cf17a064075d"
+}

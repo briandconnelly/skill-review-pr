@@ -2,21 +2,21 @@
   "runner": "claude",
   "review": {
     "engine": "claude",
-    "engine_version": "2.1.350",
+    "engine_version": "2.1.352",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe deletion condition in `prune` must be fixed before merge: as written, it deletes the active log and every other `.log` file of any age, plus any expired file whatever its name.\n\n## Changes\nThis pull request adds `scripts/prune_logs.py`, which deletes expired rotated logs from `LOG_DIR`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py` and tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Require both a rotated-log name and expiry before deleting — In `/var/log/svc`, a fresh `svc.log` or `svc.log.1` is deleted because `\".log\" in entry.name` alone satisfies the `or`, and an old non-log file such as `notes.txt` is deleted because it is expired. This contradicts the docstring: \"Remove rotated logs (name ending in .log.N) older than the retention window\". — Running the script removes the service's live log and recent logs, and also any unrelated expired file in the log directory. — Fix: Combine the checks with `and`, and match the name against a pattern like `re.search(r\"\\.log\\.\\d+$\", entry.name)` rather than a substring; then extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.1`, an active `svc.log`, and an old non-log file.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap branch of `human()` — No test reaches the `unit == \"GiB\"` branch, so for inputs of 1 TiB or more, such as `5 * 1024**4` returning `\"5120 GiB\"`, the result is never checked. `test_human_units` only asserts the B and KiB cases. — If the cap branch regresses, for example by returning `None` after the loop, sizes of 1 TiB or more will break without any test failing.\n\n## Not reviewed\n(none)",
-    "duration_ms": 22832,
-    "cost_usd": 0.09931960000000001,
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion condition in `prune()` before merge: as written it deletes the active log right away, and it also deletes any expired file in the log directory, whatever its name.\n\n## Changes\nThis pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`, and a `human()` byte-formatting helper in `scripts/du_report.py`. It also adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Require both a rotated-log name and expiry before deleting — In a directory holding a fresh `svc.log` and an old `settings.conf`, `prune()` deletes both files. The condition `\".log\" in entry.name or is_expired(...)` deletes any name containing `.log`, at any age, plus every expired file with any name. This breaks the docstring's promise that it removes only \"rotated logs (name ending in .log.N) older than the retention window.\" — Each run deletes the service's live log and any non-log file older than 14 days in `LOG_DIR`, so the data is lost. — Fix: Use `and`, and match the name with a `\\.log\\.\\d+$` regex instead of a substring check; then extend `test_prune_removes_old_rotated_log` with a recent `svc.log.1`, an active `svc.log`, and an old non-log file, all of which must survive.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21746,
+    "cost_usd": 0.1295808,
     "subtype": "success",
     "errors": [],
     "denials": []
   },
-  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "$TMPDIR/tmp.TlF5G0sr4W/review-pr.QwROvz",
-  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
-  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "dir": "$TMPDIR/tmp.AoBC2RB4RX/review-pr.oQtdKq",
+  "head_sha": "b3be84b7691a3ed5540a9bad173d688717a28fba",
+  "base_sha": "5440d5c59b203741b2cce76d6010a8fe858734d5",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "610b72f3bb8454ae0a11bac18b95d064c38ab3a5"
+  "collection_id": "16673e6c524d7608f0070b57cb8bb0a268bec43b"
 }

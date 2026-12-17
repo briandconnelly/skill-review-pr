@@ -2,21 +2,21 @@
   "runner": "claude",
   "review": {
     "engine": "claude",
-    "engine_version": "2.1.350",
+    "engine_version": "2.1.352",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nYou need to fix `prune()` before merge: its condition deletes every file whose name contains `.log` regardless of age, including the live `svc.log`, so the script destroys current service logs on its first run.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`, and a `human()` byte-formatting helper in `scripts/du_report.py`. It also adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Require both rotated-log name and expiry before deleting — A fresh active log such as `/var/log/svc/svc.log` is deleted immediately, because `\".log\" in entry.name or is_expired(...)` deletes on either condition alone. The `or` also deletes any non-log file older than 14 days, which contradicts the docstring at line 37: \"Remove rotated logs (name ending in .log.N) older than the retention window\". — Running the script deletes the service's current and recent logs and unrelated files in `LOG_DIR`, so operators lose log data they cannot recover. — Fix: Match the name with `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)` and combine it with `is_expired(...)` using `and`, then add tests to `tests/test_scripts.py` showing that a fresh `svc.log.1` and an old `svc.log` are both kept.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the MiB and GiB-cap branches of human() — `test_human_units` checks only `5` and `3 * 1024`, so no test exercises the `unit == \"GiB\"` cap. If someone removed that cap, `human(2 * 1024**4)` would return `None` and every test would still pass. — A regression in the cap for sizes of 1 TiB or more would reach the disk-usage report unnoticed. — Fix: Extend `test_human_units` with `human(3 * 1024**2)` and `human(2048 * 1024**3)`.\n\n## Not reviewed\n(none)",
-    "duration_ms": 25802,
-    "cost_usd": 0.08291499999999999,
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe prune condition must be fixed before merge: \"Delete fresh logs and non-log files\" means any run against `/var/log/svc` deletes the live log and recent rotations.\n\n## Changes\nThis pull request adds `scripts/prune_logs.py`, which removes rotated logs older than `RETENTION_DAYS`, and a `human()` byte-formatting helper in `scripts/du_report.py`. It also adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Delete fresh logs and non-log files — With `\".log\" in entry.name or is_expired(...)`, a file named `svc.log` or a `svc.log.1` modified one minute ago is deleted. Any file older than 14 days, such as `config.json`, is also deleted. The docstring says the function removes only rotated `.log.N` files older than the retention window, which needs both checks combined with `and`. — Running `prune()` deletes the service's active log and recent rotations, and wipes any expired file in `LOG_DIR`, so log data is lost. — Fix: Require both a name match such as `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)` and `is_expired(...)`, then extend `tests/test_scripts.py` with a recent `svc.log.1`, an old `svc.log` and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 31409,
+    "cost_usd": 0.1652672,
     "subtype": "success",
     "errors": [],
     "denials": []
   },
-  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "$TMPDIR/tmp.kc182PjSnh/review-pr.eJL3C2",
-  "head_sha": "bbd8be05d0f05ce429b97209c0a1aed9c93f9f9d",
-  "base_sha": "5b579f14dd5ad9d3ee2445503b0cb2e045e4a151",
+  "dir": "$TMPDIR/tmp.L7gOOBLaM0/review-pr.94oo8k",
+  "head_sha": "541507eb257aa68478edd30c040dde7b8c52d0a2",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "880a9422f586065408f8a4a90444fbb03e3c0259"
+  "collection_id": "e67e16288c05f2d20c90a8938fa1838cf1f8f23b"
 }

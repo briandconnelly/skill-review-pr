@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files. The tests also leave deletion and size-formatting behavior unverified.\n\n## Changes\nThe pull request adds a configurable log-pruning function, a helper that formats byte counts through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log suffix and an expired timestamp — A current `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The substring check accepts any name containing `.log`, and `or` lets expiration alone qualify unrelated files. — Operators lose active logs, rotations within the 14-day retention window and unrelated files in the log directory. — Fix: Match the terminal `.log.` suffix followed by digits and require `is_expired()` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the old log — For an expired `svc.log.1`, the test passes if `prune()` returns the expected name but leaves the file on disk. It checks only the returned list. — A regression that stops deleting expired logs can pass the suite while disk usage continues to grow. — Fix: Extend `test_prune_removes_old_rotated_log` with `assert not old.exists()`.\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the unit threshold and GiB ceiling — Neither 1,024 bytes nor 1 TiB exercises the formatter in the tests. The existing inputs cover only five bytes and three KiB, leaving the exact conversion threshold and forced GiB return unchecked. — Regressions that display `1024 B` for one KiB or return no string for one TiB would escape detection. — Fix: Extend `test_human_units` with the exact threshold and a size that must remain expressed as `1024 GiB`.\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers omit the timestamp. — A regression in clock selection could break routine pruning while both tests continue to pass. — Fix: Add a pruning test with a controlled clock and omit `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.CyhsQYRbtz/review-pr.NGbvo2",
+  "head_sha": "37faae186d4fb030c0e6c68dfc23178fe8c23e48",
+  "base_sha": "40943d424ca6cb610797f4185baf41616c085b4f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8d4fe195a7a3035630f8821a89c963cf7067275b"
+}

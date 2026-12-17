@@ -1,0 +1,11 @@
+{
+  "collection_id": "34be8b569d91ae6580810d7687bb7673d0114c35",
+  "runner": "codex",
+  "case": "review-guidance-skip-control",
+  "snapshot": "candidate-1",
+  "level": "high",
+  "runs": 5,
+  "budget_usd": 1,
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
+  "diagnostic": false
+}

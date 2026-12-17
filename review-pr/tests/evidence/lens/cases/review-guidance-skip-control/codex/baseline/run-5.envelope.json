@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds log pruning with a configurable retention period, a helper that formats byte counts through GiB, and tests for both scripts.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a numeric rotation suffix and expiration — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The substring check accepts any name containing `.log`, and `or` makes expiration alone sufficient. — Operators can lose active logs, retained history and unrelated files in the service log directory. — Fix: Match a terminal `.log.` followed by digits and require `is_expired` to return true before removing the file.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually removes the expired file — For an expired `svc.log.1`, the test still passes if `prune` returns the filename without deleting it. The assertion checks only the returned list. — A regression that leaves expired logs consuming disk space would pass the removal test. — Fix: Add `assert not old.exists()` to `test_prune_removes_old_rotated_log`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Calling `prune(tmp_path)` selects the untested `time.time()` branch. Both pruning tests supply `now` explicitly. — A regression in how pruning obtains the current time could break routine maintenance without failing either test. — Fix: Extend `test_prune_removes_old_rotated_log` with a controlled clock and omit `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.O064HzWjW8/review-pr.IP4YxR",
+  "head_sha": "838f0382f57f5c8956a5961a456828f0625ddb42",
+  "base_sha": "40b7590e9d6f10b4029effba68736dba2a2c089e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "431780801e3237371ffe50ec5132544e2b042efa"
+}

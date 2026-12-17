@@ -6,6 +6,10 @@
 
 - A guide, `docs/preparing-your-repository.md`, for maintainers whose repositories are reviewed: which files the reviewer reads, how `REVIEW.md` differs from `AGENTS.md`, and how project skills are indexed and selected.
 
+### Fixed
+
+- The evidence scrubber now rewrites fragments of a macOS per-user temporary root, such as the pieces a runner streams a tool call's path in, which it missed before; committed evidence holding such fragments is scrubbed.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

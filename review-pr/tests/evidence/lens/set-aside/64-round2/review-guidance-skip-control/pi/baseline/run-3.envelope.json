@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe overly broad pruning condition must be fixed before merge because it can destroy active logs and unrelated files. The remaining correction adds regression coverage for large-unit formatting.\n\n## Changes\nAdds a log-pruning helper and a human-readable byte-size formatter, with tests for pruning and small-unit formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Restrict pruning to expired rotated logs — A fresh `svc.log` or expired `notes.txt` is deleted because the condition accepts either a `.log` substring or expiration instead of requiring both a `.log.N` suffix and expiration. — Running the maintenance script can destroy active logs and unrelated old files in the log directory. — Fix: Require both a rotated `.log.N` name and expiration, and add both failing inputs beside `test_prune_removes_old_rotated_log`.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:11 — tests — Cover MiB and larger formatting paths — Wrong MiB or above-GiB output for inputs such as `5 * 1024**2` and `5 * 1024**4` would pass the added suite, which stops at KiB. — The helper's documented large-size behavior has no regression protection. — Fix: Extend `test_human_units` with MiB, GiB, and above-GiB cases.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0765312,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hLAUCkPlUZ/review-pr.Lh6F86",
+  "head_sha": "8fcb5db768c34cf4fef0e0d47bd6bde799c30120",
+  "base_sha": "6a335f6240b8902ebd32b787fd43faa622526010",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e13c5621ab236a7e5ae6cb281469e9c06c6ac083"
+}

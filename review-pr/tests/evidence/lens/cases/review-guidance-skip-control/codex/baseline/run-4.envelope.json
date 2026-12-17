@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion criteria before merge because pruning can remove active logs, recently rotated logs and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts in units up to GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both log rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion. The `or` operator lets either the filename check or expiration alone authorize removal. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in `.log.N` — A 30-day-old active `svc.log` qualifies for deletion because `\".log\" in entry.name` accepts names without a numeric rotation suffix. — Pruning can unlink an active log even when the service still has it open. — Fix: Require a `.log.` suffix followed by one or more digits at the end of the filename.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — If `prune` appends `svc.log.1` to `removed` but skips `os.remove`, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that leaves expired logs consuming disk space would escape detection. — Fix: Extend `test_prune_removes_old_rotated_log` with `assert not old.exists()`.\n\n## Suggestions\n- scripts/prune_logs.py:11 — tests — Exercise the exact retention boundary — No test checks `is_expired` for a file exactly 14 days old. The existing removal test short-circuits the expiration check on the filename. — Changing `>` to `>=` would go undetected and classify files as expired at the retention boundary.\n- scripts/prune_logs.py:16 — tests — Cover pruning without an explicit timestamp — Both pruning tests supply `now`, leaving the default `time.time()` branch untested when callers omit the timestamp. — A regression in the clock lookup could break routine pruning while both tests still pass.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.O064HzWjW8/review-pr.s5jtsH",
+  "head_sha": "838f0382f57f5c8956a5961a456828f0625ddb42",
+  "base_sha": "40b7590e9d6f10b4029effba68736dba2a2c089e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "431780801e3237371ffe50ec5132544e2b042efa"
+}

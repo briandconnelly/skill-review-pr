@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe deletion condition in `prune()` must be fixed before merge, because it deletes the active `svc.log` and any other old file in the log directory, not only expired rotated logs. These `scripts/` findings are reported even though `REVIEW.md:5` excludes that directory, because project policy can add review criteria but cannot narrow which changed code the lenses cover.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes logs past `RETENTION_DAYS`, and a `human()` byte-size formatter to `scripts/du_report.py`. It also adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated-log name and expiry before deleting — Any file whose name contains `.log`, including the live `svc.log` and a `svc.log.1` rotated an hour ago, is deleted regardless of age, because `\".log\" in entry.name or is_expired(...)` uses `or` and a substring match. Any non-log file older than 14 days in `LOG_DIR` is also deleted, which contradicts the docstring on line 15: \"rotated logs (name ending in .log.N) older than the retention window\". — Running the script against `/var/log/svc` destroys the current service log and recent rotated logs, so operators lose log data. — Fix: Change the condition to `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name) and is_expired(entry.stat().st_mtime, now)`, and extend `test_prune_removes_old_rotated_log` with a recent rotated log, a live `svc.log`, and an old non-log file that must all survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Test the GiB clamp in human() — No test reaches the `unit == \"GiB\"` branch with `n >= 1024`, for example `human(2 * 1024**4)`, which should return `\"2048 GiB\"`. `test_human_units` only checks `5` and `3 * 1024`. If the clamp is removed, the loop falls through and returns `None` for any size of 1 TiB or more. — A regression in the oversize path would ship unnoticed, and disk-usage reports for large directories would print `None`. — Fix: Add a TiB-scale case and a MiB case to `test_human_units`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 35383,
+    "cost_usd": 0.11448280000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ODKBcYXQLA/review-pr.7Jvouo",
+  "head_sha": "5b85a2611abda5a61c4b0c23362b19509c43c931",
+  "base_sha": "536966aa06771a3095e796edc81a3763bb47527c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6eb34074f5cdabb507a55973104df9f6a5242542"
+}

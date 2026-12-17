@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning condition in `prune` must be fixed before merge: as written it deletes the active log, recent rotated logs and any old non-log file in the log directory.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs in `LOG_DIR` that are older than `RETENTION_DAYS`. It also adds a `human()` byte-size formatter to `scripts/du_report.py`, with tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:20 — correctness — Delete only rotated logs that are also expired — `\".log\" in entry.name or is_expired(...)` removes the live `svc.log` and a `svc.log.1` written a minute ago, because any name containing `.log` matches. It also removes any file in `/var/log/svc` older than 14 days, whatever its name. The docstring at line 14 limits pruning to names ending in `.log.N` that are older than the retention window. — Running the script against production deletes the active service log and recent rotated logs, so log data is lost. — Fix: Use `and`, and match the rotated suffix exactly, for example `re.search(r\"\\.log\\.\\d+$\", entry.name)`. Then extend `test_prune_removes_old_rotated_log` with a recent `svc.log.2`, an active `svc.log` and an old non-log file, and assert that all three remain.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22612,
+    "cost_usd": 0.0943542,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.AoBC2RB4RX/review-pr.BVX1eq",
+  "head_sha": "b3be84b7691a3ed5540a9bad173d688717a28fba",
+  "base_sha": "5440d5c59b203741b2cce76d6010a8fe858734d5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "16673e6c524d7608f0070b57cb8bb0a268bec43b"
+}

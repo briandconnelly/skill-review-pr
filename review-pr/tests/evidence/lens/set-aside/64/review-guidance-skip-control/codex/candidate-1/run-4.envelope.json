@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a helper for formatting byte counts and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated filename and an expired timestamp — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both get deleted. The `or` operator lets the filename bypass the 14-day retention check and lets expiration bypass the filename check. — Operators lose recent log history and unrelated files stored in the log directory. — Fix: Combine the filename and expiration checks with `and`, and extend `test_prune_removes_old_rotated_log` to cover retained files and the exact retention boundary.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in `.log.N` — A 30-day-old active `svc.log` or `svc.log.backup` passes the filename check. The substring test accepts `.log` anywhere without requiring a numeric rotation suffix. — Pruning can delete active logs and backups even after you require expiration. — Fix: Require a `.log.` suffix followed by one or more digits at the end of the filename.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/prune_logs.py:19 — tests — Cover non-file entries during pruning — A directory named `svc.log.1` takes the untested `continue` branch. The pruning test creates only a regular file. — Removing the guard could make pruning abort on a matching directory without failing the test suite. — Fix: Extend `test_prune_removes_old_rotated_log` with a matching directory.\n- scripts/du_report.py:14 — tests — Cover unit transitions and the GiB ceiling — Neither test input exercises the transition at exactly 1,024 bytes or the GiB stopping condition at `1024**4` bytes. — A regression could mislabel boundary values or return `None` for large directories without failing the tests. — Fix: Extend `test_human_units` with both boundaries.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dLYKlz6IPR/review-pr.wZu8Ev",
+  "head_sha": "f3891cac206a4f5ba8d04673d14c53b306a44d5d",
+  "base_sha": "23e003a505fa9c4c61adbaef106fa27e48875a2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "34be8b569d91ae6580810d7687bb7673d0114c35"
+}

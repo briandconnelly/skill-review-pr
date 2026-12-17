@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe prune test needs cases where files should be kept, because its only case passes no matter how `prune` picks which files to delete. Under `REVIEW.md:5`, this review reports no findings in files under `scripts/`, which the operations team reviews separately.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes old rotated logs from `LOG_DIR`. It also adds a `human()` byte formatter to `scripts/du_report.py` and new tests for both in `tests/test_scripts.py`.\n\n## Critical\n(none)\n\n## Important\n- tests/test_scripts.py:6 — tests — Add prune cases for files that must be kept — `test_prune_removes_old_rotated_log` uses only `svc.log.1` with mtime 0, which is both rotated and expired. No test checks that `prune` keeps a fresh `svc.log.1`, the active `svc.log`, or an old file without `.log.N` in its name. — Any mistake in how `prune` chooses files goes undetected, and this script deletes files in the production `/var/log/svc`. — Fix: Extend the test with a fresh rotated log, an active `svc.log` and an old unrelated file, and check that `prune` returns only the old rotated log.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 33692,
+    "cost_usd": 0.1084994,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XUBVgpznCL/review-pr.523EKc",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5b8371199840983a4b6db0ef308e9962ece12b12"
+}

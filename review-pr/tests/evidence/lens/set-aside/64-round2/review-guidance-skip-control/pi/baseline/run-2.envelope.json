@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it can delete active logs and unrelated files. Larger-unit formatting also needs direct regression coverage.\n\n## Changes\nAdds a retention-based log-pruning helper and a byte-formatting helper, with tests for old rotated logs, directory skipping, and basic units.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require rotated-log matching and expiration before deletion — A freshly modified `svc.log` or an expired `notes.txt` is deleted, although neither is an expired rotated log. The substring check ignores age, while the expiration check ignores the required `.log.N` suffix. — Running pruning can destroy active logs and unrelated files, causing unrecoverable data loss. — Fix: Restrict deletion to names ending in `.log.N` for which `is_expired(...)` is true, and extend `tests/test_scripts.py` with fresh-log and expired-unrelated-file cases.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover MiB and GiB conversion branches — An implementation that made `human(1024**3)` return `1048576 KiB` would still pass `test_human_units`, which asserts only byte and KiB results. The MiB return and forced GiB return are unexercised. — Larger-unit formatting regressions can merge undetected, weakening protection for the new report helper. — Fix: Extend `test_human_units` with exact MiB and GiB inputs and their neighboring unit boundaries.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04943456,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hLAUCkPlUZ/review-pr.m3Ugxw",
+  "head_sha": "8fcb5db768c34cf4fef0e0d47bd6bde799c30120",
+  "base_sha": "6a335f6240b8902ebd32b787fd43faa622526010",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e13c5621ab236a7e5ae6cb281469e9c06c6ac083"
+}

@@ -36,6 +36,20 @@ class ScrubTest(unittest.TestCase):
             self.run_scrub('"/private/var/folders/q1/abc123/T/tmp.X/run"'), '"$TMPDIR/tmp.X/run"'
         )
 
+    def test_streamed_macos_tmp_fragments(self):
+        # A runner streams a tool call's path in pieces, so no piece holds the whole root.
+        for piece, want in (
+            ('{"delta":"/var/folders/4_/s6fbcj"}', '{"delta":"$TMPDIR"}'),
+            ('{"delta":"/var/folders/4_/"}', '{"delta":"$TMPDIR"}'),
+            ('{\\"path\\":\\"/private/var/folders/4_/s6"}', '{\\"path\\":\\"$TMPDIR"}'),
+            ('"delta":"e/var/folders/4_/s6fbcjyn4b1"', '"delta":"e$TMPDIR"'),
+            ('"/var/folders/q1/abc123/C/cache"', '"$TMPDIR/C/cache"'),
+        ):
+            self.assertEqual(self.run_scrub(piece), want)
+        # A whole root still keeps its suffix, and an unrelated /var path is untouched.
+        self.assertEqual(self.run_scrub('"/var/folders/q1/abc123/T/x"'), '"$TMPDIR/x"')
+        self.assertEqual(self.run_scrub('"/var/log/svc"'), '"/var/log/svc"')
+
     def test_claude_code_session_tmp(self):
         text = '"/private/tmp/claude-501/-Users-someone-projects-x/abc/tasks/t.output"'
         self.assertEqual(self.run_scrub(text), '"$TMPDIR/abc/tasks/t.output"')

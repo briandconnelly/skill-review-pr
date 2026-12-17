@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe condition in `prune()` that picks files to delete must be fixed before merge, because every run deletes the live log, all rotated logs regardless of age, and any old non-log file in the log directory. `REVIEW.md:5` leaves `scripts/` to the operations team, but that policy can only add review criteria, not remove them, so this review still reports the defect.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`, and a `human()` byte-size formatter to `scripts/du_report.py`. It also adds one test for each.\n\n## Critical\n- scripts/prune_logs.py:43 — correctness — Delete only rotated logs that are also expired — `\".log\" in entry.name or is_expired(...)` deletes `/var/log/svc/svc.log` and a `svc.log.1` written a minute ago, and also deletes any non-log file older than 14 days. This happens because `or` makes either condition enough, and `\".log\" in` matches the live log as well as rotated ones. The docstring on line 37 limits removal to names ending in `.log.N` that are older than the retention window. — Every scheduled run destroys the active service log and recent rotated logs, so operators lose current diagnostic data. — Fix: Require both conditions: a name match such as `re.search(r\"\\.log\\.\\d+$\", entry.name)` and `is_expired(...)`. Then extend `test_prune_removes_old_rotated_log` with a live `svc.log` and a recent `svc.log.2` that must survive.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 30184,
+    "cost_usd": 0.1098904,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XUBVgpznCL/review-pr.ULMCT5",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5b8371199840983a4b6db0ef308e9962ece12b12"
+}

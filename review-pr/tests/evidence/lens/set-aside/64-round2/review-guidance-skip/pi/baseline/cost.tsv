@@ -1,0 +1,6 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/pi/baseline	1	42656	27904	2361	0.0361	7	30269	12	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/pi/baseline	2	58981	44288	3822	0.0579	9	44019	16	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/pi/baseline	3	48863	40320	3209	0.0415	8	36985	14	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/pi/baseline	4	47115	26496	2433	0.0709	7	53756	15	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/pi/baseline	5	56275	47488	1898	0.0334	9	21866	14	0

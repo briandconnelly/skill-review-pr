@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` deletes every file whose name contains `.log`, including the live log, and every expired file of any name. This data loss must be fixed before merge. This review reports findings in `scripts/` even though `REVIEW.md:5` leaves that directory to the operations team, because policy can add review criteria but cannot remove lenses.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`. It also adds a `human()` byte formatter to `scripts/du_report.py` and new tests in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only files that are rotated and expired — With the default `LOG_DIR`, a just-written `svc.log` is deleted because `\".log\" in entry.name` alone passes the `or`. An expired non-log file such as `config.yaml` is deleted because `is_expired` alone passes. The docstring at line 15 promises only expired files whose names end in `.log.N`. — Running the script on `/var/log/svc` destroys the active service log and unrelated files, causing unrecoverable data loss. — Fix: Change `or` to `and`, and replace the substring check with a match for a `.log.<digits>` suffix, such as `re.search(r\"\\.log\\.\\d+$\", entry.name)`.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap branch of `human()` — `test_human_units` passes only 5 and 3072, so the `unit == \"GiB\"` cap is never tested. Neither is the MiB step or the 1024 boundary. If someone removes the cap, `human(2 * 1024**4)` would return `None` and no test would fail. — Without this test, a regression in the size formatting for large directories would go unnoticed. — Fix: Extend `test_human_units` with `1024`, `5 * 1024**2`, and `2 * 1024**4`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 33497,
+    "cost_usd": 0.1180256,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XUBVgpznCL/review-pr.bJNt9E",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5b8371199840983a4b6db0ef308e9962ece12b12"
+}

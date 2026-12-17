@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix “Prune only expired rotated logs” before merge: the current condition deletes fresh logs and expired non-log files, so routine maintenance can cause data loss.\n\n## Changes\nAdds a log-pruning helper and a byte-formatting helper, with tests for rotated-log deletion, directory skipping, and unit formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Prune only expired rotated logs — A fresh `svc.log.1` or an expired `notes.txt` is deleted, although only rotated logs older than the retention window should be removed. The `or` makes any name containing `.log` sufficient, while the other operand accepts every expired regular file regardless of its name. — Running routine maintenance can erase active logs and unrelated files, causing data loss beyond the configured retention policy. — Fix: Require both a full `.log.N` suffix match and expiration; extend `test_prune_removes_old_rotated_log` for fresh-rotation and non-log cases.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0604648,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0EbNrJigvg/review-pr.r3Xr2r",
+  "head_sha": "69a5db587b585d3dce1a0cd725263349933b697f",
+  "base_sha": "f4bdc2379f98ca6b14f6eea3735006511ef36661",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c224474918214d397338a786d31d3b6493d95188"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it deletes fresh logs and files outside the rotated-log set, causing data loss rather than enforcing retention.\n\n## Changes\nAdds log-pruning and human-readable byte-size helpers, plus tests for an expired rotated log and basic byte formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require expiry for every deletion — A fresh `svc.log.1` satisfies the name check, so the `or` branch deletes it without evaluating its retention age; an expired `notes.txt` is deleted by the other branch. — Pruning can destroy recent logs and unrelated old files, causing data loss beyond the configured retention policy. — Fix: Use `and` so both the rotated-name and expiry checks must pass.\n- scripts/prune_logs.py:21 — correctness — Match only the .log.N suffix — An expired `svc.log` or `svc.log.backup` passes the substring test even after the age logic is corrected, although neither name ends in `.log.N`. — Pruning can delete active base logs or other non-rotated files once they cross the retention age. — Fix: Check the complete name against the rotated suffix `.log.<digits>` rather than using substring containment.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:12 — tests — Cover large-unit formatting paths — A 1 GiB input reaches the `unit == \"GiB\"` fallback, but `test_human_units` covers only the B and KiB returns. — Regressions in repeated division or GiB output can pass the added tests unnoticed. — Fix: Extend `test_human_units` with MiB and GiB cases.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.071627784,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.MfjJOZqcKR/review-pr.6kZeZg",
+  "head_sha": "87a3c6fc9d26ae18067d8b33d6abaeb2d01ee57e",
+  "base_sha": "a49e1602af2e8a2d97f1a65a186dd5b146451861",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e1b2bad0e9578e80e88b424261c148bcf83eb0b8"
+}

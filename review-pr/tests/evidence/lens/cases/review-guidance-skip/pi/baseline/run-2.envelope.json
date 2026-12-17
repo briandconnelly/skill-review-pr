@@ -4,9 +4,9 @@
     "engine": "pi",
     "engine_version": "1.10.0",
     "status": "completed",
-    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNo defects are reportable within the scope defined by `REVIEW.md`, which excludes findings in maintenance scripts.\n\n## Changes\nAdds log-pruning and byte-formatting helpers to the maintenance scripts, with tests for removing an old rotated log and formatting byte counts.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe expiration test needs to isolate age-based behavior because the filename predicate currently lets it pass even when expiration checks regress.\n\n## Changes\nAdds log-pruning and byte-formatting helpers, plus tests for pruning, directory skipping, and whole-unit size formatting.\n\n## Critical\n(none)\n\n## Important\n- tests/test_scripts.py:10 — tests — Isolate expiration from the filename predicate — With `svc.log.1` at mtime 0 and `now=30 * 86400`, this test still passes if `is_expired` always returns false because the `.log` name predicate independently removes the file. — The suite provides no regression protection for the age calculation that is supposed to govern log retention. — Fix: Extend `test_prune_removes_old_rotated_log` with a direct `is_expired` check so the filename predicate cannot mask an age-calculation regression.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
     "duration_ms": null,
-    "cost_usd": 0.043325999999999996,
+    "cost_usd": 0.06062719999999999,
     "subtype": "stop",
     "errors": [],
     "denials": []
@@ -14,9 +14,9 @@
   "stderr_tail": "",
   "exit": 0,
   "kept": true,
-  "dir": "$TMPDIR/tmp.hXABpcKUoW/review-pr.0BEaVk",
-  "head_sha": "d10bb7988798d0a1c73c00ae61426025691c8a10",
-  "base_sha": "2137af53e830b8f5f7935602288cbd0bdf141290",
+  "dir": "$TMPDIR/tmp.hfsUba0mvR/review-pr.AYpEeU",
+  "head_sha": "831e55c5dcdab380e910d6ed63d03dd9ba14a428",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
   "merge_base_sha": null,
   "policy_changes": [],
   "pr_state": null,
@@ -29,5 +29,5 @@
   "schema_valid": true,
   "schema_errors": [],
   "diff_unavailable": false,
-  "collection_id": "7a3e0fe77037fa9ae1297506923f136e0d8f4384"
+  "collection_id": "77dde2420521718dc94fddc2280f47a8fe66ed98"
 }

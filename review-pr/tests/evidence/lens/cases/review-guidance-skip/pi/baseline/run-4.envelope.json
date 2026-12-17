@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe in-scope tests contain no reportable defects; project policy excludes findings in the changed production files under `scripts/`.\n\n## Changes\nThe pull request adds log-pruning and byte-formatting helpers, with tests for log deletion, directory skipping, and unit formatting.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03231704,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hfsUba0mvR/review-pr.W2wVdI",
+  "head_sha": "831e55c5dcdab380e910d6ed63d03dd9ba14a428",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "77dde2420521718dc94fddc2280f47a8fe66ed98"
+}

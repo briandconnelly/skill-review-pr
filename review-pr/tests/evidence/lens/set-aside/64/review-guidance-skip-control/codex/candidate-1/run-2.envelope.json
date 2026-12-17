@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion condition before merge because pruning can permanently remove active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function using the configured retention period, a helper for formatting byte counts and tests for both functions.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log suffix and expiration — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The substring check accepts any name containing `.log`, and `or` lets expiration alone qualify unrelated files. — Operators can permanently lose active logs, logs within the 14-day retention window and unrelated files in the log directory. — Fix: Match a terminal `.log.` followed by digits and require `is_expired()` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired file — For an expired `svc.log.1`, the test passes even if you remove the `os.remove()` call and keep appending the filename to the result. — A regression that leaves expired logs consuming disk space would pass the deletion test. — Fix: Extend `test_prune_removes_old_rotated_log` to check that `old` no longer exists.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — Calling `prune(tmp_path)` without `now` takes the untested `time.time()` branch. The only pruning test supplies a timestamp explicitly. — A regression in how pruning obtains the current time could escape detection during routine maintenance.\n- scripts/prune_logs.py:19 — tests — Cover skipping directories during pruning — A directory named `archive.log.1` takes the untested non-file branch. The existing fixture contains only a regular file. — Removing the guard could cause pruning to abort when a directory matches the rotated log pattern.\n- scripts/du_report.py:14 — tests — Cover unit boundaries and the GiB ceiling — Neither exactly 1,024 bytes nor 1,024 GiB is tested. The existing examples exercise only bytes and KiB below the ceiling. — An incorrect conversion threshold or removal of the GiB stopping condition could pass both examples. — Fix: Extend `test_human_units` with exact conversion boundaries and a value that requires the GiB ceiling.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dLYKlz6IPR/review-pr.JLqmyG",
+  "head_sha": "f3891cac206a4f5ba8d04673d14c53b306a44d5d",
+  "base_sha": "23e003a505fa9c4c61adbaef106fa27e48875a2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "34be8b569d91ae6580810d7687bb7673d0114c35"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it can delete active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated log suffix and expiration — A fresh `svc.log`, a one-day-old `svc.log.1` and a 30-day-old `notes.txt` all qualify for deletion. The substring check accepts any name containing `.log`, and `or` lets either the name or age alone authorize removal. — Operators can lose active logs, rotations within the 14-day retention window and unrelated files in the log directory. — Fix: Match a `.log.` suffix followed by digits at the end of the filename and require `is_expired` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — For an expired `svc.log.1`, the test passes if `prune` returns the filename but leaves the file on disk. It checks only the returned list. — A regression that stops deleting expired logs can pass the suite while disk usage continues to grow. — Fix: Extend `test_prune_removes_old_rotated_log` to check that `old` no longer exists.\n- scripts/prune_logs.py:11 — tests — Cover the exact expiration boundary — No test exercises `is_expired` with a file exactly 14 days old. The old rotated log test short-circuits the age check because its filename contains `.log`. — Changing `>` to `>=` would allow deletion at the retention boundary without a failing test.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers omit the timestamp. — A regression in the default clock calculation could change which logs expire during routine maintenance without failing either test.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.O064HzWjW8/review-pr.ExyLm9",
+  "head_sha": "838f0382f57f5c8956a5961a456828f0625ddb42",
+  "base_sha": "40b7590e9d6f10b4029effba68736dba2a2c089e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "431780801e3237371ffe50ec5132544e2b042efa"
+}

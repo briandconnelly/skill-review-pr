@@ -1,0 +1,6 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/codex/candidate-1	1	98736	92277	1410	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/codex/candidate-1	2	114090	107440	1300	NA	1	NA	8	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/codex/candidate-1	3	114139	107485	1697	NA	1	NA	8	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/codex/candidate-1	4	114115	107461	1565	NA	1	NA	7	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip/codex/candidate-1	5	98342	91970	1013	NA	1	NA	11	0

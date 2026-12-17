@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts in whole binary units, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a numeric rotation suffix and expiry — A fresh `svc.log.1`, an active `svc.log` and a 15-day-old `notes.txt` all qualify for deletion. The predicate accepts any name containing `.log` or any file older than 14 days. — Running maintenance can permanently delete files outside the intended retention policy. — Fix: Match the `.log.N` suffix with a numeric rotation number and require `is_expired()` to return true.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the file — If `prune()` returns `[\"svc.log.1\"]` without removing the file, `test_prune_removes_old_rotated_log` still passes because it checks only the returned names. — A regression that leaves expired logs consuming disk space would go undetected. — Fix: Add `assert not old.exists()` after the existing assertion.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — The only pruning test supplies `now`, leaving the `time.time()` branch unexercised when callers omit the timestamp. — A regression in the default time source could break scheduled pruning without failing the test suite.\n- scripts/prune_logs.py:19 — tests — Cover directories matching rotated log names — The pruning test creates only a regular file, so it never exercises the skip for a directory named `svc.log.1`. — Removing the guard could cause pruning to abort when it encounters a matching directory.\n- scripts/du_report.py:14 — tests — Cover unit boundaries and the GiB ceiling — The formatter tests omit exactly 1,024 bytes and 1,024 GiB, leaving the promotion boundary and the explicit GiB ceiling unverified. — An incorrect comparison or removal of the ceiling could produce incorrect units or no result for large sizes.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hJNNnOd5Ij/review-pr.PZplZN",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1ade3c0dd0d15c1c13853d75f9350b6215ae8dd3"
+}

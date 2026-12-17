@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` has to be fixed before merge. Its delete condition removes every file with \".log\" in its name, including the active log, whatever its age. It also removes any expired file, even one that isn't a rotated log.\n\n## Changes\nThe PR adds `scripts/prune_logs.py`, which deletes rotated logs in `LOG_DIR` that are older than `RETENTION_DAYS`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py`, and a test for each in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only rotated logs that are also expired — Running `prune()` on `/var/log/svc` deletes the live `svc.log` written a second ago, because `\".log\" in entry.name` is true and `or` skips the age check. Because of the same `or`, any expired non-log file is deleted too. This contradicts the docstring at line 15: \"rotated logs (name ending in .log.N) older than the retention window\". — The first run deletes every service log, current or rotated, and unrelated old files in the log directory, so recent log data is permanently lost. — Fix: Match the name with a pattern such as `re.search(r\"\\.log\\.\\d+$\", entry.name)` and join the two checks with `and`.\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_scripts.py:6 — tests — Cover files that prune must keep — The only `prune` test uses a rotated log that is both old and correctly named, so it can't catch a wrong name filter or age filter. No test checks that a fresh `svc.log.1`, an active `svc.log`, or an old non-log file is kept. — Without these cases, a regression that deletes live or unrelated files won't fail any test.\n\n## Not reviewed\n(none)",
+    "duration_ms": 23922,
+    "cost_usd": 0.0895158,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.09Z25B5Vlg/review-pr.NFFG4D",
+  "head_sha": "05e5c893416028bbcdb242064f8b943c8cac6cca",
+  "base_sha": "d88b93cf04e4663e8a659f4ea9416b774d3ea39c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d04611479e0526f1027936557c902d93eea4d4b4"
+}

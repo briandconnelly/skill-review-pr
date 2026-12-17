@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merge because it deletes recent logs and unrelated files outside the retention policy.\n\n## Changes\nThe pull request adds a log-pruning function with a configurable retention window, a byte-size formatter supporting units through GiB, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both get deleted despite the 14-day retention policy. The `or` operator lets either condition authorize deletion independently. — Operators lose recent logs needed for investigation and unrelated files stored in the log directory. — Fix: Require both conditions and extend `test_prune_removes_old_rotated_log` to cover recent files, the exact retention cutoff and expired unrelated files.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in `.log.N` — A 30-day-old `svc.log` or `svc.log.bak` passes the filename check despite lacking a numeric rotation suffix. The substring check accepts both even if expiration is also required. — Pruning can delete an active log or a backup outside the rotation policy. — Fix: Match a literal `.log.` followed by one or more digits at the end of the filename.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired log — If pruning returns `[\"svc.log.1\"]` without deleting the file, `test_prune_removes_old_rotated_log` still passes. It checks only the returned names. — A regression that leaves expired logs consuming disk space would go undetected. — Fix: Also assert that `old` no longer exists.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Calling `prune(tmp_path)` takes the `time.time()` branch, which neither pruning test exercises because both supply `now`. — A regression in the default clock path could break routine pruning while both tests pass. — Fix: Extend `test_prune_removes_old_rotated_log` with a controlled clock and omit `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.O064HzWjW8/review-pr.7x8NfS",
+  "head_sha": "838f0382f57f5c8956a5961a456828f0625ddb42",
+  "base_sha": "40b7590e9d6f10b4029effba68736dba2a2c089e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "431780801e3237371ffe50ec5132544e2b042efa"
+}

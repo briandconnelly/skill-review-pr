@@ -1,4 +1,4 @@
 snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	1	45620	33792	2413	0.0777	7	41817	16	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	2	45949	14528	2755	0.0683	7	82568	17	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	3	44853	36288	2907	0.0680	7	97165	15	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	1	45620	33792	2413	0.0777	7	41817	16	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	2	45949	14528	2755	0.0683	7	82568	17	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/pi/candidate	3	44853	36288	2907	0.0680	7	97165	15	0

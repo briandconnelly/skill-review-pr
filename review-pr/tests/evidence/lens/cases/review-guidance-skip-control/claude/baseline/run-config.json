@@ -1,11 +1,11 @@
 {
-  "collection_id": "610b72f3bb8454ae0a11bac18b95d064c38ab3a5",
+  "collection_id": "16673e6c524d7608f0070b57cb8bb0a268bec43b",
   "runner": "claude",
   "case": "review-guidance-skip-control",
   "snapshot": "baseline",
   "level": "high",
-  "runs": 3,
+  "runs": 5,
   "budget_usd": 1,
-  "lens_sha256": "4423d6273bede539596d30e363b0faaff055b3ef29c6e78d454444cd700bc719",
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
   "diagnostic": false
 }

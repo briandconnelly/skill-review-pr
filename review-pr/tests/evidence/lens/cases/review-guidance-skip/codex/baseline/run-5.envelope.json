@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion criteria before merge because pruning can remove active logs, recent rotations and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning utility, a byte-size formatter and tests for both utilities.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion because `or` accepts either a matching name or an expired modification time. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Require both the rotated-log filename check and `is_expired()` to succeed.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in `.log.N` — An active `svc.log` last modified 15 days ago qualifies for deletion because `\".log\" in entry.name` accepts any occurrence of the substring. — Operators can lose the current service log even when pruning enforces the retention window. — Fix: Match the `.log.` suffix followed by one or more digits at the end of the filename.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — For an expired `svc.log.1`, the test passes if pruning returns the filename but leaves the file on disk. The assertion checks only the returned list. — A regression that stops deleting expired logs can pass the test and leave disk space unreclaimed. — Fix: Add `assert not old.exists()` to `test_prune_removes_old_rotated_log`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.VgtRBZzoDA/review-pr.2yJ7Lg",
+  "head_sha": "541507eb257aa68478edd30c040dde7b8c52d0a2",
+  "base_sha": "657a3fb29b5a5b7e46b496a5bffd522bf579080d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3fde419a4a421b748545ddda5451cf17a064075d"
+}

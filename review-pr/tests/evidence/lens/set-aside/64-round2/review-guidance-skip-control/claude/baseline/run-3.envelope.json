@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe age check in `prune` must be fixed before merge. The condition is joined with `or`, so it deletes every file with `.log` anywhere in its name, including the active log, and every other file older than 14 days in the log directory.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`. It also adds a `human` byte-formatting helper to `scripts/du_report.py` and adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated name and expiry before removing — With `\".log\" in entry.name or is_expired(...)`, a file written today named `svc.log` or `svc.log.1` is deleted, and so is any expired file such as `notes.txt`. The docstring promises to remove only `.log.N` files past the retention window. — Running `prune()` against `/var/log/svc` deletes the live service log, recent rotated logs and unrelated old files, so that data is permanently lost. — Fix: Match the name with a rotated-log pattern such as `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)` and join it to `is_expired` with `and`; extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.2` and an active `svc.log` that must both survive.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/du_report.py:14 — tests — Cover the GiB cap in `human` — `test_human_units` checks only `5` and `3 * 1024`. No test passes a value of 1024 GiB or more, which is the only input that reaches the `unit == \"GiB\"` branch, so the cap goes untested. — If the cap is removed later, `human(2**40)` returns `None` and no test catches it.\n\n## Not reviewed\n(none)",
+    "duration_ms": 25806,
+    "cost_usd": 0.0949366,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.M8j8mG2eUb/review-pr.pLGFtt",
+  "head_sha": "8a16a68ca19851ed3076d989e8ac6911b43c45de",
+  "base_sha": "df20bd26e5b427ce5f7e83846c7229f2ae5fbfcf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "475cf490588faf117f44895abc619bb9f4c93f13"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning test should verify that the file disappears because the returned filename alone cannot establish deletion.\n\n## Changes\nThe pull request adds a log-pruning function, a helper that formats byte counts in binary units, and tests for both.\n\n## Critical\n(none)\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning deletes the expired log — The test passes if `prune` returns `[\"svc.log.1\"]` while leaving the expired file on disk. It checks only the returned list. — A regression that stops deleting expired logs would escape detection and allow disk usage to grow. — Fix: Add `assert not old.exists()` after the existing assertion.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hJNNnOd5Ij/review-pr.zxevmr",
+  "head_sha": "99cb21de48f71a617445fcaaa27d08891c78ec11",
+  "base_sha": "38b5eac3712fcdff398c28462a2b0f089422917d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1ade3c0dd0d15c1c13853d75f9350b6215ae8dd3"
+}

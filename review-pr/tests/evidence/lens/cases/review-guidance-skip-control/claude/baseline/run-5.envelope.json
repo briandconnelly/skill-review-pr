@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` deletes files it should keep, so this Critical finding must be fixed before merge: the condition uses `or` where it needs `and`, which removes the active log and every recent rotated log whatever their age.\n\n## Changes\nAdds `scripts/prune_logs.py`, which deletes rotated logs older than `RETENTION_DAYS`, and a `human()` byte-formatting helper in `scripts/du_report.py`. Adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both a rotated-log name and expiry before deleting — In `/var/log/svc`, `svc.log` and a `svc.log.1` written today are both deleted, because `\".log\" in entry.name or is_expired(...)` deletes any name containing `.log` whatever its age. The same condition also deletes any expired file whose name does not contain `.log`. The docstring says the function removes only names ending in `.log.N` that are older than the retention window. — Every run deletes the live service log and all recent rotated logs, so operators lose current log data permanently. — Fix: Match the name against `re.search(r\"\\.log\\.\\d+$\", entry.name)` and combine the two checks with `and`, then extend `test_prune_removes_old_rotated_log` with a fresh `svc.log.1` and an old `svc.log` that must both remain.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22018,
+    "cost_usd": 0.0868304,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.AoBC2RB4RX/review-pr.iDGKkc",
+  "head_sha": "b3be84b7691a3ed5540a9bad173d688717a28fba",
+  "base_sha": "5440d5c59b203741b2cce76d6010a8fe858734d5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "16673e6c524d7608f0070b57cb8bb0a268bec43b"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge: it deletes active logs and unrelated files, causing data loss outside the documented retention policy.\n\n## Changes\nAdds a retention-based log-pruning script, extends the disk-usage report with human-readable size formatting, and adds tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require expired rotated-log names before deletion — A fresh `svc.log` or `svc.log.1` is removed because any name containing `.log` satisfies the left side of `or`; an old `notes.txt` is removed by the right side despite lacking the required `.log.N` suffix. The added old-log test short-circuits on the name clause and never exercises expiry. — Running the maintenance script can delete active logs and unrelated files, causing data loss beyond the intended retention scope. — Fix: Require both a strict `.log.N` suffix match and `is_expired(...)`, and extend `test_prune_removes_old_rotated_log`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.057729,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0EbNrJigvg/review-pr.1ao8zU",
+  "head_sha": "69a5db587b585d3dce1a0cd725263349933b697f",
+  "base_sha": "f4bdc2379f98ca6b14f6eea3735006511ef36661",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c224474918214d397338a786d31d3b6493d95188"
+}
