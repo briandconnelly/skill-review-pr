@@ -176,6 +176,19 @@ for secret in secret-token-123 sk-test-secret token-secret pass-secret; do
   grep -qF "$secret" "$S/secret-list.err" && { echo "FAIL: listing diagnostic leaked $secret"; FAIL=1; }
 done
 [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: listing stderr file was not cleaned up"; FAIL=1; }
+# JSON-quoted credential values are redacted whole, including spaces and escaped quotes.
+rc=0
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR='bad config {"token":"oauth-secret","password": "password-secret","apiKey":"Basic credential-secret","client_secret":"esc\"aped-secret","accessToken":"camel-secret"} still readable' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/json-list.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qF 'failed with exit status 1: bad config' "$S/json-list.err" && grep -qF 'still readable' "$S/json-list.err"; } \
+  || { echo "FAIL: JSON redaction hid the listing error (rc=$rc): $(cat "$S/json-list.err")"; FAIL=1; }
+for secret in oauth-secret password-secret credential-secret aped-secret camel-secret; do
+  grep -qF "$secret" "$S/json-list.err" && { echo "FAIL: listing diagnostic leaked JSON $secret: $(cat "$S/json-list.err")"; FAIL=1; }
+done
+# The timeout path uses the same redaction.
+rc=0
+(FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 FAKE_LIST_STDERR='{"token":"timeout-secret"}' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/json-timeout.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/json-timeout.err"; } || { echo "FAIL: timed-out listing exited $rc: $(cat "$S/json-timeout.err")"; FAIL=1; }
+grep -qF timeout-secret "$S/json-timeout.err" && { echo "FAIL: timed-out listing leaked its credential"; FAIL=1; }
 (REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
 

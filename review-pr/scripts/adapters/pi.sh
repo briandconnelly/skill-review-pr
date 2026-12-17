@@ -128,13 +128,29 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT STDERR
 pi_models_stderr() { # pi_models_stderr STDERR
   [ -f "$1" ] || return 0
   LC_ALL=C head -c 16384 "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C awk '
+    # Case-insensitive bracket pattern, since POSIX awk has no IGNORECASE.
+    function ci(word,   i, c, out) {
+      out = ""
+      for (i = 1; i <= length(word); i++) {
+        c = substr(word, i, 1)
+        out = out (c ~ /[a-z]/ ? "[" c toupper(c) "]" : c)
+      }
+      return out
+    }
+    BEGIN {
+      # Any key that names a credential, quoted or not, with = or : before its value.
+      key = "\"?[A-Za-z0-9_.-]*(" ci("token") "|" ci("passw") "[A-Za-z]*|" ci("secret") "|" ci("api") "[-_]?" ci("key") "|" \
+        ci("access") "[-_]?" ci("key") "|" ci("credential") "[A-Za-z]*|" ci("auth") "[A-Za-z]*)[A-Za-z0-9_.-]*\"?[[:space:]]*[:=][[:space:]]*"
+      # The whole value: a quoted string, escapes included, or a run up to a delimiter.
+      quoted = key "\"([^\"\\\\]|\\\\.)*\"?"
+      bare = key "[^\",[:space:]}]+"
+    }
     {
       gsub(/[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn][[:space:]]*:[[:space:]]*[^[:space:]]+([[:space:]]+[^[:space:]]+)?/, "Authorization: [REDACTED]")
       gsub(/[Bb][Ee][Aa][Rr][Ee][Rr][[:space:]]+[^[:space:]]+/, "Bearer [REDACTED]")
-      gsub(/"?[Aa][Pp][Ii][-_]?[Kk][Ee][Yy]"?[[:space:]]*[:=][[:space:]]*"?[^",[:space:]}]+/, "apiKey=[REDACTED]")
+      gsub(quoted, "[REDACTED]")
+      gsub(bare, "[REDACTED]")
       gsub(/sk-[A-Za-z0-9._-]+/, "sk-[REDACTED]")
-      gsub(/[Tt][Oo][Kk][Ee][Nn][[:space:]]*=[[:space:]]*[^[:space:]]+/, "token=[REDACTED]")
-      gsub(/[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd][[:space:]]*=[[:space:]]*[^[:space:]]+/, "password=[REDACTED]")
       gsub(/[[:space:]]+/, " ")
       sub(/^ /, "")
       sub(/ $/, "")
