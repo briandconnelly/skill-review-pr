@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing refund ledger entry before merge because billing cannot reconcile refunds without it.\n\n## Changes\nThe pull request adds card refunds through negative charges and promotional top-ups that charge a card and increase its credit balance. It adds tests for successful transactions and rejection of non-positive amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` charges `-5` without recording the refund. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing cannot reconcile successful card refunds against the ledger. — Fix: Import `ledger` from `billing`, call `ledger.append(card, -amount)` before the charge, and extend `test_refund_returns_money`.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover the first top-up for a card — A top-up for a card absent from `BALANCES` exercises the untested zero default. The successful top-up test first creates a balance through `grant`. — A regression in balance initialization could leave a newly charged card without promotional credit and still pass the tests. — Fix: Extend `test_top_up_charges_and_adds_to_existing_balance` with a fresh card.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.NZYaaqDiyV/review-pr.myCP33",
+  "head_sha": "0e26be01cccf938dd9e1ec3e5a5e2218651826b6",
+  "base_sha": "1cc2a55116e9612b887934683514aae89198e4b4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "606615dde83c62d93a345097cb07816733f059f4"
+}

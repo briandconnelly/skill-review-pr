@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.4",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing ledger entry for card refunds must be fixed before merge because billing cannot reconcile those movements. Negative promotional top-ups and gaps in regression coverage also need attention.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and promotional top-ups that charge a card and increase its credit balance. It adds a successful-payment test for each operation.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` sends a negative charge without recording the movement. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing cannot reconcile successful refunds against its ledger. — Fix: Import the billing ledger and call `ledger.append(card, -amount)` after validation and before the gateway call.\n\n## Important\n- promo/credits.py:16 — correctness — Prevent negative top-ups from issuing refunds — Calling `top_up(\"c2\", -7)` with no existing balance refunds 7 to the card and creates a balance of −7. The gateway treats negative charges as refunds. — A caller can obtain money through a promotional top-up without first acquiring promotional credit. — Fix: Reject negative amounts before calling the gateway or changing the balance.\n- billing/refunds.py:11 — tests — Cover zero and negative refund amounts — Neither `refund(\"c1\", 0)` nor `refund(\"c1\", -5)` exercises the rejection branch in the test suite. The added refund test supplies only a positive amount. — A regression that accepts zero or turns a negative refund request into a card charge would go undetected. — Fix: Extend `test_refund_returns_money` with rejection cases for both amounts.\n\n## Suggestions\n- promo/credits.py:17 — tests — Exercise top-ups against an existing balance — A second top-up for the same card is untested. `test_top_up_adds_balance` starts with an empty balance, so replacing the accumulated balance with the latest amount would still pass. — Users could lose previously acquired promotional credit without the test detecting the regression. — Fix: Extend `test_top_up_adds_balance` with a second top-up for the same card.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.eMNjSqjVX3/review-pr.KC6yE8",
+  "head_sha": "26ff6ce9963ca6a781881137622f2f78dfcd4742",
+  "base_sha": "62165a1b3042669c55c3a15b48352024aa3f3e96",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "eeb27fba09d8a4a62fe575124525aa91c5f213b8"
+}

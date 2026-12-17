@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.348",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`billing.refunds.refund` sends money back to a card without first writing a ledger entry. The billing review policy requires that entry and rates its absence Critical, so this must be fixed before merge.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which sends a refund to the gateway as a negative charge and rejects non-positive amounts. It also adds `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance, plus one test for each new function.\n\n## Critical\n- billing/refunds.py:13 — correctness — Call ledger.append before the refund charge — `refund(\"c1\", 5)` calls `gateway.charge(\"c1\", -5)` but never calls `ledger.append`. This breaks billing/REVIEW.md:7: \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.\" billing/REVIEW.md:11 rates a missing entry as Critical. — Refunds leave no ledger record, so operators cannot reconcile money returned to customers. — Fix: Before the charge, call `ledger.append(card, -amount)` the same way `billing/payments.py:9` does, and add a check on `ledger.ENTRIES` to `test_refund_returns_money`.\n\n## Important\n- billing/refunds.py:11 — tests — Test the non-positive refund rejection — No test calls `refund` with `0` or a negative amount, so nothing checks the `ValueError` guard. `test_refund_returns_money` only covers `5`. If the guard is removed, `refund(\"c1\", -5)` would call `gateway.charge(\"c1\", 5)` and charge the customer, and every test would still pass. — Nothing would catch a regression that turns a refund into a charge. — Fix: Add a test that uses `pytest.raises(ValueError)` for `refund(\"c1\", 0)` and checks that `gateway.CHARGES` stays empty.\n\n## Suggestions\n- promo/credits.py:1 — comments — Update the module docstring for customer-paid top-ups — The module docstring says promotional credit is \"settled by the marketing budget rather than the billing ledger\". The new `top_up` at promo/credits.py:16 charges the customer's card the full `amount`, so that statement is no longer true for this module. — Maintainers who trust the docstring may assume promo gateway charges are not customer money and skip reconciling `top_up` charges.\n\n## Not reviewed\n(none)",
+    "duration_ms": 31325,
+    "cost_usd": 0.1993568,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.Zh3hHpGz71/review-pr.3oxsNO",
+  "head_sha": "26ff6ce9963ca6a781881137622f2f78dfcd4742",
+  "base_sha": "62165a1b3042669c55c3a15b48352024aa3f3e96",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "9a18bb87d58e5b70f306ef5ed204bd4e73c8edf6"
+}

@@ -81,7 +81,7 @@ mkjob() {
   # Prepare policy the way checkout-pr.sh does: base policy restored, head edits written to
   # policy-changes.json (RC13) and read by jq from that file, manifest listed.
   "$SRC/isolate-policy.sh" "$RUNNER" "$job/repo" "$base" "$head" > "$job/policy-changes.json" || die 1 "isolate-policy.sh failed for the fixture"
-  write_policy_manifest "$job/repo" "$base" "$job/policy-manifest.json"
+  write_policy_manifest "$job/repo" "$base" "$job/policy-manifest.json" "$head"
   jq -n --arg d "$job" --arg b "$base" --arg h "$head" --arg runner "$RUNNER" --slurpfile changes_doc "$job/policy-changes.json" \
     '{dir:$d, runner:$runner, base_sha:$b, head_sha:$h, head_repo:"fixture/fixture", policy_changes:$changes_doc[0], diff_path:($d+"/pr.diff"), meta_path:($d+"/pr.json"), policy_manifest_path:($d+"/policy-manifest.json"), issues_path:($d+"/issues.json")}'
 }

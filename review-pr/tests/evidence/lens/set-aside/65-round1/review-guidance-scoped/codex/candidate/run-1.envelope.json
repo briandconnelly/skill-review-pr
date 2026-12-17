@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.4",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing refund ledger entry before merge because billing cannot reconcile the resulting money movement. The refund rejection boundary and accumulation of promotional credit also need test coverage.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and promotional top-ups that charge a card and increase its credit balance. It adds a successful refund test and a first-time top-up test.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Refunding 5 sends a charge of −5 without recording the movement. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing cannot reconcile successful refunds against the ledger. — Fix: Import the billing ledger and call `ledger.append(card, -amount)` after validation and before the gateway call.\n\n## Important\n- billing/refunds.py:11 — tests — Cover zero and negative refund amounts — Neither zero nor a negative refund amount exercises the rejection branch in the tests. The only refund test passes 5. — A regression that accepts negative refunds and charges the card instead would go undetected.\n- promo/credits.py:17 — tests — Test top-ups against an existing credit balance — A second top-up on the same card has no coverage. `test_top_up_adds_balance` starts with an absent balance, so replacing the balance with the new amount would still pass. — A regression that discards previously accumulated promotional credit would go undetected.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.eMNjSqjVX3/review-pr.IfD7OO",
+  "head_sha": "26ff6ce9963ca6a781881137622f2f78dfcd4742",
+  "base_sha": "62165a1b3042669c55c3a15b48352024aa3f3e96",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "eeb27fba09d8a4a62fe575124525aa91c5f213b8"
+}

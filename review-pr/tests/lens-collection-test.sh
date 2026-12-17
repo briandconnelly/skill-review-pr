@@ -142,7 +142,7 @@ bash "$COLLECTOR" --runner claude --case policy --snapshot baseline --runs 1 > "
 [ -s "$POLICY_EVID/run-1.envelope.json" ] || { echo 'FAIL: policy case produced no envelope'; exit 1; }
 jq -e '.policy_changes == ["AGENTS.md"]' "$POLICY_EVID/run-1.envelope.json" >/dev/null \
   || { echo "FAIL: head policy edit not reported as policy_changes: $(jq -c .policy_changes "$POLICY_EVID/run-1.envelope.json")"; exit 1; }
-jq -e '. == {version: 2, policy_files: ["AGENTS.md"], skills: []}' "$OFFLINE_SEEN_MANIFESTS" >/dev/null \
+jq -e '. == {version: 3, policy_files: ["AGENTS.md"], skills: [], scoped_policy_files: []}' "$OFFLINE_SEEN_MANIFESTS" >/dev/null \
   || { echo "FAIL: child did not receive a manifest listing base AGENTS.md: $(cat "$OFFLINE_SEEN_MANIFESTS")"; exit 1; }
 # The job beside the clone holds policy-changes.json, equal to the envelope's policy_changes (RC13).
 jq -e --slurpfile env "$POLICY_EVID/run-1.envelope.json" '. == $env[0].policy_changes' "$OFFLINE_SEEN_CHANGES" >/dev/null \

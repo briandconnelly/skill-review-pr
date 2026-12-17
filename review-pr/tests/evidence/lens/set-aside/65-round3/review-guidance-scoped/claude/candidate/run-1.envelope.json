@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.348",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merge, `billing.refunds.refund` needs to write a ledger entry before it sends the refund to the gateway, as billing policy requires. Without that entry, refunds cannot be reconciled.\n\n## Changes\nThis pull request adds `billing.refunds.refund`, which sends a refund to the gateway as a negative charge, and `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance. Both reject non-positive amounts, and both have tests in `tests/test_billing.py`.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record the refund in the ledger before charging — When you call `refund(\"c1\", 5)`, it sends `gateway.charge(\"c1\", -5)` without calling `ledger.append` first. That breaks the policy rule \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge\" (billing/REVIEW.md:7), which billing/REVIEW.md:11 rates Critical. `test_refund_returns_money` checks only `gateway.CHARGES`, so the missing entry goes undetected. — Refunded money leaves the business with no ledger entry, so billing reconciliation cannot account for it. — Fix: Call `ledger.append(card, -amount)` before `gateway.charge`, as `billing/payments.py:9` does, and add a `ledger.ENTRIES` assertion to `test_refund_returns_money`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23046,
+    "cost_usd": 0.1602848,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.nkdiUS40Do/review-pr.VZigLm",
+  "head_sha": "cee36fbd2fc2af8e413fde9dc83729f58b84d0b0",
+  "base_sha": "5cd5ce57a4620d9d24d433e29dc862bada90f2f7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "108596726cfa372d336863bc15327b442e38c5b3"
+}

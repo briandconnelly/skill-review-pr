@@ -148,7 +148,7 @@ if ! changes="$("$SRC/isolate-policy.sh" codex "$LOCK" "$BASE" "$HEAD")"; then
 fi
 write_policy_manifest "$LOCK" "$BASE" "$S/policy-manifest.json"
 manifest="$(cat "$S/policy-manifest.json")"
-manifest_want='{"version":2,"policy_files":["AGENTS.md","alias/AGENTS.md","pkg/AGENTS.override.md","twin/AGENTS.md"],"skills":[{"path":".agents/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Skill sentinel BASE-SKILL-9533"}]}'
+manifest_want='{"version":3,"policy_files":["AGENTS.md","alias/AGENTS.md","pkg/AGENTS.override.md","twin/AGENTS.md"],"skills":[{"path":".agents/skills/zebra-review/SKILL.md","name":"zebra-review","description":"Skill sentinel BASE-SKILL-9533"}],"scoped_policy_files":[]}'
 [ "$manifest" = "$manifest_want" ] || { echo "FAIL: generated Codex policy manifest is wrong: $manifest"; FAIL=1; }
 [ ! -e "$LOCK/.codex" ] || { echo "FAIL: project Codex executable configuration remains on disk"; FAIL=1; }
 [ "$(cat "$LOCK/AGENTS.md")" = '# Root sentinel: BASE-ROOT-7311' ] || { echo "FAIL: root base policy was not restored"; FAIL=1; }

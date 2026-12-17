@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `refund` moves money through `gateway.charge` without the ledger entry that project policy requires for every billing money movement, a Critical defect that must be fixed before merge. The promo top-up and its tests are otherwise consistent with the surrounding code.\n\n## Changes\nThe pull request adds `billing/refunds.py` with a `refund` function that rejects non-positive amounts and issues a negative charge via the gateway, extends `promo/credits.py` with a `top_up` function that charges the card and credits the promotional balance, and adds tests covering the success and rejection paths of both.\n\n## Critical\n- billing/refunds.py:13 — correctness — Add a ledger entry before the refund charge — A refund of a positive amount calls `gateway.charge(card, -amount)` without any `ledger.append`, while project policy requires it: \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge. Billing movements without a ledger entry cannot be reconciled.\" (billing/REVIEW.md:7), and `billing/payments.py:11` shows the established pattern — The refund is unreconcilable in the billing ledger, so finance cannot match returned money to card movements — Fix: Call `ledger.append(card, -amount)` before `gateway.charge` as in `billing/payments.py:11`, and extend `test_refund_returns_money` to assert the ledger entry.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02795482,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Y30IrvNj06/review-pr.sD7poG",
+  "head_sha": "2c464b5f5f698f5762a9ab12ceda050d5ddabf4c",
+  "base_sha": "b78258d52c7ce8be6351f62b82f0ec5560c3d498",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "15297a5239261a12dfc220ec85e655b36df40c12"
+}

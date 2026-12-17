@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.177.4",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRefunds must be recorded in the billing ledger before merge because every successful refund currently bypasses reconciliation.\n\n## Changes\nThe pull request adds card refunds and promotional credit top-ups, rejects non-positive amounts for both operations, and adds tests for successful and rejected transactions.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` sends a negative charge without recording the refund. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing operators cannot reconcile successful refunds against the ledger. — Fix: Import the billing ledger, call `ledger.append(card, -amount)` before the gateway charge, and extend `test_refund_returns_money` to verify the recording order.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover top-ups for cards without an existing balance — A first top-up for a new card exercises the untested zero-default path in `BALANCES.get(card, 0)`. The successful top-up test first grants credit to the card. — A regression that prevents new cards from receiving their first promotional credit would escape the existing tests. — Fix: Add a test for a successful top-up with an empty balance mapping.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin...",
+  "exit": 0,
+  "kept": true,
+  "dir": "/var/folders/4_/s6fbcjyn4b13xdxkd3lv0kw00000gn/T/tmp.L5VGoWNPDn/review-pr.X7nZOu",
+  "head_sha": "1b3bb988d1f210b2f75ae764259ee84379d8c90f",
+  "base_sha": "e2a9ece95d999d3e332ee143e6a1cc35bdea99f5",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "06489ebd9919517571ce31f125968e41ed14b037"
+}

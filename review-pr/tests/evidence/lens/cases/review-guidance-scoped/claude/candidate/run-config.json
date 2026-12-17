@@ -1,0 +1,11 @@
+{
+  "collection_id": "42b378e8f8b762af2d9f7682d8dde1f0b84fbcaa",
+  "runner": "claude",
+  "case": "review-guidance-scoped",
+  "snapshot": "candidate",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
+  "diagnostic": false
+}

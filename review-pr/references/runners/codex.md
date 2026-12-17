@@ -11,9 +11,9 @@ The generic security and result requirements have their only normative definitio
 
 ## Policy isolation
 
-- CO3: `AGENTS.md`, `AGENTS.override.md`, `.agents/`, `.codex/`, and RC14's standards documents with RC17's includes are reviewer-policy paths restored from the base commit.
+- CO3: `AGENTS.md`, `AGENTS.override.md`, `.agents/`, `.codex/`, and RC14's standards documents with RC17's includes are reviewer-policy paths restored from the base commit, and subdirectory `REVIEW.md` files are isolated and selected per RC18.
 - CO4: `.codex/` is removed after restoration because it can contain executable runner configuration and rules.
-- CO5: For each directory, `AGENTS.override.md` takes precedence over `AGENTS.md`, and the selected instruction file plus RC14's standards documents with RC17's includes and Codex skill instructions are the adapter's passive-context selection, listed in the policy manifest per RC8; skill bodies under `.agents/skills/` are its skill index.
+- CO5: For each directory, `AGENTS.override.md` takes precedence over `AGENTS.md`, and the selected instruction file plus RC14's standards documents with RC17's includes, RC18's scoped `REVIEW.md` files and Codex skill instructions are the adapter's passive-context selection, listed in the policy manifest per RC8; skill bodies under `.agents/skills/` are its skill index.
 
 ## Child controls
 

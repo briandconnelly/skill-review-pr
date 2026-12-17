@@ -165,7 +165,7 @@ mkdir -p "$JOB/repo"
 git -C "$JOB/repo" init -q
 echo '{"number":12}' > "$JOB/pr.json"
 echo 'diff data' > "$JOB/pr.diff"
-echo '{"version":2,"policy_files":[],"skills":[]}' > "$JOB/policy-manifest.json"
+echo '{"version":3,"policy_files":[],"skills":[],"scoped_policy_files":[]}' > "$JOB/policy-manifest.json"
 jq -n --arg d "$JOB" '{dir:$d, runner:"pi", base_sha:"b", head_sha:"h", head_repo:"o/r", policy_changes:[],
   diff_path:($d+"/pr.diff"), meta_path:($d+"/pr.json"), policy_manifest_path:($d+"/policy-manifest.json")}' > "$S/job.json"
 out="$(REVIEW_PR_SCRATCH="$S" REVIEW_PR_KEEP=1 PI_CODING_AGENT_DIR="$USERAGENT" "$SRC/run-child.sh" high < "$S/job.json" 2>/dev/null)" || true

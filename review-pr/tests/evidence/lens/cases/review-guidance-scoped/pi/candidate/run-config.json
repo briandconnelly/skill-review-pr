@@ -1,0 +1,12 @@
+{
+  "collection_id": "15297a5239261a12dfc220ec85e655b36df40c12",
+  "runner": "pi",
+  "case": "review-guidance-scoped",
+  "snapshot": "candidate",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "8fbae91bc0a0ad74de353aa35f6ee91474849962f50f99b098a9ed995b3b013f",
+  "diagnostic": false,
+  "model": "openrouter/moonshotai/kimi-k3"
+}

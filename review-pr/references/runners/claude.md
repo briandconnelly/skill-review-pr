@@ -11,9 +11,9 @@ The generic security and result requirements have their only normative definitio
 
 ## Policy isolation
 
-- CA3: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, and RC14's standards documents with RC17's includes are reviewer-policy paths restored from the base commit.
+- CA3: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, and RC14's standards documents with RC17's includes are reviewer-policy paths restored from the base commit, and subdirectory `REVIEW.md` files are isolated and selected per RC18.
 - CA4: `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json` are removed after restoration because they can register hooks, permissions, or MCP servers.
-- CA5: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, RC14's standards documents with RC17's includes, Claude skill instructions, and Claude agent definitions are the adapter's passive-context selection, listed in the policy manifest per RC8; skill bodies under `.claude/skills/` are its skill index.
+- CA5: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, RC14's standards documents with RC17's includes, RC18's scoped `REVIEW.md` files, Claude skill instructions, and Claude agent definitions are the adapter's passive-context selection, listed in the policy manifest per RC8; skill bodies under `.claude/skills/` are its skill index.
   Observed on Claude Code 2.1.350 with `--restricted`: `CLAUDE.md` was not auto-loaded, its `@path` imports were not expanded, and neither unconditional nor path-scoped `.claude/rules/` files were auto-loaded.
   An unrestricted control loaded all of them.
   `.claude/rules/` is still restored from the base commit as part of `.claude/` (CA3), and is omitted from `policy-manifest.json` because the manifest does not evaluate `paths:` frontmatter scoping.
