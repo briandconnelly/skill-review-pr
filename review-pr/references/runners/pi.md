@@ -46,6 +46,8 @@ The generic security and result requirements have their only normative definitio
 - PI9: pi has no budget or turn-limit flag, so `REVIEW_PR_BUDGET` and `REVIEW_PR_MAX_TURNS` are accepted by the shared interface but are not enforced by this adapter; spend is bounded only by `REVIEW_PR_TIMEOUT`.
   The adapter prints a notice saying so on the command's stderr before the child starts.
 - PI12: Copying `auth.json` means an OAuth provider that rotates its refresh token during the run leaves the reviewer's own copy holding the old token, which can sign the reviewer out of that provider; API-key credentials are unaffected.
+- PI14: pi's diagnostics are never copied into the review: a failed or timed-out `pi --list-models` preflight reports only its exit status or timeout, and an assistant error reports only a fixed message.
+  pi prints provider errors as free text that can carry credentials from the reviewer's own configuration (URL userinfo, tokens, quoted keys), and no redaction pattern covers every format, so the reviewer reruns `pi --list-models`, or reruns the review with `REVIEW_PR_KEEP` set and reads the native output it keeps to see why.
 - PI13: The child is given no skill names or descriptions of its own: skills reach it only through the policy manifest.
   Observed on pi 1.8.0 with `bash review-pr/tests/native-skill-discovery-probe.sh pi` and `openrouter/moonshotai/kimi-k3`, whose control with pi's defaults did list the probe skill and a user-global skill; `pi-hostile-fixture-test.sh` checks the adapter's half of it without a model: the system prompt pi sends names no skill from the checkout, the agent directory, or a throwaway `HOME`'s `~/.agents/skills`, which pi discovers on its own.
 
@@ -54,7 +56,7 @@ The generic security and result requirements have their only normative definitio
 - PI10: pi exits 0 when it gives up on a provider failure, so status comes from the event stream, not the exit status.
   The run is `completed` only when an `agent_end` after the last assistant message has an explicit `willRetry: false` and the last assistant `message_end` has `stopReason: "stop"`, non-empty text, and the requested `provider`, `model`, and, when a level was given, `thinkingLevel`.
   A run that recovers through pi's automatic retry (`auto_retry_end` with `success: true`) is completed; a `length` stop, an exhausted retry, a truncated stream, or a model or level mismatch is an error, and partial text from a failed message is never the result.
-  Assistant error messages map to normalized errors, at most 20 of at most 16384 characters each followed by a count of the omitted ones, and a malformed line fails normalization.
+  Each assistant error maps to the fixed normalized error `pi provider error (message withheld: it can carry credentials)` (PI14), at most 20 followed by a count of the omitted ones, and a malformed line fails normalization.
   `cost_usd` sums the priced usage of assistant messages and is null when pi reports no price, because an unpriced model reports a total of 0.
   `subtype` is the final assistant `stopReason`.
   jq parses each record whole, and pi's `agent_end` record carries the run's full message list, so memory is bounded by the run's transcript size.

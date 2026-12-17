@@ -124,42 +124,6 @@ pi_list_models() { # pi_list_models AGENT_DIR OUTPUT STDERR
   return "$rc"
 }
 
-# Return one bounded, single-line diagnostic without copying inline credentials into the error message.
-pi_models_stderr() { # pi_models_stderr STDERR
-  [ -f "$1" ] || return 0
-  LC_ALL=C head -c 16384 "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C awk '
-    # Case-insensitive bracket pattern, since POSIX awk has no IGNORECASE.
-    function ci(word,   i, c, out) {
-      out = ""
-      for (i = 1; i <= length(word); i++) {
-        c = substr(word, i, 1)
-        out = out (c ~ /[a-z]/ ? "[" c toupper(c) "]" : c)
-      }
-      return out
-    }
-    BEGIN {
-      # Any key that names a credential, quoted or not, with = or : before its value.
-      key = "\"?[A-Za-z0-9_.-]*(" ci("token") "|" ci("passw") "[A-Za-z]*|" ci("secret") "|" ci("api") "[-_]?" ci("key") "|" \
-        ci("access") "[-_]?" ci("key") "|" ci("credential") "[A-Za-z]*|" ci("auth") "[A-Za-z]*)[A-Za-z0-9_.-]*\"?[[:space:]]*[:=][[:space:]]*"
-      # The whole value: a quoted string, escapes included, or a run up to a delimiter.
-      quoted = key "\"([^\"\\\\]|\\\\.)*\"?"
-      bare = key "[^\",[:space:]}]+"
-    }
-    {
-      gsub(/[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn][[:space:]]*:[[:space:]]*[^[:space:]]+([[:space:]]+[^[:space:]]+)?/, "Authorization: [REDACTED]")
-      gsub(/[Bb][Ee][Aa][Rr][Ee][Rr][[:space:]]+[^[:space:]]+/, "Bearer [REDACTED]")
-      gsub(quoted, "[REDACTED]")
-      gsub(bare, "[REDACTED]")
-      gsub(/sk-[A-Za-z0-9._-]+/, "sk-[REDACTED]")
-      gsub(/[[:space:]]+/, " ")
-      sub(/^ /, "")
-      sub(/ $/, "")
-      if (length($0) > 384) printf "%s...", substr($0, 1, 381)
-      else printf "%s", $0
-    }
-  '
-}
-
 # PI4: the copied credentials never outlive the run, even when the scratch directory is kept.
 adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
   # An interrupted preflight leaves its model listing running; it must not outlive the run.
@@ -168,7 +132,7 @@ adapter_cleanup() { # adapter_cleanup EVIDENCE_DIR
 }
 
 adapter_build_command() {
-  local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row diagnostic
+  local prompt="$1" level="$2" budget="$3" turns="$4" evidence_dir="$5" model agent row
   case "$level" in '') ;; low|medium|high) ;; *) die 2 "LEVEL must be one of ${PI_LEVELS}, got '$level'";; esac
   model="$(pi_model)"
   agent="$evidence_dir/pi-agent"
@@ -177,15 +141,14 @@ adapter_build_command() {
   local rc=0
   pi_list_models "$agent" "$evidence_dir/pi-models.txt" "$evidence_dir/pi-models.stderr" || rc=$?
   if [ "$rc" = 124 ]; then
-    diagnostic="$(pi_models_stderr "$evidence_dir/pi-models.stderr")"
     adapter_cleanup "$evidence_dir"
-    die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s${diagnostic:+: $diagnostic}"
+    die 3 "'pi --list-models' did not finish within ${REVIEW_PR_PI_LIST_TIMEOUT:-60}s; run it yourself to see why"
   fi
+  # PI14: pi's stderr can carry credentials from provider configuration, so no part of it is copied into the error.
   # Any other failure is a failed preflight too, even when the listing printed the model's row first.
   if [ "$rc" != 0 ]; then
-    diagnostic="$(pi_models_stderr "$evidence_dir/pi-models.stderr")"
     adapter_cleanup "$evidence_dir"
-    die 3 "'pi --list-models' failed with exit status $rc${diagnostic:+: $diagnostic}"
+    die 3 "'pi --list-models' failed with exit status $rc; run it yourself to see why"
   fi
   row="$(awk -v want="$model" 'NR > 1 && !found && ($1 "/" $2) == want { thinking = $5; found = 1 }
         END { if (!found) exit 1; print thinking }' "$evidence_dir/pi-models.txt")" \
@@ -214,20 +177,19 @@ adapter_build_command() {
 adapter_normalize() {
   local raw="$1" child_exit="$2" output="$3" version
   version="$(pi --version 2>/dev/null | awk 'NR == 1 { print $NF }')" || version=""
-  jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 --argjson maxlen 16384 \
+  jq -n --arg version "$version" --argjson child_exit "$child_exit" --argjson cap 20 \
     --arg model "${PI_REQUESTED_MODEL:-${REVIEW_PR_PI_MODEL:-}}" --arg level "${PI_REQUESTED_LEVEL:-}" '
-    def clip: "...[truncated]" as $m | if length > $maxlen then .[0:($maxlen - ($m | length))] + $m else . end;
     reduce inputs as $e ({last: null, ended: false, retry: false, errors: [], count: 0, cost: null};
       if $e.type == "message_end" and ($e.message.role // "") == "assistant" then
         .ended = false
-        | .last = ($e.message | {stopReason, errorMessage, provider, model, thinkingLevel,
+        | .last = ($e.message | {stopReason, provider, model, thinkingLevel,
                                text: ([.content[]? | select(.type == "text") | .text] | join(""))})
         # An unpriced model reports total 0 with totalFromProvider false: unknown, not free.
         | ($e.message.usage.cost // {}) as $c
         | .cost = (if ($c.total | type) == "number" and ($c.total > 0 or $c.totalFromProvider == true)
                    then (.cost // 0) + $c.total else .cost end)
         | if $e.message.stopReason == "error" then
-            .count += 1 | if (.errors | length) < $cap then .errors += [(($e.message.errorMessage // "pi provider error") | tostring | clip)] else . end
+            .count += 1 | if (.errors | length) < $cap then .errors += ["pi provider error (message withheld: it can carry credentials)"] else . end
           else . end
       # Only an explicit false ends the run: a missing or non-boolean willRetry is not a completion.
       elif $e.type == "agent_end" then .ended = true | .retry = ($e.willRetry != false)

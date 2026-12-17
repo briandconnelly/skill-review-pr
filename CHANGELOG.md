@@ -12,7 +12,7 @@
 
 ### Changed
 
-- The `pi` runner now surfaces a bounded, sanitized stderr diagnostic when `pi --list-models` fails or times out during preflight.
+- The `pi` runner no longer copies pi's own error text into the review: a failed or timed-out `pi --list-models` preflight reports only its exit status or timeout, and a provider error reports a fixed message, because that text can carry credentials from the reviewer's configuration.
 - The Claude runner reference now records that `--restricted` does not auto-load `CLAUDE.md`, its `@path` imports, or `.claude/rules/`, and qualifies CA8 file-tool confinement for Claude Code's runner-owned exceptions.
 - The review lens now qualifies that a path in `policy-changes.json` may hold base text, be absent from the working tree, or hold head text as a symlink target outside policy, while still taking head line numbers from the pinned diff's hunk headers.
 

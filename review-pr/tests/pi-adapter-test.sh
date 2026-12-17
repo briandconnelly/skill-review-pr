@@ -134,7 +134,7 @@ rc=0; (REVIEW_PR_PI_MODEL=stub/plain-1 adapter_build_command p high 1 1 "$S/ev")
 # PI6: the model listing has its own limit, and a refused model leaves no copied credentials behind.
 rc=0
 (FAKE_LIST_HANG=1 FAKE_LIST_STDERR='credential helper timed out' REVIEW_PR_PI_LIST_TIMEOUT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/hang.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' did not finish within 1s: credential helper timed out" "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' did not finish within 1s; run it yourself to see why" "$S/hang.err"; } || { echo "FAIL: a stalled model listing was not bounded (rc=$rc): $(cat "$S/hang.err")"; FAIL=1; }
 [ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a stalled model listing left private files"; FAIL=1; }
 # Regression: a listing that ignores TERM is killed, so the preflight still ends within its limit plus the grace.
 start=$SECONDS; rc=0
@@ -145,50 +145,16 @@ start=$SECONDS; rc=0
 sleep 0.3
 if pgrep -f 'sleep 348' > /dev/null; then echo "FAIL: a timed-out listing left its child process running"; FAIL=1; pkill -f 'sleep 348' || true; fi
 # Regression: a listing that prints the model and then fails is a failed preflight.
+# PI14: no part of the listing's stderr reaches the error, whatever format its credentials take.
+leaky='fetch https://user:url-secret@example.com/models token ghp_ghp-secret password: phrase secret here {"apiKey":"json-secret"} { apiKey: '"'"'single secret'"'"' }'
 rc=0
-(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR='provider configuration is invalid' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1: provider configuration is invalid" "$S/listfail.err"; } || { echo "FAIL: a failed model listing hid its diagnostic (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
+(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR="$leaky" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail.err" || rc=$?
+{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1; run it yourself to see why" "$S/listfail.err"; } \
+  || { echo "FAIL: a failed model listing did not give the fixed error (rc=$rc): $(cat "$S/listfail.err")"; FAIL=1; }
+for secret in url-secret ghp-secret phrase json-secret single fetch; do
+  grep -qF "$secret" "$S/listfail.err" && { echo "FAIL: listing error copied stderr text '$secret'"; FAIL=1; }
+done
 [ ! -e "$S/ev/pi-agent" ] && [ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: a failed model listing left private files"; FAIL=1; }
-# Empty stderr preserves the original error, without an empty diagnostic suffix.
-rc=0
-(FAKE_LIST_EXIT=1 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/listfail-empty.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qxF "review-pr: 'pi --list-models' failed with exit status 1" "$S/listfail-empty.err"; } || { echo "FAIL: empty listing stderr changed the clean error (rc=$rc): $(cat "$S/listfail-empty.err")"; FAIL=1; }
-# Oversized, multiline diagnostics become one bounded line with no control characters.
-{
-  printf 'first line\nsecond\003line\t'
-  head -c 2000 /dev/zero | tr '\0' x
-  printf '\n'
-} > "$S/noisy-list.stderr"
-rc=0
-(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR_FILE="$S/noisy-list.stderr" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/noisy-list.err" || rc=$?
-{ [ "$rc" = 3 ] && [ "$(wc -l < "$S/noisy-list.err" | tr -d ' ')" = 1 ] && [ "$(wc -c < "$S/noisy-list.err")" -le 512 ] \
-  && grep -qF "failed with exit status 1: first line second line xxx" "$S/noisy-list.err"; } \
-  || { echo "FAIL: listing stderr was not bounded and sanitized: $(cat "$S/noisy-list.err")"; FAIL=1; }
-if LC_ALL=C grep -q '[[:cntrl:]]' "$S/noisy-list.err"; then echo "FAIL: listing stderr retained a control character"; FAIL=1; fi
-# Obvious inline credentials are redacted while the listing error remains readable.
-rc=0
-fake_bearer="secret-token-123"
-(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR="Authorization: Bearer ${fake_bearer} \"apiKey\":\"sk-test-secret\" token=token-secret password=pass-secret" PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/secret-list.err" || rc=$?
-[ "$rc" = 3 ] || { echo "FAIL: secret-stderr listing exited $rc"; FAIL=1; }
-{ grep -qF 'failed with exit status 1:' "$S/secret-list.err" && grep -qF '[REDACTED]' "$S/secret-list.err"; } \
-  || { echo "FAIL: redaction hid the listing error: $(cat "$S/secret-list.err")"; FAIL=1; }
-for secret in secret-token-123 sk-test-secret token-secret pass-secret; do
-  grep -qF "$secret" "$S/secret-list.err" && { echo "FAIL: listing diagnostic leaked $secret"; FAIL=1; }
-done
-[ ! -e "$S/ev/pi-models.stderr" ] || { echo "FAIL: listing stderr file was not cleaned up"; FAIL=1; }
-# JSON-quoted credential values are redacted whole, including spaces and escaped quotes.
-rc=0
-(FAKE_LIST_EXIT=1 FAKE_LIST_STDERR='bad config {"token":"oauth-secret","password": "password-secret","apiKey":"Basic credential-secret","client_secret":"esc\"aped-secret","accessToken":"camel-secret"} still readable' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/json-list.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'failed with exit status 1: bad config' "$S/json-list.err" && grep -qF 'still readable' "$S/json-list.err"; } \
-  || { echo "FAIL: JSON redaction hid the listing error (rc=$rc): $(cat "$S/json-list.err")"; FAIL=1; }
-for secret in oauth-secret password-secret credential-secret aped-secret camel-secret; do
-  grep -qF "$secret" "$S/json-list.err" && { echo "FAIL: listing diagnostic leaked JSON $secret: $(cat "$S/json-list.err")"; FAIL=1; }
-done
-# The timeout path uses the same redaction.
-rc=0
-(FAKE_LIST_HANG=1 REVIEW_PR_PI_LIST_TIMEOUT=1 FAKE_LIST_STDERR='{"token":"timeout-secret"}' PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>"$S/json-timeout.err" || rc=$?
-{ [ "$rc" = 3 ] && grep -qF 'did not finish within 1s' "$S/json-timeout.err"; } || { echo "FAIL: timed-out listing exited $rc: $(cat "$S/json-timeout.err")"; FAIL=1; }
-grep -qF timeout-secret "$S/json-timeout.err" && { echo "FAIL: timed-out listing leaked its credential"; FAIL=1; }
 (REVIEW_PR_PI_MODEL=stub/nope-9 PI_CODING_AGENT_DIR="$USERAGENT" adapter_build_command p high 1 1 "$S/ev") >/dev/null 2>&1 || true
 [ ! -e "$S/ev/pi-agent" ] || { echo "FAIL: a refused model left the copied credentials"; FAIL=1; }
 
@@ -299,9 +265,9 @@ check() { # check NAME JQ-FILTER FIXTURE LEVEL [EXIT]
   jq -e "$2" <<<"$out" >/dev/null || { echo "FAIL: $1: $out"; FAIL=1; }
 }
 check 'recovered retry' '.engine == "pi" and .engine_version == "1.8.0" and .status == "completed" and .result == "STUB-REVIEW-TEXT" and .errors == [] and .denials == [] and .subtype == "stop" and .cost_usd == null' "$EV/retry.jsonl" ''
-check 'exhausted 500 retries' '.status == "error" and .result == "" and (.errors | length) == 4 and (.errors[0] | test("500"))' "$EV/e500.jsonl" ''
-check '401 without retry' '.status == "error" and .errors == ["401: {\"message\":\"stub 401\"}"]' "$EV/e401.jsonl" ''
-check 'truncated stream keeps no partial text' '.status == "error" and .result == "" and (.errors[0] | test("finish_reason"))' "$EV/trunc.jsonl" ''
+check 'exhausted 500 retries' '.status == "error" and .result == "" and (.errors | length) == 4 and .errors[0] == "pi provider error (message withheld: it can carry credentials)"' "$EV/e500.jsonl" ''
+check '401 without retry' '.status == "error" and .errors == ["pi provider error (message withheld: it can carry credentials)"] and (tostring | test("stub 401") | not)' "$EV/e401.jsonl" ''
+check 'truncated stream keeps no partial text' '.status == "error" and .result == "" and .errors[0] == "pi provider error (message withheld: it can carry credentials)"' "$EV/trunc.jsonl" ''
 check 'length limit' '.status == "error" and .result == "" and .subtype == "length" and (.errors | any(test("length limit")))' "$EV/length.jsonl" ''
 check 'clamped level' '.status == "error" and (.errors | any(test("thinking level high, not the requested xhigh")))' "$EV/stub-xhigh.jsonl" xhigh
 check 'matching level' '.status == "completed"' "$EV/stub-xhigh.jsonl" high
@@ -344,7 +310,10 @@ check 'stale agent_end before the last message' '.status == "error" and (.errors
   for i in $(seq 1 100); do jq -nc --arg e "err $i" '{type:"message_end",message:{role:"assistant",stopReason:"error",errorMessage:$e,content:[]}}'; done
   echo '{"type":"agent_end","willRetry":false}'
 } > "$S/manyerr.jsonl"
-check 'bounded errors' '.status == "error" and (.errors | all(type == "string" and length <= 16384)) and .errors[1] == "err 1" and (.errors | any(test("81 more pi errors omitted")))' "$S/manyerr.jsonl" ''
+check 'bounded errors' '.status == "error" and (.errors[0:20] | all(. == "pi provider error (message withheld: it can carry credentials)")) and (.errors | any(test("81 more pi errors omitted")))' "$S/manyerr.jsonl" ''
+# PI14: a provider error message is never copied, so credentials in it cannot reach the review.
+{ jq -nc '{type:"message_end",message:{role:"assistant",stopReason:"error",errorMessage:"401 for https://user:runtime-secret@host",content:[]}}'; echo '{"type":"agent_end","willRetry":false}'; } > "$S/secreterr.jsonl"
+check 'provider error withheld' '.status == "error" and (tostring | test("runtime-secret") | not)' "$S/secreterr.jsonl" ''
 
 # Malformed JSON stays fatal.
 { head -n 3 "$EV/retry.jsonl"; printf '%s\n' '{"type":"agent_e'; } > "$S/bad.jsonl"
