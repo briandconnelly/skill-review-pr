@@ -13,7 +13,8 @@ FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
 
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-export GIT_CONFIG_NOSYSTEM=1 HOME="$T/home"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1 HOME="$T/home"
+unset GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_CONFIG
 mkdir -p "$HOME"
 
 # Fixture release trees, each different from the others.

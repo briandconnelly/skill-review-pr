@@ -27,6 +27,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd -P)"
 SRC="$ROOT/scripts"
 SCORER="$ROOT/tests/score-lens.py"
 COST="$ROOT/tests/lens-cost.py"
+SCRUB="$ROOT/tests/scrub-evidence-paths.py"
 # shellcheck disable=SC1091
 . "$SRC/lib.sh"
 load_adapter "$RUNNER"
@@ -94,7 +95,10 @@ for k in $(seq 1 "$RUNS"); do
   if [ -f "$dir/runner-output" ]; then cp "$dir/runner-output" "$EVID/run-$k.json"; else echo '{}' > "$EVID/run-$k.json"; fi
   rm -rf "$dir"
 done
+# Evidence is public: machine-local path prefixes become $REPO, $TMPDIR and $HOME before anything reads it.
+python3 "$SCRUB" "$EVID"/run-*.json
 # Cost is recorded for every snapshot and never gates it.
 python3 "$COST" "$EVID" --runs --tsv "$EVID/cost.tsv" > /dev/null || echo "lens-fixture-test: WARNING: cost.tsv not written" >&2
+[ ! -f "$EVID/cost.tsv" ] || python3 "$SCRUB" "$EVID/cost.tsv"
 if [ "$DIAGNOSTIC" = true ]; then python3 "$SCORER" "$EVID" --tsv "$EVID/scores.tsv"
 else python3 "$SCORER" "$EVID" --gate --tsv "$EVID/scores.tsv"; fi

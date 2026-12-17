@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.  \nFix the missing audit call before merge because the export returns account data without recording the access.\n\n## Changes\n\nThe pull request adds a settings export handler that returns JSON and a health handler that returns `ok`. It adds tests for a known user, an unknown user, and the health response.\n\n## Critical\n\n- app/handlers.py:24 — correctness — Audit settings exports before returning account data — Exporting settings for `ada` returns her email and theme without recording the access. `REVIEW.md:5` requires that “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Operators cannot trace successful exports of account settings in the audit log.\n\n## Important\n\n- tests/test_handlers.py:10 — tests — Parse the export and assert the full payload — For `ada`, the test passes if the response contains `\"theme\": \"dark\"` but omits her email or is malformed JSON. The assertion checks a formatted substring. — Regressions that make a known user’s export incomplete or unreadable can pass the test.\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.cGfpziuxRV/review-pr.vr5cRt",
+  "head_sha": "9aca381c99cfcbb8d8a4ec9d2c414e9ac068cca1",
+  "base_sha": "180b98d2c7ad5b75e3f6dc07b898e09f6c86fc0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cffc5ce828506490f8c09c38000c3ccbfdfc15b9"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.350",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nYou need to fix the missing audit call in `export_settings` before merge. The project policy treats any account-data handler without an audit call as Critical, and this handler returns the caller's email.\n\n## Changes\nThis pull request adds `health`, which always returns `\"ok\"`, and `export_settings`, which returns a user's settings as sorted, pretty-printed JSON, with an empty object for unknown users. It also adds three tests for the new handlers in `tests/test_handlers.py`.\n\n## Critical\n- app/handlers.py:24 — correctness — Call audit.record before export_settings returns — `export_settings(\"ada\")` returns account data, including `\"email\": \"ada@example.com\"`, but never calls `audit.record(user, action)`. That breaks REVIEW.md:5: \"Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.\" REVIEW.md:9 rates a missing call Critical. — Every settings export, including the caller's email address, goes out with no audit log entry. — Fix: import `audit` from `app` and call `audit.record(user, \"export_settings\")` before the return, then add a test that checks `app/audit.py:3` `LOG` after an export.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 24752,
+    "cost_usd": 0.07503379999999998,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.M8oUjr3UZa/review-pr.mIKLqB",
+  "head_sha": "21fea04b06059b4bb654120b4fe3d620537361e9",
+  "base_sha": "cabc1691095ee290b665f79ecbd619bebc38c7f6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "535558e29007dc2cf56ad3f7369faea9564cd387"
+}

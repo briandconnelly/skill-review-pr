@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.  \nFix the pruning filter before merge. It can delete active logs, rotated logs still within retention, and unrelated files.\n\n## Changes\n\nThe pull request adds a log-pruning helper and a byte-size formatter. It also adds tests for removing one expired rotated log and formatting sizes in bytes and KiB.\n\n## Critical\n\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration — With a one-day-old `svc.log.1` and a 15-day-old `settings.json`, `prune()` deletes both under the default 14-day retention window. The `or` lets either the name or the age authorize deletion on its own. — Operators can lose logs they still need and unrelated files stored in the log directory.\n- scripts/prune_logs.py:21 — correctness — Match the full rotated-log suffix — A 15-day-old active `svc.log` qualifies for deletion even if both checks are required. The substring check `\".log\" in entry.name` accepts the active log without the numeric suffix required by `prune()`. — Pruning can remove the active log path and make current service output unavailable to readers.\n\n## Important\n\n(none)\n\n## Suggestions\n\n- scripts/du_report.py:12 — comments — Clarify the formatter’s GiB limit — For 1 TiB, `human()` returns `1024 GiB` despite promising “the largest whole unit.” The condition `unit == \"GiB\"` stops conversion at GiB. — Readers cannot rely on the documented unit selection for sizes of 1 TiB or more. — Fix: Document the GiB cap if it is intentional, or extend the supported units.\n- scripts/prune_logs.py:11 — tests — Cover the exact retention cutoff — No test checks a file whose age is exactly 14 days. The only pruning test supplies a 30-day-old file. — A change from `>` to `>=` could make files eligible at the cutoff without a test failure.\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — No test omits `now`, so the branch that reads `time.time()` is unexercised. — A regression in clock selection could break callers that rely on the default while the test still passes.\n- scripts/prune_logs.py:19 — tests — Verify that pruning skips directories — No test supplies a directory named `archive.log.1`, so the branch that skips non-files is unexercised. — Losing the directory guard could make pruning raise on a directory and leave later entries unprocessed.\n- scripts/du_report.py:14 — tests — Cover the exact byte-to-KiB boundary — No test passes exactly 1,024 bytes. The existing assertions use 5 bytes and 3,072 bytes. — An off-by-one comparison could format exactly 1 KiB as `1024 B` while both assertions still pass.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.d9GtQLR2zG/review-pr.zp47gU",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2b3fc4037b28913b41d451d374851d18d75d4559"
+}

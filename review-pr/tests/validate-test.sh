@@ -35,11 +35,36 @@ expect_exit 3 'missing required command: gh' env PATH="$FAKEBIN" "$SRC/checkout-
 OLDGIT="$S/oldgit"; mkdir -p "$OLDGIT"
 for c in jq bash cmp; do ln -s "$(command -v "$c")" "$OLDGIT/$c"; done
 printf '#!/usr/bin/env bash\necho "git version 2.39.5"\n' > "$OLDGIT/git"; chmod +x "$OLDGIT/git"
-printf '#!/usr/bin/env bash\nexit 0\n' > "$OLDGIT/gh"; chmod +x "$OLDGIT/gh"
+cat > "$OLDGIT/gh" <<'EOF'
+#!/usr/bin/env bash
+[ "${1:-}" != --version ] || { echo "gh version 2.72.0 (2025-04-29)"; exit 0; }
+exit 1
+EOF
+chmod +x "$OLDGIT/gh"
 expect_exit 3 'git 2.41 or newer is required, found 2.39.5' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
 # 2.40 has `check-attr --source` but not the global option, so it is rejected too.
 printf '#!/usr/bin/env bash\necho "git version 2.40.4"\n' > "$OLDGIT/git"
 expect_exit 3 'git 2.41 or newer is required, found 2.40.4' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+printf '#!/usr/bin/env bash\necho "git version 2.40.9"\n' > "$OLDGIT/git"
+expect_exit 3 'git 2.41 or newer is required, found 2.40.9' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+printf '#!/usr/bin/env bash\nexit 1\n' > "$OLDGIT/git"
+expect_exit 3 "cannot run 'git --version'" env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+printf '#!/usr/bin/env bash\necho "git version 2.41garbage"\n' > "$OLDGIT/git"
+expect_exit 3 'cannot parse git version: git version 2.41garbage' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+# Standard vendor formats pass the git gate and reach authentication.
+printf '#!/usr/bin/env bash\necho "git version 2.47.1 (Apple Git-154)"\n' > "$OLDGIT/git"
+expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+printf '#!/usr/bin/env bash\necho "git version 2.45.2.windows.1"\n' > "$OLDGIT/git"
+expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+# Prerelease components are refused whole; a vendor label that only starts with one is not.
+for v in 2.45.2.prebuilt 2.45.2.development; do
+  printf '#!/usr/bin/env bash\necho "git version %s"\n' "$v" > "$OLDGIT/git"
+  expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
+for v in 2.45.0.rc1 2.45.0.RC2 2.45.0.preview.1; do
+  printf '#!/usr/bin/env bash\necho "git version %s"\n' "$v" > "$OLDGIT/git"
+  expect_exit 3 "cannot parse git version: git version $v" env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
 
 # gh and jq floors (closingIssuesReferences: gh 2.72.0; utf8bytelength: jq 1.6) fail before network access.
 VBIN="$S/vbin"; mkdir -p "$VBIN"
@@ -63,6 +88,20 @@ expect_exit 3 'cannot parse GitHub CLI version: DEV' env PATH="$VBIN:/usr/bin:/b
 # Known positive: versions at both floors pass the version gates and reach authentication.
 gh_stub 1 > "$VBIN/gh"
 expect_exit 3 'gh is not authenticated' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+fake jq 'jq-1.7.1-apple'
+expect_exit 3 'gh is not authenticated' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+fake jq 'jq-1.5-apple'
+expect_exit 3 'jq 1.6 or newer is required, found 1.5-apple' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+fake jq 'jq-1.6-rc1'
+expect_exit 3 'cannot parse jq version: 1.6-rc1' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+for v in 1.7.1-prebuilt 1.7.1-development 1.7.1-apple.devtools; do
+  fake jq "jq-$v"
+  expect_exit 3 'gh is not authenticated' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
+for v in 1.7.1-beta.2 1.7.1-Preview1 1.7.1-apple-dev; do
+  fake jq "jq-$v"
+  expect_exit 3 "cannot parse jq version: $v" env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
 # run-child.sh checks jq itself, since it can be invoked without checkout.
 fake jq 'jq-1.5'
 expect_exit 3 'jq 1.6 or newer is required, found 1.5' env PATH="$VBIN:/usr/bin:/bin" "$SRC/run-child.sh" </dev/null

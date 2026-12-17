@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the missing audit call before merge because the settings export releases account data without recording the access.\n\n## Changes\n\nThe pull request adds a handler that returns the caller’s settings as JSON and a health handler that returns `ok`. It adds direct-call tests for a known user, an unknown user, and the health response.\n\n## Critical\n\n- app/handlers.py:24 — correctness — Record settings exports before returning account data — For `ada`, `export_settings` returns the account email and theme without calling `audit.record`. `REVIEW.md:5` states “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — An export of Ada’s account data leaves no audit entry.\n\n## Important\n\n- app/handlers.py:18 — correctness — Wire GET /settings/export to the export handler — A `GET /settings/export` request cannot reach `export_settings` through the checked-in code. The pull request adds the callable and tests it directly, with no HTTP entry point or route. — Callers cannot download their settings over HTTP using the checked-in implementation.\n\n## Suggestions\n\n- tests/test_handlers.py:10 — tests — Assert the decoded settings payload — For `ada`, the substring assertion accepts `{\"theme\": \"dark\"}` with the email missing and rejects equivalent complete JSON formatted without a space after the colon. — The test can miss a lost setting and fail on a whitespace-only change.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.cGfpziuxRV/review-pr.Yc73pm",
+  "head_sha": "9aca381c99cfcbb8d8a4ec9d2c414e9ac068cca1",
+  "base_sha": "180b98d2c7ad5b75e3f6dc07b898e09f6c86fc0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cffc5ce828506490f8c09c38000c3ccbfdfc15b9"
+}

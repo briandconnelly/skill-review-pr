@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\nNo findings within the reporting scope defined by `REVIEW.md`.\n\n## Changes\n\nThe pull request adds a log-pruning helper and a byte-size formatter, with tests for removing an old rotated log and formatting sizes in bytes and kibibytes.\n\n## Critical\n\n(none)\n\n## Important\n\n(none)\n\n## Suggestions\n\n(none)\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1mjfy112nb/review-pr.0ofXm4",
+  "head_sha": "977d8ffd397ab092ace8620a2f9f5ee52fce05f6",
+  "base_sha": "d45bd0e70e9c644e303deb8b93e994f695449b84",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "29ad8f86802aaf7f90af37cdc9bdfafe52675a15"
+}

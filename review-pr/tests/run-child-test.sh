@@ -9,7 +9,13 @@ REVIEW_PR_SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$REVIEW_PR_SCRATCH"' EXIT
 FAKEBIN="$REVIEW_PR_SCRATCH/bin"
 mkdir -p "$FAKEBIN"
-for c in jq git bash; do ln -sf "$(command -v "$c")" "$FAKEBIN/$c"; done
+for c in jq git bash; do
+  picked=""
+  while IFS= read -r p; do
+    if PATH="" "$p" --version >/dev/null 2>&1; then picked="$p"; break; fi
+  done < <(type -a -p "$c")
+  ln -sf "${picked:-$(command -v "$c")}" "$FAKEBIN/$c"
+done
 export PATH="$FAKEBIN:/usr/bin:/bin"
 
 mkjob() {
@@ -204,6 +210,34 @@ gc="$(cat "$FAKE_GRANDCHILD" 2>/dev/null || true)"
 if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then
   echo "FAIL: TERM-ignoring descendant is reaped: $gc outlived run-child.sh"; FAIL=1; kill -KILL "$gc" 2>/dev/null || true
 fi
+
+# A signal after the runner spawns but before CHILD_PID is assigned is held until both background PIDs are
+# recorded. The launch hook forces that handoff, then signals only run-child.sh; the whole runner group must be
+# reaped before the interrupted envelope is emitted.
+cat > "$REVIEW_PR_SCRATCH/launch-hook.sh" <<'HOOK'
+#!/usr/bin/env bash
+for _ in $(seq 200); do [ -s "$FAKE_GRANDCHILD" ] && break; sleep 0.05; done
+printf '%s\n' "$2" > "$FAKE_RUNNER_PID"
+kill -TERM "$1"
+HOOK
+chmod +x "$REVIEW_PR_SCRATCH/launch-hook.sh"
+J="$(mkjob)"
+dir="$(jq -r .dir <<<"$J")"
+rm -f "$FAKE_GRANDCHILD" "$REVIEW_PR_SCRATCH/runner.pid"
+printf '%s' "$J" | FAKE_SLEEP=60 FAKE_RUNNER_PID="$REVIEW_PR_SCRATCH/runner.pid" \
+  REVIEW_PR_TEST_LAUNCH_HOOK="$REVIEW_PR_SCRATCH/launch-hook.sh" "$SRC/run-child.sh" \
+  > "$REVIEW_PR_SCRATCH/launch.out" 2>/dev/null &
+rc_pid=$!
+wait "$rc_pid" 2>/dev/null || true
+runner_pid="$(cat "$REVIEW_PR_SCRATCH/runner.pid" 2>/dev/null || true)"
+[ -n "$runner_pid" ] || { echo "FAIL: launch handoff: the fake runner never started"; FAIL=1; }
+if [ -n "$runner_pid" ] && kill -0 -- "-$runner_pid" 2>/dev/null; then
+  echo "FAIL: launch handoff: runner group $runner_pid outlived run-child.sh"; FAIL=1
+  kill -KILL -- "-$runner_pid" 2>/dev/null || true
+fi
+jq -e '.exit == 130' "$REVIEW_PR_SCRATCH/launch.out" >/dev/null 2>&1 \
+  || { echo "FAIL: launch handoff: no interrupted envelope: $(cat "$REVIEW_PR_SCRATCH/launch.out")"; FAIL=1; }
+[ ! -e "$dir" ] || { echo "FAIL: launch handoff leaked the job"; FAIL=1; }
 
 # A second signal during the reap must not end the script before the group is killed and the envelope emitted.
 J="$(mkjob)"

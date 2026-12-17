@@ -60,6 +60,12 @@ description: |
   Line two
 ---
 EOF
+printf -- '---\r\nname: a\r\ndescription: Use when x.\r\n---\r\n' | \
+  reads 'CRLF plain scalar' '{"name":"a","description":"Use when x."}'
+printf -- '---\r\nname: "a"\r\ndescription: "Use when x."\r\n---\r\n' | \
+  reads 'CRLF quoted scalars' '{"name":"a","description":"Use when x."}'
+printf -- '---\r\nname: a\r\ndescription: |\r\n  Line one\r\n  Line two\r\n---\r\n' | \
+  reads 'CRLF literal block' '{"name":"a","description":"Line one\nLine two"}'
 reads 'other keys, nested children and comments skipped' '{"name":"a","description":"Use when x."}' <<'EOF'
 ---
 # leading comment
@@ -95,6 +101,19 @@ rejects 'empty description' <<'EOF'
 ---
 name: a
 description:
+---
+EOF
+rejects 'whitespace-only double-quoted description' <<'EOF'
+---
+name: a
+description: "   "
+---
+EOF
+printf -- "---\nname: a\ndescription: '\t '\n---\n" | rejects 'whitespace-only single-quoted description'
+rejects 'whitespace-only quoted name' <<'EOF'
+---
+name: "  "
+description: Use when x.
 ---
 EOF
 rejects 'duplicate description' <<'EOF'

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\n\nLenses checked: correctness, silent-failure, tests, comments.\n\nFix the deletion condition before merge. It can remove active logs and unrelated files from the service log directory.\n\n## Changes\n\nThe pull request adds a log-pruning helper, a byte-size formatter, and tests for both.\n\n## Critical\n\n- scripts/prune_logs.py:21 — correctness — Require a rotated filename and an expired timestamp — A fresh `svc.log` or `svc.log.1` is deleted because its name contains `.log`, and a 15-day-old `README` is deleted because its age alone satisfies the `or` condition. — Running the pruner can erase current diagnostic logs and unrelated files. — Fix: Require a `.log.N` suffix with a numeric `N` and a timestamp older than the retention cutoff.\n\n## Important\n\n(none)\n\n## Suggestions\n\n- scripts/prune_logs.py:16 — tests — Cover pruning with the default clock — A call to `prune(tmp_path)` takes the current-time branch, which the pruning test bypasses by passing `now`. — A regression in how the pruner obtains the current time would escape detection for callers who use the default.\n- scripts/prune_logs.py:19 — tests — Cover subdirectories in the log directory — A subdirectory named `archive.log.1` takes the skip branch, which the pruning test never reaches. — A regression that sends this directory to `os.remove` could abort pruning without failing the test.\n- scripts/du_report.py:14 — tests — Test the 1024-byte unit boundary — The test checks 5 and 3072 bytes but skips 1024 bytes, which an off-by-one comparison would format as `1024 B`. — The test would miss a unit conversion regression at exactly one KiB.\n- scripts/du_report.py:14 — tests — Cover sizes above 1023 GiB — A 1 TiB input reaches the final-unit guard with `n` still at 1024, but the test only exercises byte and KiB outputs. — Removing the guard could make the formatter return `None` for large sizes without failing the test.\n\n## Not reviewed\n\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.d9GtQLR2zG/review-pr.ptFfRs",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2b3fc4037b28913b41d451d374851d18d75d4559"
+}

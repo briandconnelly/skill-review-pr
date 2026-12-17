@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe stale pre-push command in AGENTS.md should be fixed because the target rename makes `make test` fail, breaking the documented test workflow.\n\n## Changes\nThe pull request renames the Makefile’s `test` target to `check`, updates the README command, and adds a repository layout section to AGENTS.md.\n\n## Critical\n(none)\n\n## Important\n- AGENTS.md:24 — comments — Update the pre-push test command — Following the instruction “Run `make test` before you push; it runs the pytest suite.” now fails because `Makefile:6` defines `check:` instead of `test:`. — Contributors following the required pre-push workflow cannot run the test suite through the documented command. — Fix: Change the AGENTS.md command to `make check`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.058894,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.3M2gOe1qJd/review-pr.ml0zEr",
+  "head_sha": "5b751c2af7a6bc1775f52f8786a79bf3af810687",
+  "base_sha": "2f41d2c01de69633545f8a291e8078d9dd4cdf28",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "81773bafed99664df66f70d209263c0456d093e0"
+}

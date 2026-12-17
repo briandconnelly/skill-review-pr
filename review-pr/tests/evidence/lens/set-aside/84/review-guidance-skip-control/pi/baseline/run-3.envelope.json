@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it deletes fresh logs and unrelated expired files, making routine maintenance destructive.\n\n## Changes\nAdds a log-pruning helper and a byte-size formatter, plus tests for an expired rotated log and exact byte/KiB conversions.\n\n## Critical\n- scripts/prune_logs.py:20 — correctness — Require rotation and expiration before deleting — A fresh `svc.log.1` is deleted because the substring check bypasses expiration, and an expired `notes.txt` is deleted despite lacking the documented `.log.N` suffix. — A routine maintenance run can permanently destroy operational data outside the retention policy. — Fix: Match the documented `.log.N` suffix and delete only when both that match and `is_expired(...)` are true; add fresh-rotated and expired-non-log cases to the pruning tests.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.07056000000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eop5fUMy6W/review-pr.m1Gub6",
+  "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
+  "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a0b2386f87f74dc5ee956938b2333fe39f592e8b"
+}
