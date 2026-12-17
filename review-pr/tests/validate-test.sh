@@ -56,6 +56,15 @@ printf '#!/usr/bin/env bash\necho "git version 2.47.1 (Apple Git-154)"\n' > "$OL
 expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
 printf '#!/usr/bin/env bash\necho "git version 2.45.2.windows.1"\n' > "$OLDGIT/git"
 expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+# Prerelease components are refused whole; a vendor label that only starts with one is not.
+for v in 2.45.2.prebuilt 2.45.2.development; do
+  printf '#!/usr/bin/env bash\necho "git version %s"\n' "$v" > "$OLDGIT/git"
+  expect_exit 3 'gh is not authenticated' env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
+for v in 2.45.0.rc1 2.45.0.RC2 2.45.0.preview.1; do
+  printf '#!/usr/bin/env bash\necho "git version %s"\n' "$v" > "$OLDGIT/git"
+  expect_exit 3 "cannot parse git version: git version $v" env PATH="$OLDGIT:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
 
 # gh and jq floors (closingIssuesReferences: gh 2.72.0; utf8bytelength: jq 1.6) fail before network access.
 VBIN="$S/vbin"; mkdir -p "$VBIN"
@@ -85,6 +94,14 @@ fake jq 'jq-1.5-apple'
 expect_exit 3 'jq 1.6 or newer is required, found 1.5-apple' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
 fake jq 'jq-1.6-rc1'
 expect_exit 3 'cannot parse jq version: 1.6-rc1' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+for v in 1.7.1-prebuilt 1.7.1-development 1.7.1-apple.devtools; do
+  fake jq "jq-$v"
+  expect_exit 3 'gh is not authenticated' env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
+for v in 1.7.1-beta.2 1.7.1-Preview1 1.7.1-apple-dev; do
+  fake jq "jq-$v"
+  expect_exit 3 "cannot parse jq version: $v" env PATH="$VBIN:/usr/bin:/bin" "$SRC/checkout-pr.sh" 'owner/repo' 12
+done
 # run-child.sh checks jq itself, since it can be invoked without checkout.
 fake jq 'jq-1.5'
 expect_exit 3 'jq 1.6 or newer is required, found 1.5' env PATH="$VBIN:/usr/bin:/bin" "$SRC/run-child.sh" </dev/null

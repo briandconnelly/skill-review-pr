@@ -30,10 +30,7 @@ if [[ "$GIT_VERSION_TOKEN" =~ ^([0-9]+[.][0-9]+([.][0-9]+)?)(([.][0-9A-Za-z]+)*)
 else
   die 3 "cannot parse git version: ${GIT_VERSION_OUTPUT:-empty}"
 fi
-case "$GIT_VERSION_SUFFIX" in
-  *[.][rR][cC]*|*[.][aA][lL][pP][hH][aA]*|*[.][bB][eE][tT][aA]*|*[.][pP][rR][eE]*|*[.][dD][eE][vV]*)
-    die 3 "cannot parse git version: $GIT_VERSION_OUTPUT";;
-esac
+! prerelease_suffix "$GIT_VERSION_SUFFIX" || die 3 "cannot parse git version: $GIT_VERSION_OUTPUT"
 semver_at_least "$GIT_VERSION" 2.41 || die 3 "git 2.41 or newer is required, found $GIT_VERSION"
 require_jq
 require_gh

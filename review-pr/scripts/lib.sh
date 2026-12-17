@@ -54,6 +54,18 @@ semver_at_least() { # semver_at_least HAVE WANT
 
 valid_semver() { [[ "$1" =~ ^[0-9]+([.][0-9]+){2}$ ]]; }
 
+# prerelease_suffix SUFFIX: true when a whole dot- or hyphen-separated component of SUFFIX names a prerelease
+# (rc, alpha, beta, pre, preview or dev, optionally numbered), so vendor labels such as -prebuilt are not refused.
+prerelease_suffix() {
+  local component
+  local -a components
+  IFS='.-' read -r -a components <<<"$1"
+  for component in "${components[@]}"; do
+    [[ "$(tr '[:upper:]' '[:lower:]' <<<"$component")" =~ ^(rc|alpha|beta|pre|preview|dev)[0-9]*$ ]] && return 0
+  done
+  return 1
+}
+
 # require_jq: utf8bytelength (run-child.sh) needs jq 1.6. Vendor suffixes such as -apple are allowed,
 # but a prerelease is rejected rather than coerced, so `jq-1.6rc1` cannot pass as 1.6.
 require_jq() {
@@ -64,10 +76,7 @@ require_jq() {
   [[ "$version" =~ ^([0-9]+[.][0-9]+([.][0-9]+)?)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] \
     || die 3 "cannot parse jq version: ${version:-empty}"
   numeric_version="${BASH_REMATCH[1]}"
-  case "$version" in
-    *[.-][rR][cC]*|*[.-][aA][lL][pP][hH][aA]*|*[.-][bB][eE][tT][aA]*|*[.-][pP][rR][eE]*|*[.-][dD][eE][vV]*)
-      die 3 "cannot parse jq version: $version";;
-  esac
+  ! prerelease_suffix "${version#"$numeric_version"}" || die 3 "cannot parse jq version: $version"
   semver_at_least "$numeric_version" "$want" || die 3 "jq $want or newer is required, found $version"
 }
 
