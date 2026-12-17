@@ -66,9 +66,29 @@ F="$(fixture submodule)"; mkdir -p "$F/billing"; echo r > "$F/billing/REVIEW.md"
 printf '[submodule "x"]\n\tpath = billing/x\n\turl = ./x\n\tignore = all\n' > "$F/.gitmodules"
 git -C "$F" add -A; git -C "$F" update-index --add --cacheinfo "160000,$(printf '1%.0s' {1..40}),billing/x"
 git -C "$F" commit -qm base; FB="$(git -C "$F" rev-parse HEAD)"
-git -C "$F" update-index --cacheinfo "160000,$(printf '2%.0s' {1..40}),billing/x"; FH="$(commit "$F" head)"
+# Not commit(): its `git add -A` would drop the gitlink, which has no directory, and make this a deletion.
+git -C "$F" update-index --cacheinfo "160000,$(printf '2%.0s' {1..40}),billing/x"; git -C "$F" commit -qm head
+FH="$(git -C "$F" rev-parse HEAD)"
+[ -z "$(git -C "$F" diff --name-only "$FB" "$FH")" ] || { echo "FAIL: known positive — a default diff already shows the update"; FAIL=1; }
 got="$(scoped claude "$F" "$FB" "$FH")"
 [ "$got" = 'billing/REVIEW.md' ] || { echo "FAIL: submodule update with ignore = all selected '$got'"; FAIL=1; }
+# The pinned diff shows the same update, so a pull request that changes only a submodule is not "nothing to review"
+# (#89), whether .gitmodules or repository config asks to ignore it.
+ONE="$(printf '1%.0s' {1..40})"; TWO="$(printf '2%.0s' {1..40})"
+# The config cases give the fixture a working-tree .gitmodules without `ignore`, which git reads ahead of the commit's,
+# so each source alone hides the update.
+printf '[submodule "x"]\n\tpath = billing/x\n\turl = ./x\n' > "$S/gitmodules-plain"
+for how in gitmodules diff-config submodule-config; do
+  case "$how" in
+    diff-config) cp "$S/gitmodules-plain" "$F/.gitmodules"; git -C "$F" config diff.ignoreSubmodules all;;
+    submodule-config) git -C "$F" config --unset diff.ignoreSubmodules; git -C "$F" config submodule.x.ignore all;;
+  esac
+  [ -z "$(git -C "$F" diff --name-only "$FB" "$FH")" ] || { echo "FAIL: pinned_diff/$how: known positive failed"; FAIL=1; }
+  d="$(pinned_diff "$F" "$FB" "$FH")" || { echo "FAIL: pinned_diff/$how failed"; FAIL=1; }
+  { grep -qF 'diff --git a/billing/x b/billing/x' <<<"$d" && grep -qxF -e "-Subproject commit $ONE" <<<"$d" \
+    && grep -qxF -e "+Subproject commit $TWO" <<<"$d"; } || { echo "FAIL: pinned_diff/$how hid the submodule update: '$d'"; FAIL=1; }
+done
+git -C "$F" config --unset submodule.x.ignore; git -C "$F" checkout -q -- .gitmodules
 
 # A file the root REVIEW.md includes applies everywhere, so it is not listed again with a narrower scope.
 F="$(fixture included)"; mkdir -p "$F/pkg"
