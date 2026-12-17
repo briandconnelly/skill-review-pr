@@ -52,6 +52,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
 - RC10: A runner reference must document its command capability and whether filesystem reads are technically confined, while the review lens must limit commands to read-only inspection and forbid builds, tests, and other execution of repository code.
 - RC11: A base policy file, passive resource, or adapter policy root that is a symlink qualifies only when its exact link text, resolved against the base tree alone, names a regular file or a directory inside that tree.
   The target must be reached only through directories, and a directory target must contain no symlink or submodule.
+  A base policy path or adapter policy root that is a submodule (160000) is refused before policy restoration.
   The checkout must fail before policy restoration when any base policy symlink does not qualify.
   RC14 refuses a symlink at `docs` or `.github` outright, so RC11 never resolves one.
   It restores a qualifying link as its target's base content at the link path and reports PR changes under the target as policy changes.
@@ -82,6 +83,7 @@ An adapter must define `ADAPTER_ALWAYS_REMOVE` as the paths removed after restor
   The checkout must fail, before it restores or removes anything, when an include is absolute, names the repository root (`@.`), has a `..` component, is not a regular file in the base tree (including a path reached through a symlink), or is under the runner's `ADAPTER_ALWAYS_REMOVE`, or when there are more than 8 includes or `REVIEW.md` and its includes exceed 150,000 bytes together.
   A `REVIEW.md` in a subdirectory is ordinary content unless the root file includes it, and an include path cannot contain whitespace.
   A fence opens on a line of three or more backticks or tildes indented at most three spaces, and closes on a line of at least as many of the same character with nothing after them but whitespace.
+  A backtick fence opener cannot contain a backtick in its trailing text (its info string).
   The checkout must also fail when restoring an include would replace a head directory or submodule at that path or a head file or symlink at one of its ancestors, since the restore would delete head content.
   Policy comes from the pinned base commit whatever the base branch's protection, unlike hosted review services whose selection depends on it.
 

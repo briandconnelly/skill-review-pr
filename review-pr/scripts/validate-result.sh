@@ -62,7 +62,10 @@ END {
   }
   # Findings sections: (none) or finding bullets only
   split("Critical Important Suggestions", fs, " ")
-  for (i=1;i<=3;i++) check_section(fs[i], 1)
+  for (i=1;i<=3;i++) {
+    check_section(fs[i], 1)
+    if (du && body[fs[i]] !~ /^[[:space:]]*\(none\)[[:space:]]*$/) err(fs[i] ": (none) is required when DIFF-UNAVAILABLE is set")
+  }
   # Changes: non-blank prose; (none) is not allowed
   if (n>=2 && "Changes" in body) {
     if (body["Changes"] ~ /^[[:space:]]*$/) err("Changes is empty")
