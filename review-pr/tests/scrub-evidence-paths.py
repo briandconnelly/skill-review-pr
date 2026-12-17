@@ -46,7 +46,7 @@ def replacements(repos):
 # macOS per-user temporary roots from other sessions, which tempfile cannot name.
 MACOS_TMP = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T(?=/|\b)")
 # Claude Code's per-session temporary root, whose last component encodes the project path.
-CLAUDE_TMP = re.compile(r"(?:/private)?/tmp/claude-\d+/-[^/\s\"'\\]+")
+CLAUDE_TMP = re.compile(r"(?:/private)?/tmp/claude-\d+/-[\w.-]+")
 # The owner column of an `ls -l` row that a runner's command transcript captured: a row starts a
 # line (literal, or JSON-escaped as \n) or a JSON string with a file mode and a link count.
 LS_OWNER = re.compile(

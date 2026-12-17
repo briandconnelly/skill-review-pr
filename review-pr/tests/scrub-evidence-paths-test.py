@@ -16,6 +16,8 @@ spec.loader.exec_module(scrub)
 
 USER = getpass.getuser()
 HOME = str(Path.home())
+# An owner that is not the user running the tests, whoever that is.
+OTHER = "nobody" if USER != "nobody" else "daemon"
 
 
 class ScrubTest(unittest.TestCase):
@@ -40,6 +42,10 @@ class ScrubTest(unittest.TestCase):
         # A root that ends a line must not swallow the JSON-escaped newline after it.
         text = '"/private/tmp/claude-501/-Users-someone-projects-x\\nDone"'
         self.assertEqual(self.run_scrub(text), '"$TMPDIR\\nDone"')
+        # Nor the shell or Markdown delimiter that closes it.
+        for close in ("`", ")", ";", ":"):
+            text = f"(/tmp/claude-501/-Users-someone-x{close} next"
+            self.assertEqual(self.run_scrub(text), f"($TMPDIR{close} next")
 
     def test_ls_owner_column(self):
         line = f"total 8\\ndrwxr-xr-x@  8 {USER}  staff  256 Dec 16 19:05 ..\\n"
@@ -56,7 +62,7 @@ class ScrubTest(unittest.TestCase):
     def test_ls_owner_leaves_other_text(self):
         for text in (
             f"-rw-r--r--  1 {USER}x staff 112 Dec 16 greet",
-            f"-rw-r--r--  1 root  wheel 112 Dec 16 {USER}",
+            f"-rw-r--r--  1 {OTHER}  wheel 112 Dec 16 {USER}",
             f"the {USER} staff meeting",
             f"Assigned tasks 8 {USER} staff 256",
             f"note: rw-r--r--  1 {USER} staff 112 Dec 16 greet",
