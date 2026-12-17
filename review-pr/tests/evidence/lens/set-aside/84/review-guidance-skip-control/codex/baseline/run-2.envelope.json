@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.d9GtQLR2zG/review-pr.zp47gU",
+  "dir": "$TMPDIR/tmp.d9GtQLR2zG/review-pr.zp47gU",
   "head_sha": "2d7a9d73db20d0423ea32534f5eec5515514f8cc",
   "base_sha": "bb678d6e3392dd1780b696170d18e40c5cc6a680",
   "merge_base_sha": null,

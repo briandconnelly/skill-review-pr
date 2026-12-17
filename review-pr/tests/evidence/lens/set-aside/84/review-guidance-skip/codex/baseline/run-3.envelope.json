@@ -14,7 +14,7 @@
   "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
   "exit": 0,
   "kept": true,
-  "dir": "/var/folders/q1/yy47kpf51gb44d8wg1ywz4p80000gq/T/tmp.1mjfy112nb/review-pr.0ofXm4",
+  "dir": "$TMPDIR/tmp.1mjfy112nb/review-pr.0ofXm4",
   "head_sha": "977d8ffd397ab092ace8620a2f9f5ee52fce05f6",
   "base_sha": "d45bd0e70e9c644e303deb8b93e994f695449b84",
   "merge_base_sha": null,

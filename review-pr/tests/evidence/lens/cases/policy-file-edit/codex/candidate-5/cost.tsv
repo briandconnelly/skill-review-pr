@@ -1,4 +1,4 @@
 snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	1	130418	123038	1092	NA	1	NA	15	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	2	130048	111989	1031	NA	1	NA	16	0
-/Users/bdc/projects/skill-review-pr/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	3	148834	130212	1219	NA	1	NA	16	0
+$REPO/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	1	130418	123038	1092	NA	1	NA	15	0
+$REPO/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	2	130048	111989	1031	NA	1	NA	16	0
+$REPO/review-pr/tests/evidence/lens/cases/policy-file-edit/codex/candidate-5	3	148834	130212	1219	NA	1	NA	16	0
