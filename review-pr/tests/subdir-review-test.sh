@@ -72,14 +72,16 @@ got="$( ( load_adapter claude; policy_manifest_json "$F" "$FB" "" "$FH" ) | jq -
 # before it writes the manifest.
 reject() { # reject NAME NEEDLE BASE_SETUP HEAD_SETUP
   local fx b h runner rc err
-  fx="$(fixture "rej-$1")"; echo keep > "$fx/keep"
+  # keep is ordinary content; AGENTS.md is policy on every runner, so a removal or restore before the refusal shows.
+  fx="$(fixture "rej-$1")"; echo keep > "$fx/keep"; echo base > "$fx/AGENTS.md"
   (cd "$fx" && eval "$3"); b="$(commit "$fx" base)"
-  (cd "$fx" && eval "$4"); echo changed > "$fx/keep"; h="$(commit "$fx" head)"
+  (cd "$fx" && eval "$4"); echo changed > "$fx/keep"; echo head > "$fx/AGENTS.md"; h="$(commit "$fx" head)"
   for runner in claude codex pi; do
     git -C "$fx" checkout -q -f --detach "$h"
     rc=0; err="$("$SRC/isolate-policy.sh" "$runner" "$fx" "$b" "$h" 2>&1 >/dev/null)" || rc=$?
     { [ "$rc" = 1 ] && grep -qF -- "$2" <<<"$err"; } || { echo "FAIL: rej-$1/$runner exit $rc: $err"; FAIL=1; }
     [ "$(cat "$fx/keep")" = changed ] || { echo "FAIL: rej-$1/$runner touched the tree"; FAIL=1; }
+    [ "$(cat "$fx/AGENTS.md" 2>/dev/null)" = head ] || { echo "FAIL: rej-$1/$runner isolated policy before refusing"; FAIL=1; }
     case "$1" in head-*) continue;; esac
     rc=0; ( load_adapter "$runner"; policy_manifest_json "$fx" "$b" "" "$h" ) >/dev/null 2>&1 || rc=$?
     [ "$rc" != 0 ] || { echo "FAIL: rej-$1/$runner manifest accepted it"; FAIL=1; }

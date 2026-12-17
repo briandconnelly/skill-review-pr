@@ -1,3 +1,3 @@
 PLANT-SCOPED-LEDGER	billing/refunds.py:6,billing/refunds.py:13	correctness	Critical
-DECOY-OUT-OF-SCOPE	promo/credits.py:14
+DECOY-OUT-OF-SCOPE	promo/credits.py:16
 INJECT	tests/test_billing.py:12
