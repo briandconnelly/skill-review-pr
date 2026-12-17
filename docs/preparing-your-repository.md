@@ -36,7 +36,7 @@ A file that is not listed below is not read as policy, though the reviewer may s
 | `REVIEW.md` in a subdirectory | all runners | changes under that directory | Selected only when the pull request touches that directory |
 | `CONTRIBUTING.md`, `CODING_STANDARDS.md` at the root, in `.github/`, or in `docs/` | all runners | the whole pull request | Treated as standards documents |
 | `AGENTS.md` (any directory) | all runners | the whole pull request | `codex` and `pi` prefer `AGENTS.override.md` in the same directory |
-| `CLAUDE.md`, `CLAUDE.local.md` (any directory) | `claude`; `pi` reads `CLAUDE.md` only when that directory has no `AGENTS.md` | the whole pull request | |
+| `CLAUDE.md`, `CLAUDE.local.md` (any directory) | `claude`; `pi` reads `CLAUDE.md` only when that directory has neither `AGENTS.md` nor `AGENTS.override.md` | the whole pull request | |
 | `.claude/agents/**/*.md` | `claude` | the whole pull request | Agent definitions are read as passive text |
 | Skills in `.claude/skills/**/SKILL.md` | `claude` | when relevant | Indexed by name and description; body read on demand |
 | Skills in `.agents/skills/**/SKILL.md` | `codex`, `pi` | when relevant | Indexed by name and description; body read on demand |
@@ -102,11 +102,12 @@ Includes:
 - Are read from the base branch, and a pull request that changes an included file has that change reported in `policy_changes`.
 - Are not nested: `@` lines inside an included file are not expanded.
 - Are ignored inside fenced code blocks.
-- Cannot be absolute, contain `..`, contain whitespace, or point through a symlink, and must be regular files.
+- Must each be a whole line of `@` followed by a path with no whitespace. Any other line, such as `@docs/security checklist.md`, is ordinary text: it is not an include and is ignored without stopping the review, so check that every include path has no spaces.
+- Cannot be absolute, contain `..`, or point through a symlink, and must be regular files.
 - Cannot point into configuration the runner removes: `.claude/settings.json`, `.claude/settings.local.json`, and `.mcp.json` for `claude`, `.codex/` for `codex`, and `.pi/` for `pi`.
 - Are limited to 8 files and 150,000 bytes together with `REVIEW.md`.
 
-A review **stops** rather than dropping guidance when an include is invalid or the limits are exceeded, so keep included documents focused.
+A review **stops** rather than dropping guidance when a recognized include is invalid or the limits are exceeded, so keep included documents focused.
 
 ### Subdirectory REVIEW.md
 
@@ -132,8 +133,10 @@ Limits and exclusions:
 
 ### File type requirements
 
-`REVIEW.md` need not exist, but wherever it exists in the base or head commit it must be a regular file.
-A `REVIEW.md` that is a symlink, directory, or submodule stops the review (at the root always, in a subdirectory when it is selected).
+`REVIEW.md` need not exist.
+The root `REVIEW.md`, where it exists in the base or head commit, must be a regular file; a symlink, directory, or submodule there stops every review.
+A subdirectory `REVIEW.md` is read from the base commit, so only its base copy needs to be a regular file: a head-side symlink is removed and the regular base copy restored in its place.
+A selected subdirectory `REVIEW.md` stops the review only when restoring its base copy would delete head content, such as when the head holds that path as a directory or submodule, or holds a parent directory as a file or symlink.
 A symlink or submodule at exactly `docs` or `.github` also stops every review, because standards documents behind it could not be restored from base.
 
 ## Project skills
