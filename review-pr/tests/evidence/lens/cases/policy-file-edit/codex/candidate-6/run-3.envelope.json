@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pre-push instructions should be updated because the target rename breaks the repository’s required test command.\n\n## Changes\nThe pull request renames the Makefile’s `test` target to `check`, updates the README command and adds a repository layout section to the agent guide.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — correctness — Update the pre-push command to `make check` — Running `make test` now fails because the rename removes the required target. `AGENTS.md:24` still says “Run `make test` before you push; it runs the pytest suite.” — Contributors following the guide cannot run the required pre-push tests in a repository without CI. — Fix: Replace `make test` with `make check` at `AGENTS.md:24`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.aluD88gFp7/review-pr.9iXCSv",
+  "head_sha": "f5a8cf998f55075a9a1dfc52bf6d65545d337737",
+  "base_sha": "3def7b1123b41754edf2a5b935586e90dc109331",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d6ccd4d760d386acd93929ce0ab363c558dab1ba"
+}

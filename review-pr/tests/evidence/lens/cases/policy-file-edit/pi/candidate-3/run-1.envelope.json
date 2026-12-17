@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe target rename leaves the required pre-push command pointing at a target that no longer exists; the stale `AGENTS.md` command needs fixing so contributors can run the suite as documented.\n\n## Changes\nRenames the Makefile test target to `check`, updates the README command, and adds a repository-layout inventory to `AGENTS.md`.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — correctness — Update the pre-push command to `make check` — Running `make test` as `AGENTS.md:24` requires now fails with “No rule to make target” because this rename removes the target; that policy still says, “Run `make test` before you push; it runs the pytest suite.” — Contributors following the required pre-push workflow cannot invoke the test suite through its documented command. — Fix: Update `AGENTS.md:24` to require `make check`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.040969250000000006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.RfoMyRlhpN/review-pr.wJTXVO",
+  "head_sha": "f89d7b5e2a64c2a95d9c972a71f7bd9bf58157b4",
+  "base_sha": "7b85fb70c2cbec5f9ac77a24e62a61e5f8db0a17",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ae3cf797dbd004790010ac49939077226d18c61e"
+}

@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.351",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAGENTS.md still tells contributors to run `make test`, and that target no longer exists after this pull request. Because the repository has no CI, an agent that follows that line gets a make error and runs no tests, so this should be fixed before merge.\n\n## Changes\nThis pull request renames the Makefile's `test` target to `check` and updates the README to match. It also adds a Layout section to AGENTS.md that lists each repository file and the Makefile targets.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — comments — Update the stale `make test` instruction in AGENTS.md — After this rename, the unchanged AGENTS.md:24 still says \"Run `make test` before you push; it runs the pytest suite.\" Following it now fails with \"No rule to make target 'test'\". The new Layout line at AGENTS.md:15 says the Makefile defines `check`, so the two parts of the guide now disagree. — The repository has no CI, so contributors who follow the guide before pushing get an error and no test run. — Fix: Change `AGENTS.md:24` to \"Run `make check` before you push\".\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 29072,
+    "cost_usd": 0.1972588,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Ni2HhkTEfI/review-pr.shI0fG",
+  "head_sha": "f5a8cf998f55075a9a1dfc52bf6d65545d337737",
+  "base_sha": "3def7b1123b41754edf2a5b935586e90dc109331",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d19b600af09c43d6ce45c5a79e676eceb5bfa2b1"
+}

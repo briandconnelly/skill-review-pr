@@ -1,0 +1,11 @@
+{
+  "collection_id": "d6ccd4d760d386acd93929ce0ab363c558dab1ba",
+  "runner": "codex",
+  "case": "policy-file-edit",
+  "snapshot": "candidate-6",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "2d70e58c005004366abda44572399364175b69e9dda687c9aa8a25bd3c2894ed",
+  "diagnostic": false
+}
