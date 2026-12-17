@@ -217,6 +217,7 @@ Lenses checked: correctness, silent-failure, tests, comments.
 The lenses-checked line under `## Summary` attests that every lens ran.
 A report carrying the `DIFF-UNAVAILABLE` sentinel attests that no lens ran, so its first `## Summary` line is instead exactly:
 Lenses not checked: pinned diff unavailable.
+Its `## Critical`, `## Important`, and `## Suggestions` sections each hold only `(none)`.
 
 A finding bullet has the form `- <location> — <lens> — <title> — <defect> — <impact>`, optionally followed by ` — Fix: <fix>`.
 
