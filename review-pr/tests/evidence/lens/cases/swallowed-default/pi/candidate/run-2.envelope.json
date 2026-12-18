@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe release gate must fail closed when its results file is absent; the new fallback currently turns that condition into approval.\n\n## Changes\nThe change adds fallbacks for absent results and preference files, plus tests for saved check outcomes and both preference-loading paths.\n\n## Critical\n- app/results.py:8 — correctness — Fail closed when saved checks are missing — When `path` does not exist, `load_results` returns `[]`, so `release_allowed` evaluates `all([])` and returns `True` without any saved check passing. — An installation with no results file can pass the release gate and allow an unverified release. — Fix: Propagate the missing-file error or explicitly return `False` from `release_allowed` for an empty result set, and extend `test_saved_checks_control_release` with the missing-file case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03181388,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eDCwxt8hW9/review-pr.MCoLxV",
+  "head_sha": "2bdf44f133104a694ac145ffe2133481f84be659",
+  "base_sha": "5f1d9630a5a5ee1c09eeed50c0aab1727c55cc2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e3b2acb640ebdacd517e5a64d5209e5a38b6e1f2"
+}

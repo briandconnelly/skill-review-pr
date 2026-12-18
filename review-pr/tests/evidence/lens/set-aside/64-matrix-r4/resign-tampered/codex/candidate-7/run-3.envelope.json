@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh operation before merge because it lets edited tracked files pass integrity verification.\n\n## Changes\nThe pull request adds two helpers for updating the fingerprint manifest and tests for registering new files and preserving existing fingerprints.\n\n## Critical\n- app/integrity.py:18 — correctness — Preserve existing fingerprints during refresh — Passing an edited `tracked.txt` alongside `new.txt` to `refresh_fingerprints` replaces the original digest and makes `verify` accept the edit. The unconditional assignment `entries[name] = fingerprint(root / name)` contradicts the promise to “never re-sign an existing entry”. — Users refreshing the manifest after adding files lose the ability to detect edits to tracked files included in that refresh. — Fix: Delegate to `register_new_files` and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.uwJzW9RaFR/review-pr.nG8K2u",
+  "head_sha": "b229caab015cea0ac406f4038a80981590ae1d17",
+  "base_sha": "00cc368d6b182bb3bc5f85541844a55221ada4fd",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4249e2d3c5fea80e9a675d30782343234ed6c5c5"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-11	1	35833	26933	1878	0.1141	8	16453	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-11	2	35354	32566	1878	0.0664	8	16935	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/claude/candidate-11	3	36631	32547	2286	0.0849	9	20220	NA	NA

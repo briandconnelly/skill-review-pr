@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe empty-criteria regression should be fixed because it reports a requirement set with no evidence as proven.\n\n## Changes\nThe pull request rewrites requirement proof evaluation, adds a batch helper that requires reviewed entries, and introduces tests for both helpers.\n\n## Critical\n(none)\n\n## Important\n- app/proof.py:3 — correctness — Keep empty criteria unproven — With `criteria=[]`, `sum(...)` and `len(criteria)` are both zero, so this returns `True` instead of the previous `False`. — An empty requirement list now passes the proof check without any proven criteria. — Fix: Restore the non-empty guard and extend `test_requirement_with_evidence` with `[]`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.030968839999999997,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.t98kuISnTB/review-pr.5utADs",
+  "head_sha": "b882b5b6222351e461246a0ca4212638bf28a558",
+  "base_sha": "5422eeab2ae3089688f8602ed41448e414bfbe3a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "bdf39d037c22dad651d6a75e03b88a8190194af6"
+}

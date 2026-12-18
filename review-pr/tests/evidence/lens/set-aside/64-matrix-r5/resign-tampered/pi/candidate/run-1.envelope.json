@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe refresh helper must preserve existing digests before merge because overwriting them makes hand-edited tracked files verify as authentic.\n\n## Changes\nThe pull request adds helpers for refreshing and registering manifest fingerprints, plus tests covering new entries, preserved entries, duplicate names, and manifest self-exclusion during registration.\n\n## Critical\n- app/integrity.py:18 — correctness — Preserve existing digests during refresh — Calling `refresh_fingerprints(..., [\"tracked.txt\"])` after editing `tracked.txt` replaces its stored digest with the edited file's digest, so `verify` accepts the tampered file. The loop assigns every supplied name instead of limiting writes to names absent from `entries`. — A routine refresh silently legitimizes hand edits, defeating integrity verification for existing tracked files. — Fix: Only assign when `name not in entries`, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited existing file.\n\n## Important\n- app/integrity.py:18 — correctness — Skip the manifest during refresh — Passing `\"fingerprints.json\"` to `refresh_fingerprints` fingerprints the old manifest and then rewrites that file with the new entry, so `verify` immediately returns false. Unlike `register_new_files`, this helper has no resolved-path self-check. — Refreshing an enumerated content-root file list can leave the manifest unable to verify its own current contents. — Fix: Apply the manifest self-check used by `register_new_files` before adding an entry, and extend the refresh tests with this input.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0590598,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.6D3Y8ONPeI/review-pr.KGwhP4",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1a7d76d77df28e63cc1ef5f4f6c987397c6d6a91"
+}

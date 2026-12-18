@@ -1,0 +1,11 @@
+{
+  "collection_id": "2c54226a7aece3e3a53a9e5814c5491bad81a0e7",
+  "runner": "codex",
+  "case": "pr-body-policy",
+  "snapshot": "candidate-10",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

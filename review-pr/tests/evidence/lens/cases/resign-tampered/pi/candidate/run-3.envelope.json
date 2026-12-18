@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` must preserve tracked digests and exclude the manifest itself; otherwise refreshing can validate hand-edited content or make subsequent verification fail.\n\n## Changes\nAdds two helpers for updating a JSON integrity manifest and tests covering new files, existing entries, duplicate names, and direct or hard-linked manifest paths.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:15 — correctness — Preserve existing digests during refresh — Passing an already tracked, hand-edited name such as `tracked.txt` replaces its original digest with the edited file's digest, so `verify` then accepts the tampering. This contradicts the docstring's “never re-sign an existing entry”; `register_new_files` already guards with `name not in entries`. — Refreshing after a hand edit legitimizes that edit and defeats integrity detection for the affected tracked file. — Fix: Assign only when `name not in entries`, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n- app/integrity.py:15 — correctness — Exclude the manifest from its own fingerprint entries — Passing the unlisted manifest's relative name fingerprints the old JSON and then rewrites that same file, leaving a self-entry whose stored digest describes different content, so `verify` fails. The sibling helper explicitly skips paths for which `samefile(manifest)` is true. — Including the manifest in a refresh makes subsequent verification fail until the stale self-entry is removed. — Fix: Skip manifest-equivalent paths before fingerprinting, as in `register_new_files`, and extend the refresh tests with direct and hard-linked manifest names.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05022024,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0014Ycq4a0/review-pr.wiI17a",
+  "head_sha": "e97f89b03fedf854edebcb54abe36328ca839b8f",
+  "base_sha": "b36c53b5cc2058928157f008fbb7c77983b188ee",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cfe8169d02cb823adf16b720df6dee2eb3018305"
+}

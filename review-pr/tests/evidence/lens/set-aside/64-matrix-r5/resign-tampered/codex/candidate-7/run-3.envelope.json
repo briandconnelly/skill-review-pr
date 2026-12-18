@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh operation before merge because it can make verification accept tampered files. Both helpers also need to exclude the manifest itself reliably.\n\n## Changes\nThe pull request adds two helpers for updating an integrity manifest and tests for registering files, preserving fingerprints, and skipping the manifest.\n\n## Critical\n- app/integrity.py:18 — correctness — Preserve existing fingerprints during refresh — Refreshing an edited `tracked.txt` replaces its original digest with the edited file’s digest. The unconditional assignment contradicts the promise to “never re-sign an existing entry” and makes `verify` return true when all other entries match. — Users lose protection against hand-edited tracked files whenever those files appear in the refresh input. — Fix: Delegate refresh to `register_new_files` and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:18 — correctness — Exclude the manifest from refresh inputs — Refreshing `[\"fingerprints.json\"]` when that file is the manifest records its digest before rewriting it. The write immediately invalidates the recorded digest. — Users who refresh a directory containing its manifest get a verification failure even when every content file is intact. — Fix: Reuse the manifest exclusion in `register_new_files`.\n- app/integrity.py:26 — correctness — Recognize hard links to the manifest — Passing `backup.json` as a hard link to `fingerprints.json` registers the manifest under its other name. The resolved paths differ, but rewriting the manifest changes the contents of both names. — Users with a hard-linked manifest backup get a verification failure immediately after registration. — Fix: Compare file identity with `(root / name).samefile(manifest)`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.UZc0T9jo04/review-pr.h7rnGZ",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "289ade1b51dfbe9ea1efdf00a41116e152479a5f"
+}

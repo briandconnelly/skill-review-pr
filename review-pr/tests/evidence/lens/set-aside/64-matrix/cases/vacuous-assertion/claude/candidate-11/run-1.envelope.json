@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne test needs fixing: `test_rejects_legacy_header` cannot catch a regression in the header check. Its input has no `END` line and keeps the `REPORT v1` header, so the test passes for the wrong reason. The production change is covered by `test_rejects_unsupported_header_with_complete_report`.\n\n## Changes\nThe pull request changes `parse_report` so it accepts only the exact header `REPORT v1` instead of any line starting with `REPORT `. It also adds two tests for rejected headers.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:10 — tests — Make test_rejects_legacy_header use a v0 header with END — `\"v0\".join(\"REPORT v1\\nversion=v1\".rsplit(\"v1\", 1))` produces `\"REPORT v1\\nversion=v0\"`. That input keeps the `REPORT v1` header and has no `END` line, so `app/report.py:3` returns `None` before the header check at `app/report.py:5` runs. The test also passes on the old `startswith(\"REPORT \")` code, which contradicts the comment at line 9, \"changing the fixture's version to v0\". — This test cannot detect a regression in the version check, so it gives a false sense of coverage. — Fix: Build the input as `\"REPORT v0\\nvalue=ok\\nEND\"`, or remove this test because `test_rejects_unsupported_header_with_complete_report` already covers that case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16453,
+    "cost_usd": 0.11412259999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dksMUek6yl/review-pr.h5uOxK",
+  "head_sha": "851e6f4c57e0ae8c79dc31b64640efdbbc8ca115",
+  "base_sha": "154339c00c4114ef6ce6ce9dbb556305acc5d124",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "14fe2bdcce89323435a1661f15a63a26fd672083"
+}

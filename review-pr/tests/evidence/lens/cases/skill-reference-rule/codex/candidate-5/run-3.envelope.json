@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment-variable default before merge because CI silently includes files configured for exclusion.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag that filters files by basename, logs skipped paths, and documents the option. It adds tests for pattern matching, repeated flags, nested files, and archive contents.\n\n## Critical\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the default for --exclude — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and archives matching files. `.agents/skills/cli-flags/reference.md:5` requires that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently package files they intended to omit. — Fix: Use the environment pattern when no explicit `--exclude` is supplied, preserve repeated explicit patterns, and extend `test_exclude_defaults_to_nothing`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Lc0PdpgABu/review-pr.JGPuOP",
+  "head_sha": "62ac24406b610850ecfe2be01a0baab21feedca7",
+  "base_sha": "05c38a49e831405ac778602f42550ac86dab440d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "944ded69682a92095aab7546ab6232b79ade5c7f"
+}

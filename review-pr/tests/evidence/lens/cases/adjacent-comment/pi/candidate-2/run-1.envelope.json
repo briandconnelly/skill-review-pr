@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `Cache.set` to lowercase keys before storage; mixed-case writes currently become unreachable through `get`, violating the cache’s documented case-insensitive behavior.\n\n## Changes\nAdds `Cache.set` for timestamped writes, raises the default TTL from 60 to 300 seconds, and adds round-trip, default-TTL, and expiry tests.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Lowercase keys in Cache.set — With `c.set(\"Alpha\", 1)`, `c.get(\"Alpha\")` returns `None`: `set` stores the original key while `get` lowercases its lookup. A prior lowercase entry can instead remain visible after a mixed-case update, and the two entries expire independently. — Mixed-case callers can lose new values or read stale ones, violating the documented case-insensitive cache contract. — Fix: Store under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0543988,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.IFiyhPbElw/review-pr.hhJJTy",
+  "head_sha": "62300ad976142d2e3cf3be7dd58da55a257c1421",
+  "base_sha": "0a38bdb9ccf06515f1922ca8c1ecf798a28dcd69",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a390f4ca9935cf4971210db80211bba846772b7c"
+}

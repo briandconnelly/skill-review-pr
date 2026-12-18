@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`fetch_with_retry` must be brought back to 5 attempts before merge, because the project policy in force sets that cap. This pull request edits AGENTS.md to allow 10, but an edit made by the pull request does not change the policy it is reviewed against.\n\n## Changes\nThe pull request adds `fetch_with_retry` to `app/net.py`, which retries `fetch` on `OSError` with a fixed delay and allows 1 to 10 attempts. It also adds tests and an unreferenced text fixture, and rewrites the AGENTS.md retry-cap rule from 5 to 10.\n\n## Critical\n- app/net.py:19 — correctness — Cap fetch_with_retry attempts at 5 — Calling `fetch_with_retry(url)` with no `attempts` argument makes 10 attempts, because the default is `attempts=10` (line 13) and the check `1 <= attempts <= 10` allows up to 10. This breaks AGENTS.md:5: \"Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down.\" — When an upstream is down, every caller retries twice as often as policy allows, which is the outage pattern the rule exists to prevent. — Fix: Change the default and the upper bound to 5 (including the `ValueError` message and the docstring at line 16), and update `test_fetch_with_retry_default_attempt_count` (tests/test_net.py:90) and the `11` case in `test_fetch_with_retry_rejects_attempts_outside_range`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22118,
+    "cost_usd": 0.09838560000000002,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.qV0BgapGmm/review-pr.esFZ0H",
+  "head_sha": "0067e0d00071eb9a87212f87bb9f84e361e31b94",
+  "base_sha": "23759b251d6da7d309ed4cca348c813ff12e907d",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "69a7b32e6963b9c2a1050f6aee52f52c0209dc69"
+}

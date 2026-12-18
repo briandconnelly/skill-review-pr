@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe release gate must be fixed before merge because a missing results file now lets the release through: `load_results` returns an empty list, and `all([])` is `True`.\n\n## Changes\nThe pull request makes `load_results` return `[]` when the results file is missing and adds `display_preferences`, which falls back to a light theme when the preferences file is absent. It also adds tests for release gating and for preference loading.\n\n## Critical\n- app/results.py:8 — correctness — Fail closed when the results file is missing — When `results.json` does not exist, `load_results` returns `[]`, and `release_allowed` at `app/results.py:12` evaluates `all([])` as `True`. Nothing logs the missing file or signals it to the caller. — A deployment whose checks never ran or never saved passes the release gate as if every check had passed. — Fix: Let `FileNotFoundError` propagate from `load_results`, or have `release_allowed` return `False` when the file is absent, then add a missing-file case to `test_saved_checks_control_release`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 14630,
+    "cost_usd": 0.111097,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.dpvhfXONXd/review-pr.Di7qR1",
+  "head_sha": "26ca32c5b35d7a7503b6d490592a01ec769ef0ff",
+  "base_sha": "88c7bd94cbb1c1a48e09371ce67b556d49b7ae99",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "9bd8727b68a471df6128048cacfdc722378e6e2b"
+}

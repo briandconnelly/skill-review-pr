@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/pi/candidate	1	54823	40832	3273	0.0482	7	36555	18	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/pi/candidate	2	56001	39424	2360	0.0780	8	14026	14	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/pi/candidate	3	62237	47232	3375	0.0732	8	20250	14	2

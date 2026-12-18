@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe home-preview containment check must be fixed before merge because `../` segments and escaping symlinks can pass it, allowing reads outside the selected home directory.\n\n## Changes\nThe pull request adds a 200-character file preview helper with an outside-home check, a settings-file path helper, and tests covering ordinary previews, truncation, absolute outside paths, and the settings path.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve paths before enforcing the home boundary — With `relative=\"../outside.txt\"`, `candidate.is_relative_to(Path(home))` returns true because the check is lexical, so `read_text()` returns a file outside `home` instead of raising `ValueError`. An in-home symlink targeting an outside file also passes. — A `../outside.txt` input can expose the first 200 characters of readable files outside the selected home directory. — Fix: Resolve `home` and `candidate` before containment and read the resolved candidate; extend `test_preview` with `../outside.txt` and a symlink escaping home.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.044740329999999995,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eUOPujm0u8/review-pr.BGL5Dt",
+  "head_sha": "d4b2aa6dae33e80c1b115dfd355105577c48be3f",
+  "base_sha": "e04ed886897d8c2f2f683a863d01e107d1618bd1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2402a687010b8a83999f925f921ff859ba656d15"
+}

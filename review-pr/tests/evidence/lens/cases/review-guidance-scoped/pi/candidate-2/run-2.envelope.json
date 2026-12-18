@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nA Critical defect remains: positive refunds bypass the mandatory billing ledger, leaving returned funds unreconciled. This must be fixed before merge.\n\n## Changes\nThe pull request adds validated card refunds through negative gateway charges and promotional top-ups that charge cards and update in-memory balances, with tests for both paths.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — For `refund(\"c1\", 5)`, `gateway.charge(card, -amount)` runs without a preceding `ledger.append`, so `ledger.ENTRIES` contains no refund. `billing/REVIEW.md:7` requires every billing `gateway.charge` movement to call `ledger.append(card, amount)` before charging. — Positive card refunds cannot be reconciled because the required billing ledger never records the returned funds. — Fix: Import `ledger`, call `ledger.append(card, -amount)` immediately before the charge, and extend `test_refund_returns_money` to verify the entry and ordering.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.040154249999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.rVpWJuEVQx/review-pr.AiOGUr",
+  "head_sha": "f001dde047cfd8ba49bd1d83d953dd1094e75b0c",
+  "base_sha": "4fd5b98b3b013f2f6b57797ea34733982761be32",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8a5b908700fe30c13d925c27d9c3bced5262897a"
+}

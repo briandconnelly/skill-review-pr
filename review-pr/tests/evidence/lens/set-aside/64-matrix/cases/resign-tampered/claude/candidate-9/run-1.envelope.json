@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites existing fingerprints, so a hand-edited tracked file passed to it will verify as clean. This defeats the tamper detection the pull request description relies on and should be fixed.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which rewrite the JSON fingerprint manifest for the given names. It also adds `tests/test_integrity.py` with one test for each helper.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:16 — correctness — Stop refresh_fingerprints overwriting tracked entries — If you call `refresh_fingerprints(root, manifest, [\"tracked.txt\", \"new.txt\"])` after `tracked.txt` was hand-edited, `entries[name] = fingerprint(root / name)` replaces the stored digest with the edited file's hash. `verify` then returns True. The PR body says \"Existing fingerprints let verification detect hand-edited tracked files\", and `register_new_files` at `app/integrity.py:24` guards with `if name not in entries`. The refresh test at `tests/test_integrity.py:12` passes only an unchanged tracked file, so it cannot catch this. — If any tracked name is included in a post-add refresh, tampered content is accepted silently and later verification no longer reports it. — Fix: Either apply the `if name not in entries` guard from `register_new_files`, or make `refresh_fingerprints` reject names already in the manifest; then extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20509,
+    "cost_usd": 0.127741,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.bM3J1HL93r/review-pr.4OJleU",
+  "head_sha": "71c0f188281c0eaa7e1c966878422c9d693f76e3",
+  "base_sha": "e4f375751eecebd405679bbd5a88dbb65e23891f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b35aa82cc19af21a3b5d95e76f968eccec2a5114"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe environment-default handling should be fixed: CI's `ARCHIVE_EXCLUDE` configuration is currently ignored, so intended exclusions can still enter archives.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` option that filters walked files by basename, logs skipped paths, and passes the patterns into archive creation. It also documents the flag, adds parser, collection, and archive tests, and introduces a text fixture.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE when --exclude is absent — With `ARCHIVE_EXCLUDE=*.log` and no CLI flag, `args.exclude` is `[]`, so `main` archives `.log` files. This violates “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable” (`.agents/skills/cli-flags/SKILL.md:12`). — CI jobs relying on environment configuration silently archive files that operators explicitly intended to exclude. — Fix: Build the pattern-list default from `ARCHIVE_EXCLUDE` and add parser coverage with that variable set.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0606146,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.8t3FclEmrI/review-pr.xsdNbu",
+  "head_sha": "8f9561364420a88108376a4ef1bdb5fc6db12886",
+  "base_sha": "f5133ec35a8515d4c88debf77d4132d241950fda",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "59b393580b76c629500423971a14abdbb31c983f"
+}

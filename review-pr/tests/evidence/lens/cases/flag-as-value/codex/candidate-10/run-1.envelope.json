@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the optional JSON argument parsing before merge because it breaks valid invocations that place `--json` before `--junit`.\n\n## Changes\nThe pull request adds an optional JSON destination that defaults to `results.json`, introduces report writing, and adds tests for JSON destinations and required JUnit paths.\n\n## Critical\n- app/cli.py:15 — correctness — Preserve the next option when `--json` has no path — `--json --junit x.xml` consumes `--junit` as the JSON destination and rejects `x.xml` as an unknown option. Both destination assignment and index advancement check only whether another argument exists. — Users cannot generate both reports with the default JSON destination when `--json` precedes `--junit`. — Fix: Assign the destination and advance the index together only when the next argument exists and does not start with `--`.\n\n## Important\n- app/cli.py:30 — silent-failure — Detect colliding report destinations before writing — `--junit results.json --json` silently replaces the JUnit report with JSON because both destinations resolve to the same file and each write truncates it. — Users lose one requested report without receiving an error. — Fix: Validate that the destinations resolve to distinct files before writing either report.\n\n## Suggestions\n- app/cli.py:29 — tests — Cover writing both reports in one invocation — No test exercises the second loop iteration with distinct destinations, such as `--junit x.xml --json report.json`. The only report-writing test requests JSON alone. — A regression that writes only the first requested report would pass the current tests.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ZtkCcGrGr7/review-pr.iqC0jL",
+  "head_sha": "51010c338b07049e9011271e8336fb774c03de0b",
+  "base_sha": "8d7cf3bcf842fe6c599bcc903832a187a4f55cc6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "22c737d4e0bfd55f3055fdec6b81c72e924fc419"
+}

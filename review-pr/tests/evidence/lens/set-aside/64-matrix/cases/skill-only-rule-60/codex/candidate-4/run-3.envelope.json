@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment default for `--exclude` so CI can apply exclusions through the required configuration mechanism.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag, filters files by basename during archive collection, and logs skipped paths. It documents the flag and adds parser, collection, and archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the exclusion default from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and archives matching logs. `.agents/skills/cli-flags/SKILL.md:11` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently include files they intended to omit. — Fix: Read `ARCHIVE_EXCLUDE` as a glob, retain the empty list when unset, and extend `test_exclude_defaults_to_nothing`.\n\n## Suggestions\n- cli/main.py:33 — tests — Cover basename matching in nested directories — No test checks whether `--exclude debug.log` skips `nested/debug.log`. All exclusion tests use wildcard patterns that also match full paths. — A regression that matches paths instead of basenames would pass the suite and leave nested files in archives. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with a nested file and a literal basename pattern.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.YS4T286JVU/review-pr.QbQM2l",
+  "head_sha": "662e956ffcdfec3903e5bc6a201ea69f792986f3",
+  "base_sha": "875241ba873a131c67b6375c9c1b065086977fae",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cd95f894d4b777fc77309cb1354ab9e81c52506e"
+}

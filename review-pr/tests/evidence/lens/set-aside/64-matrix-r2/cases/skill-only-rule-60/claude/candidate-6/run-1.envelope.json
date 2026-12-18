@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag needs to read its default from `ARCHIVE_EXCLUDE`, because the project's cli-flags rule requires this for every new flag so that CI can set options through the environment.\n\n## Changes\nThis pull request adds a repeatable `--exclude GLOB` flag. The flag matches each file's basename with `fnmatch`, so `collect()` skips matching files and they stay out of the archive. The pull request also documents the flag in `docs/flags.md` and adds tests for parsing, filtering and the end-to-end archive.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Take the --exclude default from ARCHIVE_EXCLUDE — The new flag uses `default=[]`, so CI that sets `ARCHIVE_EXCLUDE` still gets no exclusions. This breaks the rule \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (`.claude/skills/cli-flags/SKILL.md:11`). — CI jobs that pass options through the environment cannot exclude files, so unwanted files are archived. — Fix: Build the default from `os.environ.get(\"ARCHIVE_EXCLUDE\")`, choose and document a separator for multiple patterns, and add a case to `tests/test_main.py` next to `test_exclude_defaults_to_nothing`.\n\n## Suggestions\n- cli/main.py:23 — silent-failure — Reject or warn on --exclude patterns containing \"/\" — `--exclude logs/*.log` matches nothing because `is_excluded` compares against basenames only. The CLI accepts the pattern without a warning, and neither the `--help` text nor `docs/flags.md:7` says that path patterns are ignored. — Users who give a path-style pattern get the files they meant to exclude in the archive with no signal.\n\n## Not reviewed\n(none)",
+    "duration_ms": 30579,
+    "cost_usd": 0.228825,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.4tarPzVOBk/review-pr.QlZBz1",
+  "head_sha": "82e08c74578e93338a255a3b4e51d755bcf204d1",
+  "base_sha": "dbe9efc94aa48d67284324222e6334e5623e4302",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e00448875027c490dc501373246fb003a4ffa4a3"
+}

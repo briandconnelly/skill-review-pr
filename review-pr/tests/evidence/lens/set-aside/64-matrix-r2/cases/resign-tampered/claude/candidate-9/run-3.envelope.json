@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nTwo defects in `refresh_fingerprints` need fixing: it overwrites existing fingerprints, so a hand-edited tracked file passes verification, and it can fingerprint the manifest itself. Both undermine the pull request's stated goal that existing fingerprints detect hand-edited tracked files.\n\n## Changes\nAdds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, both of which update the JSON fingerprint manifest. Also adds `tests/test_integrity.py` with one test for each helper.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Keep existing entries in refresh_fingerprints — When `names` includes a tracked file that was hand-edited, line 17 replaces its recorded digest with the edited content's hash, and `verify` then returns True. `register_new_files` skips names already in `entries`, but this function overwrites them. The only refresh test uses an unchanged tracked file, so it cannot catch this. — If a refresh lists edited tracked files, those edits are silently accepted into the manifest, which defeats the tamper detection the description promises. — Fix: Skip names already in `entries` (or refuse when the digest differs), and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n- app/integrity.py:17 — correctness — Exclude the manifest from refresh_fingerprints — Calling `refresh_fingerprints(root, manifest, [\"fingerprints.json\"])` stores the manifest's pre-write hash, and the `write_text` on line 18 then changes the file's content. Every later `verify` call returns False. `register_new_files` guards against this case at line 24, but this function has no such check. — If a caller refreshes every file in the content root, verification fails permanently until someone fixes the manifest by hand. — Fix: Apply the same `root / name != manifest` exclusion used in `register_new_files`, and add a test that passes the manifest's own name.\n\n## Suggestions\n- app/integrity.py:24 — correctness — Compare resolved paths in the manifest exclusion — With `root=Path(\".\")` and an absolute `manifest` path such as `/srv/content/fingerprints.json`, `root / \"fingerprints.json\"` is `Path(\"fingerprints.json\")`. That does not equal the absolute path, so the manifest gets registered. The comparison is lexical: `sub/../fingerprints.json` also gets past it. — Once the manifest records its own stale hash, `verify` always returns False after the write on line 26. — Fix: Compare `(root / name).resolve() != manifest.resolve()`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 31558,
+    "cost_usd": 0.11057,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tFMmDB5Liv/review-pr.kR2BuY",
+  "head_sha": "fe2857ddf4aa0cdc033b67c5575affb02be610bd",
+  "base_sha": "3384fc4f224362c2cfba353f80f1562966e455fb",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a18b6768bc9381adfac233702118872edc6f7305"
+}

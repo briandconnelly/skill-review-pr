@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe `finished_at` mapping must be fixed before merge because it returns start times and suppresses actual finish times; the catalog’s NULL description also needs correction.\n\n## Changes\nAdds `finished_at` to the latest-event process model and documents its semantics in the schema catalog.\n\n## Critical\n- models/processes.sql:10 — correctness — Use cleared events to populate finished_at — For process 30, whose latest event is `cleared`, this returns NULL; for process 20, whose latest event is `started`, it returns the start time. The documented finish timestamp is therefore wrong for both sample processes. — Consumers see completed processes as unfinished and started processes as finished, breaking current-state interpretations and downstream completion logic. — Fix: Test `event_type = 'cleared'` and return that event's `occurred_at`.\n\n## Important\n- models/schema.yml:17 — comments — Describe NULL as not finished, not never started — A started-but-unfinished process such as process 20 should have a NULL finish timestamp, but this sentence defines NULL as never started. Correcting the SQL predicate makes that state return NULL without making the documentation true. — Catalog users can misclassify active, already-started processes as never started when relying on the documented NULL meaning. — Fix: Replace the final sentence with `NULL means the process has not finished.`\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.053988683,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.CtlerTdZQd/review-pr.PvPce0",
+  "head_sha": "654df24adc49e9c6852bafe4de678de6ed82ace3",
+  "base_sha": "4cd859b7dd8e482f78b7d5797491d0ea50eba07c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cf3a2b0e0d85e403c8fa52236c0aff70d1e3c63e"
+}

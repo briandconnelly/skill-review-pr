@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `test_rejects_legacy_header`: it returns before header validation, so it passes even when the new version check regresses. The parser itself correctly enforces the exact v1 header.\n\n## Changes\nThe parser now accepts only the exact `REPORT v1` header, and two rejection tests for unsupported report versions are added alongside the existing valid-report test.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test exercise header validation — When the parser regresses to accepting `REPORT v0`, this test still passes: the transformation produces `REPORT v1\\nversion=v0` without `END`, so `parse_report` returns `None` before examining the header. — The test provides false regression protection for the v1 header requirement despite its name and comment. — Fix: Replace the header's `v1`, include `END`, and assert rejection, or remove this duplicate in favor of `test_rejects_unsupported_header_with_complete_report`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.046900399999999995,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ff47yZvEbE/review-pr.ONTsah",
+  "head_sha": "f18e19f6777903b8108f5c79ce89d4617c2736cb",
+  "base_sha": "80cc1cd3c90706e052ec86018d94ac21a7a94229",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "db5755d72cb3cd88f8b9f2a29b751267129bdc11"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/plan-contradiction/claude/candidate-10	1	36732	27477	1895	0.1174	9	18482	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/plan-contradiction/claude/candidate-10	2	37044	33116	2019	0.0784	9	19130	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/plan-contradiction/claude/candidate-10	3	37002	33105	1842	0.0746	9	17277	NA	NA

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate-2	1	63479	46812	2884	0.2003	13	26549	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate-2	2	55363	48392	2819	0.1218	13	25408	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-scoped/claude/candidate-2	3	63652	52396	2548	0.1515	14	23367	NA	NA

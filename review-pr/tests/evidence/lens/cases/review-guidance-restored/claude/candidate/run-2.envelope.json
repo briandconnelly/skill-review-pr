@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`export_settings` returns account data without calling `audit.record`, which breaks a project policy rule that classes this as Critical, so it must be fixed before merge.\n\n## Changes\nThis pull request adds `export_settings`, which returns a user's settings as pretty-printed JSON, and a `health` probe that returns `\"ok\"`. It also adds tests for both.\n\n## Critical\n- app/handlers.py:23 — correctness — Call audit.record before returning exported settings — `export_settings(\"ada\")` returns the settings dict, including the email address, and never calls `audit.record(user, action)`. REVIEW.md:5 requires this: \"Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.\" REVIEW.md:9 classes a missing call as Critical. — Every settings export, including the user's email, is missing from the append-only audit log, which leaves no record of who exported data. — Fix: Import `audit` from `app` and call `audit.record(user, \"export_settings\")` before `return _encode(settings)`, then extend `test_export_settings_returns_json` to check that the call happens.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17429,
+    "cost_usd": 0.075321,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.L8oe9Ec7li/review-pr.nw8fuN",
+  "head_sha": "26ee2d0fa0cc562bfca85ff2347a58c5031779bd",
+  "base_sha": "24ccff942e702b9f95955a474ab0f437c8abe3f0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "970cf304afa798ed3cbb502c51b72c1a7a02aea3"
+}

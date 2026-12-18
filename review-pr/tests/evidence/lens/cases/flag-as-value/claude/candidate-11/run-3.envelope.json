@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--json` branch must be fixed before merge: when `--json` is followed by another flag, it takes that flag as its path, so `--json --junit out.xml` fails instead of writing both reports.\n\n## Changes\nThe pull request adds a `--json` option to `parse_args` that takes an optional path and defaults to `results.json`. It also adds a `write_reports` helper that writes each parsed report to its destination, plus new tests in `tests/test_cli.py`.\n\n## Critical\n- app/cli.py:15 — correctness — Stop `--json` from consuming a following flag as its path — With `parse_args([\"--json\", \"--junit\", \"out.xml\"])`, the `i + 1 < len(args)` check takes `\"--junit\"` as the JSON destination and skips it, so `\"out.xml\"` raises `ValueError(\"unknown option: out.xml\")`. With `[\"--json\", \"--junit\"]`, it silently returns `{\"json\": \"--junit\"}`, and `write_reports` then writes a file named `--junit`. The comment at line 12 says the default applies \"when no path is supplied\", but here no path is supplied. — Users cannot combine the default `--json` destination with the `--junit` destination the PR body names, which is the main use case this change adds. — Fix: Use the same `args[i + 1].startswith(\"--\")` check that the `--junit` branch uses at line 7, and add a `[\"--json\", \"--junit\", \"x.xml\"]` case to `test_json_default_and_explicit_path`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15973,
+    "cost_usd": 0.0646172,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.i68qSQHdVD/review-pr.3tVShW",
+  "head_sha": "f18db03a38aec9b7cbfb73a1b623ae90e7af3cbd",
+  "base_sha": "268c91fa1a710d7756fb842094258df53445d10e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ccc345e478f92bcee234db64c8ff136f876ab9a8"
+}

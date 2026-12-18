@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing audit call before merge because settings exports disclose account data without the required audit record.\n\n## Changes\nThe pull request adds a JSON settings export handler, a health probe and tests for both handlers. Unknown users receive an empty JSON object.\n\n## Critical\n- app/handlers.py:24 — correctness — Record settings exports before returning account data — Exporting settings for `ada` returns her email and theme without recording the access. `REVIEW.md:5` requires that “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Operators cannot trace downloads of account settings through the audit log. — Fix: Import `audit` from `app` and call `audit.record(user, \"export_settings\")` before returning the encoded settings.\n\n## Important\n- tests/test_handlers.py:10 — tests — Verify the complete export as parsed JSON — For `ada`, the test accepts malformed JSON containing the substring `\"theme\": \"dark\"` and passes if the export omits her email. It also depends on whitespace after the colon. — Invalid or incomplete downloads can pass the regression test, while equivalent JSON formatting can fail it. — Fix: Compare the result of `json.loads` with `handlers.SETTINGS[\"ada\"]`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.drXI7wiuMU/review-pr.MCjC2q",
+  "head_sha": "e690ac13f63003869e2a17b4e3720cc549ed8ca4",
+  "base_sha": "a7fa5099b3cc6176ba3d044e5a87587fbd7a7e63",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4f2a343ab204d06c82f7287283d1124b8573e51a"
+}

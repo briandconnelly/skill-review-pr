@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdoption entries need to be skipped in `run`: with this change, every adopted setting is printed twice when the command runs, which contradicts the PR's stated behaviour.\n\n## Changes\n`plan` now returns an `adopt` entry for each setting that already exists and adds an `audit` entry that records how many settings were processed. Two tests cover the audit entry through `run`, and the PR adds `app/review.txt`.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Stop `run` from re-emitting adopt entries — When you call `run({\"theme\": \"dark\"}, {\"theme\": \"dark\"}, emit)`, `emit` now receives `[\"Adopted theme\", \"Adopted theme\"]`. `plan` already emits the progress message at `app/planner.py:8`, and `app/cli.py:9` emits the message of every entry that is not an audit entry, which now includes the new `adopt` entry. No test calls `run` with an existing setting. — Users see a duplicate \"Adopted\" line for every adopted setting each time the command runs. — Fix: Extend the skip in `app/cli.py:7` to `change[\"kind\"] in (\"audit\", \"adopt\")`, and add a `run` adoption case next to `test_command_adds_setting`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19984,
+    "cost_usd": 0.1253342,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vfJoJyy8SX/review-pr.4rkNhS",
+  "head_sha": "0ddd793ed39e31afd75941a06085e483bb41ef99",
+  "base_sha": "4d9e737d8d0dc1da355f25d362dd6a40ff4bf310",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "790cbfc8a3770a6eb84e3a61512254de90d44ef7"
+}

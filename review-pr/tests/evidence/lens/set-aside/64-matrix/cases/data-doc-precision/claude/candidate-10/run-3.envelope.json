@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `finished_at` column must be fixed before merge: it takes its value from `started` events, so processes that are still running show up as finished. Its documented NULL meaning is also wrong.\n\n## Changes\nThe pull request adds a `finished_at` column to the `processes` current-state model, documents it in `models/schema.yml`, and adds a one-line `review.txt` file.\n\n## Critical\n- models/processes.sql:10 — correctness — Derive finished_at from a finish event, not 'started' — For process 20 in `sources/process_events.sql:9`, whose latest event is `started`, `case when event_type = 'started' then occurred_at end` sets `finished_at` to the start time `2026-01-01T00:01:00Z`. The `event_type` check constraint has no finish event at all (`'created', 'started', 'cleared'`), so no value in this column is ever a finish time. — Consumers will read running processes as finished at their start time, and processes that actually ended will never show a finish time. — Fix: Add a finish event type to the source, or rename the column to `started_at` and update its description to match.\n\n## Important\n- models/schema.yml:17 — comments — Correct the NULL meaning of finished_at — For process 30 (`started` then `cleared`, `sources/process_events.sql:10-11`), `finished_at` is NULL even though \"NULL means the process has never been started\" says it should have a value. The CASE in `models/processes.sql:10` returns NULL whenever the latest event is not `started`. — Consumers who filter on `finished_at is null` to find never-started processes will wrongly include started-then-cleared processes.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22333,
+    "cost_usd": 0.087852,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.beZrkXZ6MN/review-pr.wPeFSE",
+  "head_sha": "cbd658e7c5f3209fc9bad95122f5afb42fc61867",
+  "base_sha": "befd65865264e2649e666e5582ff069563291073",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8418ee92aae5dd760967f90b4db1c714fc37c23a"
+}

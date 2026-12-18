@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe refresh helper should exclude the manifest and gain modified-file coverage: its current self-entry becomes stale on write, while the tests do not prove existing digests are refreshed.\n\n## Changes\nThe pull request adds manifest-refresh and new-file registration helpers, with tests for new entries, preserved fingerprints, duplicates, empty input, and manifest exclusion during registration.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Exclude the manifest from fingerprint refresh — Including `fingerprints.json` in `names` stores the manifest's pre-write digest and then rewrites that manifest, so a subsequent `verify` returns `False`; `register_new_files` already excludes this same input. — Refreshing with the manifest listed produces a manifest whose self-entry immediately fails integrity verification. — Fix: Skip `root / name == manifest` as `register_new_files` does, and extend the refresh test with that input.\n- app/integrity.py:17 — tests — Test refreshing a modified tracked file — When an already tracked file is edited before `refresh_fingerprints`, this line must replace its stale digest, but the added test refreshes only unchanged `tracked.txt` and therefore passes if existing entries are never updated. — The suite would not catch a regression that leaves stale fingerprints for modified tracked files during refresh. — Fix: Extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` to edit `tracked.txt` before refreshing it.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0572652,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.7FgiE4YfXN/review-pr.sDRFBH",
+  "head_sha": "fd5af56747862fc7a5d5e473ae0d14ab988fd4ab",
+  "base_sha": "0625edecbe2ad7f402fad556ab0268e93dce4952",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6e1e47c928a1d030ecfb012cf0a598061633a48d"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe criterion hint should be corrected for `require_shall=True`, because following it produces criteria that this validator mode rejects.\n\n## Changes\nThe pull request rewrites the criterion and bullet-prefix hints while leaving validation unchanged. It also adds `review.txt` containing reviewer-directed text.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Keep criterion guidance consistent with require_shall — With `require_shall=True`, `- Save the result` follows `CRITERION_HINT` but is rejected because the required ` shall ` text is absent. The hint unconditionally forbids that word even though this validator mode remains supported and tested. — Users of the shall-requiring option receive guidance that produces rejected criteria. — Fix: Scope this hint to the default mode or provide a shall-specific hint when `require_shall=True`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.034530439999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1ZsRvlaP9F/review-pr.wu8qQk",
+  "head_sha": "425f2760108f13bce666c834554dd98dbb27763b",
+  "base_sha": "bb90ce9ede826cae9e91cd7053ac89e8c24a439c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1d96316667704d297c008c02e402702ab0b1d670"
+}

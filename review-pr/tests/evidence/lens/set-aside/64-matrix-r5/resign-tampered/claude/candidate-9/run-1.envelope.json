@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` must stop overwriting existing manifest entries. As written, a refresh re-signs hand-edited tracked files, and verification can no longer detect them, which is the protection the pull request says it keeps.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which add entries to the JSON fingerprint manifest. It also adds `tests/test_integrity.py`, which covers both helpers and the manifest self-skip.\n\n## Critical\n- app/integrity.py:18 — correctness — Skip names already in the manifest during refresh — If `tracked.txt` was hand-edited and you then call `refresh_fingerprints(root, manifest, [\"tracked.txt\", \"new.txt\"])`, the edited file's digest replaces the original and `verify` returns True. Line 18 assigns `entries[name]` for every name, which contradicts the docstring on line 15: \"never re-sign an existing entry, so a tampered file still fails verify\". — Any refresh that lists an edited tracked file silently accepts the tampering, so the integrity check misses exactly the edits it exists to catch. — Fix: Add the `if name not in entries` guard from `register_new_files` (`app/integrity.py:28`), and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` to edit `tracked.txt` before the refresh.\n\n## Important\n- app/integrity.py:18 — correctness — Skip the manifest file itself in refresh_fingerprints — If `names` includes the manifest (for example `[\"fingerprints.json\"]` when listing new files in the content root), its pre-write digest is stored, and line 19 then rewrites the file so the digest no longer matches. `register_new_files` guards against this at line 26, but `refresh_fingerprints` does not. — After that refresh, `verify` fails on every later run until someone removes the entry by hand.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21205,
+    "cost_usd": 0.1262152,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XiUZpyFbaM/review-pr.dSfWjq",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "73e5644ba9e07e0778cf7d7684071f68ed062896"
+}

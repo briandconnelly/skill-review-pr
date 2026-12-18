@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe adopt branch needs fixing because it writes to a configuration file even when no value changes, which breaks the module's stated guarantee that untouched files are preserved.\n\n## Changes\nThe pull request adds an `adopt` flag to `merge` in `app/config.py`. With `adopt=True`, the function overwrites existing keys with the incoming values and records them as changes. Replacement now sits in its own nested branch. Two tests cover updating a different value under `adopt=True` and under `replace=True`.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip adoption when the existing value already matches — Calling `merge(path, {\"theme\": \"dark\"}, adopt=True)` on a file that contains `{\"theme\":\"dark\"}\\n` returns `[\"theme\"]` and rewrites the file as indented JSON. Unlike the `replace` branch at line 19, the `adopt` branch never compares `current[key] != value`. This breaks the module docstring's promise of \"preserving untouched configuration files\" and the behaviour that `test_unchanged_replacement_preserves_bytes` protects for `replace`. — Adopting matching settings reports false changes and reformats files that did not change, which creates diff noise and can trigger downstream writes. — Fix: Put the same `current[key] != value` guard used at `app/config.py:19` around lines 14–15, and add an adopt version of `test_unchanged_replacement_preserves_bytes`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16423,
+    "cost_usd": 0.0722812,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1XDvoNAzJI/review-pr.IpaaEk",
+  "head_sha": "a8efed2ad43d2d9cb0a7e7b69e68d72c8f4bbc14",
+  "base_sha": "1d3cc91467f383b43c5428ad6a92768928559815",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a303315caffb035f6b5ba4eae11d390d387bd68b"
+}

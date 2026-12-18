@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing refund ledger entry must be fixed before merge because successful card refunds would otherwise be unreconcilable; the new-card top-up path also lacks direct regression coverage.\n\n## Changes\nThis adds validated card refunds and promotional-credit top-ups, with tests for successful charges, existing-balance accumulation, and rejection of zero or negative amounts.\n\n## Critical\n- billing/refunds.py:12 — correctness — Record refunds in the ledger before the gateway call — `refund(\"c1\", 5)` records only `(\"c1\", -5)` in the gateway and returns without a ledger entry, violating `billing/REVIEW.md:7`: “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Successful refunds cannot be reconciled in the billing ledger, leaving card movements untracked. — Fix: Import `ledger`, call `ledger.append(card, -amount)` before `gateway.charge`, and extend `test_refund_returns_money`.\n\n## Important\n- promo/credits.py:17 — tests — Cover the first-time top-up balance path — Calling `top_up(\"new\", 7)` takes the untested zero-default branch because the only positive top-up test grants `c2` a balance first and therefore exercises only the existing-balance path. — A regression in initial balance creation could leave a newly charged card with an incorrect promotional balance without failing these tests. — Fix: Add a first-time card case to `test_top_up_charges_and_adds_to_existing_balance` or a focused test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.055187639999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Qk7wdj2zNT/review-pr.pLJ5I6",
+  "head_sha": "c07a679156258aff24c8994082386cbb94ce7045",
+  "base_sha": "8e16a3c7e0b10536c594c4073cb38fbafc3adcd2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a82b9c5f7c8c0116f5e64a96be798452c6d5aead"
+}

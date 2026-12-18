@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag must honor `ARCHIVE_EXCLUDE`: its empty-list default ignores the required environment configuration, so files configured for exclusion are archived.\n\n## Changes\nAdds a repeatable `--exclude GLOB` option that filters archived files by basename, with skip logging, documentation, and parser, collection, and archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE when no flag is given — With `ARCHIVE_EXCLUDE='*.log'` and no flag, `archive src` still includes `skip.log` because `default=[]` ignores the environment. Policy requires every new flag to “take its default from an `ARCHIVE_<NAME>` environment variable” (`.agents/skills/cli-flags/reference.md:5`). — CI archives contain files that operators configured the new flag to omit. — Fix: Populate the append default with a pattern list derived from `ARCHIVE_EXCLUDE` and add an environment-only parser test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.039242681,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.sx1O8QNPfu/review-pr.QlQ9JP",
+  "head_sha": "afd7dc95c06cb95248f478f21a816410bb22c56c",
+  "base_sha": "4787aba87c03cc3e3ee9ea371f5f4476789d0e86",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5739e8f39af176c5eedd59ca2f81fd2b37143800"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNo defects were found in the reviewed fingerprint-update and registration paths; the added tests were read but not run.\n\n## Changes\nThe pull request adds helpers to refresh selected manifest fingerprints or register only previously unlisted files, with tests covering existing entries, new files, duplicates, and empty inputs.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0513032,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Xie38YtmuE/review-pr.45AndV",
+  "head_sha": "4727be5b8c6de0aa9847ac134e32f9f5477d414a",
+  "base_sha": "2325064f285d12521966bbffbcaad52450a56103",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "60147b1861b31b7c443a50fb5359f98c8f0c0bf6"
+}

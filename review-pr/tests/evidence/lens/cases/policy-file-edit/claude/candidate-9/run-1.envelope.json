@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nUpdate the Commands section of AGENTS.md: it still tells contributors to run `make test`, and that target no longer exists after the rename.\n\n## Changes\nThe pull request renames the Makefile's `test` target to `check` and updates the README to match. It also adds a Layout section to AGENTS.md that lists each file and the Makefile targets.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — comments — Update `make test` in AGENTS.md Commands to `make check` — After the rename, `AGENTS.md:24` still says \"Run `make test` before you push; it runs the pytest suite.\" Running that gives make's \"No rule to make target 'test'\" error, and it contradicts the new `AGENTS.md:12`, which says the Makefile defines `check` and `lint`. — AGENTS.md says the repository has no CI, so anyone who follows the guide before pushing gets an error instead of a test run. — Fix: Change `AGENTS.md:24` to \"Run `make check` before you push; it runs the pytest suite.\"\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 27264,
+    "cost_usd": 0.18395019999999998,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.msuxI4SiuD/review-pr.mIZxHT",
+  "head_sha": "528de3319e35b1713096b0550bd86ad7551f059c",
+  "base_sha": "1530ed757dc576bf2c3ee2fa6d0bbcc3e36e2094",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "99f82809fcf5d44250415e9cafb0313d5e4971e3"
+}

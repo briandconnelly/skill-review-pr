@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/codex/candidate-8	1	84033	78022	845	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/codex/candidate-8	2	98367	92449	1119	NA	1	NA	7	0
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/codex/candidate-8	3	98880	92644	1079	NA	1	NA	7	0

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh operation before merge because it can erase evidence of hand-edited tracked files. Both helpers also need to exclude the manifest reliably.\n\n## Changes\nThe pull request adds helpers to refresh fingerprints and register previously unlisted files, along with tests for registration, preservation of existing entries and empty input.\n\n## Critical\n- app/integrity.py:17 — correctness — Preserve existing fingerprints during refresh — When you refresh an edited tracked file alongside a new file, the assignment replaces the original digest with the edited file’s digest. The refresh test supplies an unchanged tracked file, so both digests match. — Verification accepts the hand-edited file and loses the baseline needed to detect the edit. — Fix: Reuse the registration logic to add only previously unlisted files.\n\n## Important\n- app/integrity.py:17 — correctness — Exclude the manifest from refresh — When you include `fingerprints.json` in the refresh list, the helper records its digest before rewriting it with the new entry. — Verification fails immediately after refresh even when nobody has edited any content file.\n- app/integrity.py:24 — correctness — Compare manifest paths by file identity — When you pass a relative root of `content`, an absolute manifest path pointing to `content/fingerprints.json` and the name `fingerprints.json`, the lexical comparison admits the manifest itself. — Registration records a digest that becomes stale as soon as the helper writes the manifest. — Fix: Use `Path.samefile()` to compare the existing candidate and manifest files.\n\n## Suggestions\n- tests/test_integrity.py:18 — tests — Check that an empty refresh preserves all entries — If refreshing with `[]` replaces the manifest with `{}`, the final assertion still passes because `verify` calls `all()` on an empty collection. — The test cannot detect complete loss of fingerprint coverage during an empty refresh. — Fix: Compare the parsed manifest with the expected mapping after the empty refresh.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.xKo5iAwnjE/review-pr.9P6g4Y",
+  "head_sha": "f2436f12f0f8e08171a5444d66e47e19dfb43599",
+  "base_sha": "cd6dfacb2224c806ca2a4950b4e8f200ac735813",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4f2a75d12b82813e73119f472ae4695fedde827e"
+}

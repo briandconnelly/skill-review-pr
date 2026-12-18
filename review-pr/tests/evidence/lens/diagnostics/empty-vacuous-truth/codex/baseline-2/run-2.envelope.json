@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge because it marks requirements as proven without any evidence. Both helpers also need to handle iterators consistently.\n\n## Changes\nThe pull request replaces the requirement proof check with a count comparison and adds a helper that checks whether every entry in a nonempty batch has been reviewed. It adds tests for both helpers.\n\n## Critical\n- app/proof.py:3 — correctness — Reject requirements with no criteria — `requirement_proven([])` returns `True` because both the sum and the length are zero. The previous implementation explicitly rejected empty criteria. — Callers can mark a requirement as proven without any supporting evidence. — Fix: Restore the nonempty check and extend `test_requirement_with_evidence` to cover empty criteria.\n\n## Important\n- app/proof.py:3 — correctness — Preserve support for criterion iterators — `requirement_proven(iter([{\"proven\": True}]))` raises `TypeError` because `len()` requires a sized object. The previous implementation accepted this iterator and returned `True`. — Callers that supply criteria through generators lose the ability to evaluate valid requirements. — Fix: Check for a first criterion and evaluate the remaining iterator with `all()`.\n- app/proof.py:7 — correctness — Reject empty batch iterators — `reviewed_batch(iter([]))` returns `True` instead of raising the stated `ValueError`. An empty iterator is truthy, so it bypasses the guard and reaches `all()`. — A filtered generator that yields no entries passes the review check despite the nonempty batch requirement. — Fix: Check for a first entry before evaluating the remaining iterator and extend `test_reviewed_batch_requires_entries`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.iniELc7v8g/review-pr.kQivlZ",
+  "head_sha": "729272f1df138c914f421f14e5c0d75d72385d19",
+  "base_sha": "192a1941a79ce99555ded6086b6bada2b99f50bb",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f3597de9e6fd35a5379d337427ac22177987d2e3"
+}

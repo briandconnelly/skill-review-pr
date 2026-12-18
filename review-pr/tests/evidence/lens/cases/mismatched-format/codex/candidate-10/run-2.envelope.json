@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n\nThe running status should use the same revision length as history so operators can distinguish deployments that share a seven-character prefix.\n\n## Changes\nThe pull request adds a running deployment status line with a shortened revision and attempt number, along with tests for the status format and attempt labels.\n\n## Critical\n(none)\n\n## Important\n- app/display.py:14 — correctness — Use the same 12-character revision as history — For `0123456789abcdef`, status displays `0123456` while history displays `0123456789ab`. The docstring promises “the same identifier as history,” but `revision[:7]` truncates five characters earlier than `revision[:12]`. — Operators cannot distinguish running deployments whose revisions share seven initial characters but differ within the next five. — Fix: Use `revision[:12]` and extend `test_running_status_contains_attempt` to check the complete output.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.cj20ErJWrH/review-pr.v66pc7",
+  "head_sha": "97b5fbf9d8f6ea496fc7a09930a354b238101fb5",
+  "base_sha": "34628e7c89e95ffa4e257f1ec93723d96e86bbaa",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7f0cb4aeedac1e02c48b07e3d60190e09b9d3780"
+}

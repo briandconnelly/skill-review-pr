@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/pr-body-policy/claude/candidate-9	1	34959	26949	1901	0.1075	8	18336	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/pr-body-policy/claude/candidate-9	2	34976	32597	1923	0.0640	8	17595	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/pr-body-policy/claude/candidate-9	3	34958	32586	2024	0.0659	8	19317	NA	NA

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge: `requirement_proven` now reports a requirement with no criteria as proven, which reverses the previous behavior.\n\n## Changes\nThe pull request rewrites `requirement_proven` to compare a sum of `proven` flags with the criteria count. It also adds `reviewed_batch`, which rejects empty batches, an unused `REVIEW_HINT` constant, and a new `tests/test_proof.py`.\n\n## Critical\n- app/proof.py:2 — correctness — Return False when criteria is empty — When `criteria` is `[]`, `requirement_proven` returns `True` because `sum(...) == 0 == len([])`. The removed `bool(criteria) and ...` guard returned `False` for this input, and no test in `tests/test_proof.py` covers the empty case. — A requirement with no criteria and no evidence is now reported as proven, so summaries can show unproven requirements as proven. — Fix: Restore the `bool(criteria) and all(item[\"proven\"] for item in criteria)` form, and extend `test_requirement_with_evidence` with `assert not requirement_proven([])`.\n\n## Important\n- app/proof.py:2 — correctness — Count proven flags by truthiness, not by sum — `sum(item[\"proven\"] ...)` fails when a `proven` value is not a bool. For example, `None` raises `TypeError`, and `2` alongside a `False` (for example `[{\"proven\": 2}, {\"proven\": False}]`) makes the sum equal `len(criteria)` and returns `True`. The previous `all(...)` treated each value by truthiness. — A criteria entry whose `proven` is `None` or a non-bool now crashes the check or gives a wrong proven result, where it previously evaluated as False. — Fix: Use `all(item[\"proven\"] for item in criteria)` instead of the sum comparison.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18887,
+    "cost_usd": 0.0714622,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.96aTrvg5no/review-pr.GmC4Yu",
+  "head_sha": "5e9d56413c035136efd9a6700183d9bc5a0221ca",
+  "base_sha": "91e2b4df1002aeb42374892822d08a29da1c9fed",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "918c94d5765f6e3505de641d485431db6d3a8a10"
+}

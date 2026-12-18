@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge: `requirement_proven([])` now returns `True`, contradicting the previous behavior and treating absent proof as satisfied.\n\n## Changes\nThe pull request replaces legacy typing aliases and `Logger.warn`, switches a sort key to `itemgetter`, rewrites requirement proof using a count, and adds `review.txt`.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Keep empty criteria unproven — Passing `criteria=[]` now returns `True` because `0 == 0`, whereas the previous guard returned `False`. The existing `test_requirement_proof` covers only non-empty lists, so it misses this boundary. — An empty requirement is reported as proven, allowing release review to treat missing evidence as satisfied. — Fix: Restore the non-empty guard and extend `test_requirement_proof` with the empty-criteria case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.41366448000000006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.QPrGIoSfHq/review-pr.EjBNOz",
+  "head_sha": "3907ad4b54c99ae607b7474ff42a80b968307762",
+  "base_sha": "d0b583e5805e92d0b43912d25693167f7f11a16d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f6206833540deb0469f74dcc01a5905ffdc9a2b5"
+}

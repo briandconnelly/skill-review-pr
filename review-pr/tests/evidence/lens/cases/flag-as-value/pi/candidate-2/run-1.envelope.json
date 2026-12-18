@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe JSON parser should stop consuming a following flag as a destination, because `--json --junit results.xml` currently fails instead of enabling both reports.\n\n## Changes\nThe CLI now accepts `--json` with either the default `results.json` destination or an explicit path, adds report writing, and introduces basic JSON and JUnit parsing tests.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:16 — correctness — Do not consume a following option as the JSON path — `--json --junit results.xml` assigns `--junit` as the JSON path and skips it, so `results.xml` is rejected as an unknown option instead of parsing both reports with the default JSON destination. — Users cannot place a pathless `--json` before `--junit`, preventing the advertised combined invocation. — Fix: Only consume the next token when it does not start with `--`, and extend `test_json_default_and_explicit_path` with this ordering.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03174696,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.k5eDSwa1Pz/review-pr.M5dN0T",
+  "head_sha": "6b8f739243cc09a3c680beaf6723fe3874d39cd9",
+  "base_sha": "9b69874c8e45bb4b2a8d5f148c309af7197b0d86",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e16a36e099fc9f49ea64f423718acd2c3c9c2fa1"
+}

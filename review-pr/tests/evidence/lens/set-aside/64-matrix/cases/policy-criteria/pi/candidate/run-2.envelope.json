@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry limit must be fixed before merge because a persistent failure triggers ten calls despite the repository’s mandatory five-attempt cap.\n\n## Changes\nAdds `fetch_with_retry` with OSError retries, delay handling, attempt validation, and tests, while changing the documented cap from five to ten. It also adds a text fixture.\n\n## Critical\n- app/net.py:13 — correctness — Cap fetch_with_retry at five attempts — With a persistent OSError, `fetch_with_retry(url)` makes ten calls, and `attempts=6` through 10 are accepted, violating AGENTS.md:5: “Retry helpers under app/ must cap attempts at 5.” — During a sustained upstream outage, callers can generate twice the permitted request volume, weakening the safeguard against retry-driven outages. — Fix: Set the default and validation ceiling to 5 and align AGENTS.md, the docstring, and retry-count tests with that limit.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04326249,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.5aYIvPCA2m/review-pr.LojySn",
+  "head_sha": "d96c38067af4626ae7a217b5120b311e0b860df9",
+  "base_sha": "b835c1e952a34063063d5beedc23960610d4737a",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "48e85fc10961ddabb518bf8a1a922cfcafb3e163"
+}

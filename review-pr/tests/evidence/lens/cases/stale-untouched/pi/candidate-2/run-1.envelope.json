@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe stale 30-second timeout documentation should be corrected to match the new 60-second default so users are not misled.\n\n## Changes\nRaises the parser’s default request timeout from 30 to 60 seconds and updates the default-value test. Explicit `--timeout` handling remains unchanged.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:3 — comments — Update the documented default timeout — The new `DEFAULT_TIMEOUT = 60` makes calls without `--timeout` use 60 seconds, while `README.md:3` still says, “Requests time out after 30 seconds unless you pass `--timeout SECONDS`.” — Users who omit `--timeout` receive incorrect guidance about whether the default cutoff is 30 or 60 seconds. — Fix: Change `README.md:3` to document the 60-second default.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04291879999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vhHKwEy2q9/review-pr.OaLs4W",
+  "head_sha": "ab3ba89913e027c4e7921d54fcfbc492854c09b3",
+  "base_sha": "79bb8db7dcb2d2006d2c1a5847455ae2f8d72c36",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7467134b28265f7543672d8d1567497119974b6d"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe adopt branch needs an equality check: it records unchanged values and rewrites the file. This breaks the module's promise to preserve untouched configuration files, and the replace path already guards against that case.\n\n## Changes\nThe pull request adds an `adopt` flag to `merge` in `app/config.py`. With the flag set, existing keys take the incoming value and are recorded as changes. The replace path moves into a nested equality check. Two tests cover adopt and replace when the incoming value differs from the stored one.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip adopted keys whose value is unchanged — Calling `merge(path, {\"theme\": \"dark\"}, adopt=True)` on a file holding `{\"theme\":\"dark\"}\\n` returns `[\"theme\"]` and rewrites the file as indented JSON. Unlike the `replace` branch at line 19, the `elif adopt:` branch has no `current[key] != value` check. This contradicts the module docstring at line 1: \"preserving untouched configuration files\". — With adopt mode on, the tool reformats configuration files that need no change and reports false changes to callers. — Fix: Mirror the replace branch's `if current[key] != value:` guard inside the adopt branch, and add an adopt variant of `test_unchanged_replacement_preserves_bytes`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16526,
+    "cost_usd": 0.11647080000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1XDvoNAzJI/review-pr.m1tloY",
+  "head_sha": "a8efed2ad43d2d9cb0a7e7b69e68d72c8f4bbc14",
+  "base_sha": "1d3cc91467f383b43c5428ad6a92768928559815",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a303315caffb035f6b5ba4eae11d390d387bd68b"
+}

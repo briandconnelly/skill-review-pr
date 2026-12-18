@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/mismatched-format/pi/candidate	1	22485	17600	1629	0.0169	4	10305	9	0
+$REPO/review-pr/tests/evidence/lens/cases/mismatched-format/pi/candidate	2	35676	21504	2643	0.0277	6	14844	11	0
+$REPO/review-pr/tests/evidence/lens/cases/mismatched-format/pi/candidate	3	22485	11264	2597	0.0416	4	14555	8	0

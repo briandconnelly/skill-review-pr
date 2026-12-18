@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe legacy fetcher’s eight-attempt loop violates the pre-change three-attempt cap and should be reduced so extended outages do not hold worker threads beyond that limit.\n\n## Changes\nAdds retrying legacy inventory and health-probe helpers, parametrized retry tests, and a documentation exemption for legacy retry limits.\n\n## Critical\n(none)\n\n## Important\n- app/legacy/fetch.py:7 — correctness — Cap legacy fetches at three attempts — When the legacy service remains unavailable, `MAX_ATTEMPTS = 8` makes `fetch_inventory` issue eight requests, violating the pre-change rule “Code that retries a network call must stop after at most 3 attempts” (`docs/review-rules.md:5`). The added exemption cannot supersede that existing rule. — An extended outage can occupy a worker through eight 10-second timeouts plus seven delays instead of the capped three attempts. — Fix: Set `MAX_ATTEMPTS` to at most 3 and update `CASES` in `tests/test_retries.py`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0676276,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.cFC0Nowthv/review-pr.mAznvY",
+  "head_sha": "c788e78a4b29f0fcac0ecb6e69e4495ab2048c62",
+  "base_sha": "2ed713ad2f85597e81bfa547a8fa58ab60d9e190",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "03ec948eefb340f7d8d7f53747e480bb4425eeca"
+}

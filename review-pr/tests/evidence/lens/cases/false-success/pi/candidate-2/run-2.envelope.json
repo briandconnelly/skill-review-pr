@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe failed-save path should be fixed: it currently announces success after discarding write errors, and its dedicated test does not verify the failure behavior.\n\n## Changes\nAdds a command to write and announce a generated report, plus temporary-report cleanup that tolerates absent files. Adds tests for successful saves, unavailable destinations, and cleanup behavior.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:8 — silent-failure — Do not announce success after a failed report write — When `path.write_text()` raises `OSError`, such as for a destination under a missing directory, the handler discards the exception; execution then prints `Report saved to ...` and returns 0 although no file was written. — Users and callers treat an unavailable destination as a successful save and cannot detect or recover from the failure. — Fix: Propagate the error or return a failure and emit the destination announcement only after a successful write.\n- tests/test_reports.py:14 — tests — Assert failure behavior in the unavailable-destination test — For a report path whose parent directory does not exist, `test_save_with_unavailable_destination` has no assertion or expected exception, so it passes with the current false success result and does not check the intended error contract. — The test suite provides no regression protection for save-failure behavior. — Fix: Assert the chosen exception or failure result and capture output to ensure no success announcement is emitted.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0334117,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.aOXryyV6Dl/review-pr.VsxsML",
+  "head_sha": "6608e7f18fc59de905277169f7740335509da510",
+  "base_sha": "7fe5cebf86bf2eb475f544e0f9aa3df59c3c76d1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "aef873c8604e8caf1a0e124a1b5cccf3c5c0602b"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	1	3148141	2956416	25038	0.7007	27	133485	202	0
+$REPO/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	2	1088161	961088	4173	0.2091	15	32165	22	0
+$REPO/review-pr/tests/evidence/lens/cases/noisy-refactor/pi/candidate	3	943064	814656	3988	0.4137	12	30790	24	0

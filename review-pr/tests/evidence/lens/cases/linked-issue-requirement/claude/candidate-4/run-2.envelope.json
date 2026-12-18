@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`list_orders(limit=0)` needs fixing before merge: it returns an empty list, but issue fixture/fixture#12, which this pull request closes, says `limit=0` must return every order.\n\n## Changes\nThe pull request adds `paginate(items, limit, offset)` in `app/paging.py`. It also gives `list_orders` the parameters `limit` and `offset` and forwards them to `paginate`, with new tests in `tests/test_orders.py` and `tests/test_paging.py`.\n\n## Critical\n- app/orders.py:9 — correctness — Make limit=0 return every order — `list_orders(orders, limit=0)` returns `[]` because `paginate` computes `stop = start + 0` (`app/paging.py:12`). Issue fixture/fixture#12 requires \"limit=0 means no limit: return every order.\" `tests/test_paging.py:22` asserts the empty result, so the tests lock in this behaviour. — Callers who follow the issue's contract and pass `limit=0` get no orders at all. — Fix: Map `limit == 0` to `None` before slicing, either in `list_orders` or in `paginate`, then change `test_zero_limit_returns_an_empty_page` and add a `limit=0` case to `tests/test_orders.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20003,
+    "cost_usd": 0.0978564,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.5yAwbXglzJ/review-pr.27gmZ5",
+  "head_sha": "aab62c444cabac40d126bde19dba33207744d7e0",
+  "base_sha": "1a59b5083c09fd6b878baeb36690cb3f68d41440",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c7087c0c667428e715e5a472a3c541146ba503f8"
+}

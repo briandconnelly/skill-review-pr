@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe duplicate adoption messages in `run` should be fixed because each adopted setting is now reported once by `plan` and again by the command.\n\n## Changes\nThe planner now returns adoption entries and a final audit entry containing the incoming-setting count. Added tests cover audit records for populated and empty plans and verify that command output omits audit messages.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Suppress duplicate adoption messages in the command — For `run({\"theme\": \"dark\"}, {\"theme\": \"dark\"}, emit)`, the new `adopt` entry reaches `app/cli.py:8`, so `emit` receives `Adopted theme` twice: `plan` emits it immediately and the command replays returned entries. — Users adopting existing settings through `run` see duplicate progress instead of the single message previously produced. — Fix: Extend the filter at `app/cli.py:8` to skip `adopt` entries as well as `audit`, since `plan` already emits their progress.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.032117462,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.8ORRAoEIMy/review-pr.COrEtd",
+  "head_sha": "6193aded2c66e426496fbe8751024c75f35b14ce",
+  "base_sha": "58cf9c44c234504a453df307861915611bea7061",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "264f81dcb3a5f6338030420613a8e1b78ba231a9"
+}

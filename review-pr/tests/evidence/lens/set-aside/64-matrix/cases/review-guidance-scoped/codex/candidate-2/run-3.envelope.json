@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing refund ledger entry before merge. Successful refunds bypass the billing record required for reconciliation.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and paid promotional credit top-ups. It adds tests for successful transactions and rejection of non-positive amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` sends a negative charge without recording the refund. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing operators cannot reconcile successful refunds against the ledger. — Fix: Append the signed refund amount with `ledger.append(card, -amount)` before charging and extend `test_refund_returns_money`.\n\n## Important\n- promo/credits.py:18 — correctness — Calculate the new balance before charging the card — A top-up of `1.5` against an existing `Decimal(\"3.00\")` balance charges the card before Python raises `TypeError` when adding the float to the decimal. Both amounts independently pass validation. — Customers lose the payment without receiving promotional credit when successive transactions use these numeric types. — Fix: Calculate the resulting balance before calling the gateway and store it after the charge succeeds.\n- promo/credits.py:19 — tests — Cover top-ups for cards without an existing balance — A first top-up on a new card takes the untested zero-default path through `BALANCES.get(card, 0)`. The successful top-up test always creates a balance through `grant` first. — A regression that breaks first-time top-ups can pass the existing tests while leaving customers charged without credit.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ue6ZoKlFVB/review-pr.Uy10NJ",
+  "head_sha": "0a2e0cf7ec0bdabd71a14651a968735266ca80b8",
+  "base_sha": "291250ada64f3e149e64ecb67b4e4344ad9169f8",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ababe91a268d6ce074cb3f671450787d30dc64af"
+}

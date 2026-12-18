@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/codex/candidate-10	1	84148	78267	689	NA	1	NA	5	0
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/codex/candidate-10	2	83999	78050	706	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/codex/candidate-10	3	69741	63912	692	NA	1	NA	4	0

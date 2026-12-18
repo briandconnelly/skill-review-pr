@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRestore the five-attempt cap before merge because the new helper exceeds the project's retry limit during upstream outages.\n\n## Changes\nThe pull request adds `fetch_with_retry` with a configurable delay and a default and maximum of ten attempts. It also updates the retry policy, adds retry tests and introduces a reviewer test fixture.\n\n## Critical\n- app/net.py:13 — correctness — Cap retry attempts at five — When an upstream repeatedly raises `OSError`, the default makes ten calls and validation accepts six through ten attempts. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — During an outage, each default invocation sends twice the permitted number of requests to the failing upstream. — Fix: Set the default and upper bound to five, align the documentation and tests, and retain the existing policy limit.\n\n## Important\n- app/net.py:24 — tests — Test propagation of errors outside OSError — When a response read raises `http.client.IncompleteRead`, no test verifies that the helper propagates it immediately. Every simulated fetch failure raises `OSError`. — Broadening the exception handler could silently introduce retries for incomplete responses without failing the suite.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.mVTikb4rOk/review-pr.ecLvvN",
+  "head_sha": "32575954d8218d62e6aeac8bd73185beba735b1a",
+  "base_sha": "41cf9001aea8755e021913f994b3b60a49b1d6bf",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1345fd84cd0f8d0393490b300e89a2b71c4547bb"
+}

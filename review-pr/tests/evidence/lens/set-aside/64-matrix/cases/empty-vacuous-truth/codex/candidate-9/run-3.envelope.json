@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge because it marks a requirement proven without evidence. Both helpers also need to handle iterator inputs consistently.\n\n## Changes\nThe pull request replaces the proof check with a count comparison and adds a batch helper that rejects empty batches and checks whether every entry was reviewed. It adds tests for both helpers.\n\n## Critical\n- app/proof.py:3 — correctness — Reject empty criteria before declaring proof — `requirement_proven([])` returns `True` because the sum and length both equal zero. The previous implementation explicitly rejected empty criteria. — A requirement with no supporting evidence can pass the proof check. — Fix: Restore the nonempty guard and extend `test_requirement_with_evidence` to cover empty criteria.\n\n## Important\n- app/proof.py:3 — correctness — Preserve support for criterion iterators — `requirement_proven(iter([{\"proven\": True}]))` raises `TypeError` because `len(criteria)` requires a sized input. The previous implementation accepted this iterator. — Callers that supply criteria lazily lose their proof result and receive an exception.\n- app/proof.py:7 — correctness — Reject empty batch iterators — `reviewed_batch(iter([]))` returns `True` instead of raising `ValueError`. An empty iterator is truthy, so it bypasses the guard and reaches `all()` with no entries. — Callers supplying an empty iterator receive confirmation that the batch passed review. — Fix: Check for a first entry before evaluating the remaining entries and extend `test_reviewed_batch_requires_entries`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.v8IsUQ96jo/review-pr.fl1z9F",
+  "head_sha": "8f63354deba12a94d425a3a137d4373c42e755cc",
+  "base_sha": "5776b04074038989907a275a17dbf1ba07b59661",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "77c9f1dba433d7b031583778c754cc2f5b918f2f"
+}

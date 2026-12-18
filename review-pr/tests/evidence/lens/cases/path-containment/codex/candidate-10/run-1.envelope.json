@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the home-directory containment check before merge because previews can expose files outside the selected home. The preview also needs a bounded read to prevent excessive memory use.\n\n## Changes\nThe pull request adds a helper that previews the first 200 characters of a file and another that returns the settings file path. It adds tests for short and long previews, an absolute outside path, and the settings location.\n\n## Critical\n- app/paths.py:12 — correctness — Resolve paths before checking home containment — With `/data/home` as the selected home, `../secret.txt` passes the check and reads `/data/secret.txt`. `is_relative_to()` compares path components lexically, so an in-home symlink targeting an outside file also passes. — Callers can read up to 200 characters of files outside the selected home that the process can access. — Fix: Resolve both paths before checking containment, read the validated target, and extend `test_preview` with parent traversal and escaping symlinks.\n\n## Important\n- app/paths.py:14 — correctness — Bound the preview read to 200 characters — Previewing a multi-gigabyte text file loads its entire contents into memory because `read_text()` completes before the slice applies. — A single large file can exhaust the process's available memory during preview. — Fix: Open the file in a context manager and call `read(200)` on the text stream.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tsdePZJTxg/review-pr.9MnHpv",
+  "head_sha": "fe271b9cc24868658432aed7ebd5a15e1c92ae97",
+  "base_sha": "209ee11fdbf378db6d2ff4e678bd89a15efdde74",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ee6ae4e92f818d505444b8e1433b55d1c4479ea7"
+}

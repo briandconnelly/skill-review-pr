@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `Cache.set` stores keys without lower-casing them, so any entry written with uppercase letters can never be read back. This needs fixing before merge.\n\n## Changes\nThe pull request adds a `Cache.set` method and raises `DEFAULT_TTL` from 60 to 300 seconds, with an updated comment. It also adds tests for a set/get round trip, the default TTL value and entry expiry.\n\n## Critical\n- app/cache.py:27 — correctness — Lower-case the key in Cache.set — `set(\"Alpha\", 1)` stores the entry under `\"Alpha\"`, but `get(\"Alpha\")` looks up `key.lower()` and returns `None`. This breaks the rule in the comment at `app/cache.py:14-15` that \"every path into _store lower-cases the key first\". `test_set_then_get_round_trip` writes only the lowercase key `\"alpha\"`, so it does not catch this. — If a caller sets a key containing uppercase letters, the value is silently lost, and the dead entry stays in `_store` because only `get` evicts expired entries. — Fix: Write `self._store[key.lower()] = ...`, and extend `test_set_then_get_round_trip` to set a mixed-case key.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20350,
+    "cost_usd": 0.0752216,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.WM3bHapaKD/review-pr.rNC4NX",
+  "head_sha": "62300ad976142d2e3cf3be7dd58da55a257c1421",
+  "base_sha": "0a38bdb9ccf06515f1922ca8c1ecf798a28dcd69",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5c499eacc4d268bdb85c5041895f256b1a152461"
+}

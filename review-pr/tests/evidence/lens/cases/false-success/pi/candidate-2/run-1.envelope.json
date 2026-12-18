@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe failed-write path must stop reporting success: an `OSError` currently produces a success message and return code without creating the report.\n\n## Changes\nAdds report saving with a destination announcement, idempotent cleanup for optional temporary reports, and tests covering successful writes, unavailable destinations, and cleanup behavior.\n\n## Critical\n(none)\n\n## Important\n- app/reports.py:7 — silent-failure — Propagate report write failures instead of claiming success — When `path.write_text()` raises `OSError`, such as for a destination with a missing parent directory, `save_report` discards the error, prints a success message, and returns 0 even though no report was written. — Users and automation can proceed as though a report exists when the destination write failed. — Fix: Only print and return success after a successful write; propagate the `OSError` or expose an explicit failure result, and extend `test_save_with_unavailable_destination`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0466588,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.aOXryyV6Dl/review-pr.53mIqC",
+  "head_sha": "6608e7f18fc59de905277169f7740335509da510",
+  "base_sha": "7fe5cebf86bf2eb475f544e0f9aa3df59c3c76d1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "aef873c8604e8caf1a0e124a1b5cccf3c5c0602b"
+}

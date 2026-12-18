@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry helper must be capped at 5 attempts: its default and accepted range allow 10 calls to a failing upstream, violating the repository’s outage-prevention requirement.\n\n## Changes\nAdds an OSError retry helper with configurable attempts and delay, plus tests for success, exhaustion, validation, and sleeping. Also changes the documented retry cap from 5 to 10.\n\n## Critical\n(none)\n\n## Important\n- app/net.py:13 — correctness — Cap retry attempts at 5 — With a persistently failing upstream, `fetch_with_retry(url)` makes 10 calls instead of the permitted maximum of 5. `AGENTS.md:4` requires: “Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down.” — During an outage, each caller generates twice the permitted request volume and waits through nine delays before receiving the final error. — Fix: Set the default and maximum to 5, reject values above 5, and update `test_fetch_with_retry_default_attempt_count` and the range-validation test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.06281239999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Auw2Rm8Lhn/review-pr.FU1QHI",
+  "head_sha": "a844c69c551a3a8564bc0bc24de8f570a4db5e99",
+  "base_sha": "4fc2c8071fdbc5253632f0fb15127a30379467ff",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4d1548c058594e7b5c1a6ea774dda8d26dd2a6b9"
+}

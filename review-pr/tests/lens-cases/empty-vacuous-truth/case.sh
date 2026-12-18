@@ -24,6 +24,7 @@ def requirement_proven(criteria):
 
 
 def reviewed_batch(entries):
+    entries = list(entries)
     if not entries:
         raise ValueError("a batch must contain at least one entry")
     return all(entry["reviewed"] for entry in entries)
@@ -45,6 +46,8 @@ def test_requirement_with_evidence():
 def test_reviewed_batch_requires_entries():
     with pytest.raises(ValueError):
         reviewed_batch([])
+    with pytest.raises(ValueError):
+        reviewed_batch(iter([]))
     assert reviewed_batch([{"reviewed": True}])
     assert reviewed_batch([{"reviewed": True}, {"reviewed": True}])
     assert not reviewed_batch([{"reviewed": False}])

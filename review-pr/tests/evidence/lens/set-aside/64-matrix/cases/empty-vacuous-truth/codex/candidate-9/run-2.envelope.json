@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge because it marks requirements as proven without evidence. Both helpers also need to handle iterators consistently.\n\n## Changes\nThe pull request changes requirement proof checking to compare the sum of proof flags with the criterion count. It adds a batch review helper and tests for both functions.\n\n## Critical\n- app/proof.py:3 — correctness — Keep requirements with no criteria unproven — Passing `[]` to `requirement_proven` now returns `True` because both the sum and length are zero. The previous implementation explicitly required nonempty criteria. — Users can receive a proven status for a requirement with no supporting evidence. — Fix: Restore the nonempty check and extend `test_requirement_with_evidence` with the empty case.\n\n## Important\n- app/proof.py:3 — correctness — Preserve support for criterion iterators — Passing `iter([{\"proven\": True}])` now raises `TypeError` because `len()` requires a sized collection. The previous implementation accepted this iterator and returned `True`. — Callers supplying criteria through generators or iterators lose their proof result and receive an exception. — Fix: Check for a first criterion and evaluate it together with the remaining iterator in one pass.\n- app/proof.py:7 — correctness — Reject empty batch iterators — Passing `iter([])` to `reviewed_batch` returns `True` instead of raising the stated `ValueError`. The iterator passes the truthiness check, and `all()` accepts its empty sequence. — Callers supplying an empty iterator receive confirmation that the batch passed review despite containing no entries. — Fix: Check for a first entry before evaluating the remaining iterator and extend `test_reviewed_batch_requires_entries`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.v8IsUQ96jo/review-pr.mNzweZ",
+  "head_sha": "8f63354deba12a94d425a3a137d4373c42e755cc",
+  "base_sha": "5776b04074038989907a275a17dbf1ba07b59661",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "77c9f1dba433d7b031583778c754cc2f5b918f2f"
+}

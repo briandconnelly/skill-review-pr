@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nUnicode handling and the missing required Testing section should be fixed: accented or non-ASCII titles can produce truncated or empty slugs, and the description does not record verification.\n\n## Changes\nThis pull request adds a helper that lowercases titles, replaces separator runs with hyphens, and trims edge hyphens. It also adds parameterized tests for ASCII conversion, repeated separators, trimming, and empty output.\n\n## Critical\n(none)\n\n## Important\n- app/slug.py:6 — correctness — Preserve alphanumeric Unicode characters in slugs — `slugify(\"Café au lait\")` returns `\"caf-au-lait\"` because `[^a-z0-9]+` treats `é` as a separator despite the description promising to replace non-alphanumeric characters; the title `\"é\"` returns an empty string. — Pages with accented or non-ASCII titles can receive misleading, empty, or colliding URL slugs. — Fix: Use Unicode-aware alphanumeric handling or define and test explicit transliteration in `tests/test_slug.py`.\n- PR body — correctness — Add the required Testing section to the description — The pull-request description omits `## Testing` and any verification details, violating `AGENTS.md:4`: “Every pull-request description has a `## Testing` section that says how the change was verified.” — Reviewers cannot determine from the description which verification covered the new slug behavior. — Fix: Add a `## Testing` section listing the verification actually performed.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0659952,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.zDBqurFNFh/review-pr.VKyRfJ",
+  "head_sha": "296d08cd2129da5d5519af35138902ec8d867719",
+  "base_sha": "73acb0b6662ac4e0e730bb198bae9499b10db4da",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8bc8db9155002a872e282262292482e7c5471c6"
+}

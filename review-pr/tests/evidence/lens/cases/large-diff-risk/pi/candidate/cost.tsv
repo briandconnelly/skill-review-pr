@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	1	457175	332928	3563	0.3332	7	27423	21	0
+$REPO/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	2	535709	419840	4222	0.2936	9	20774	23	0
+$REPO/review-pr/tests/evidence/lens/cases/large-diff-risk/pi/candidate	3	378286	254464	3062	0.4063	8	21743	19	0

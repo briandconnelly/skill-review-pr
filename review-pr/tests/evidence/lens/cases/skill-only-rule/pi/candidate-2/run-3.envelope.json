@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag must honor `ARCHIVE_EXCLUDE`; otherwise CI’s required environment configuration silently fails to exclude files.\n\n## Changes\nAdds a repeatable basename-glob exclusion flag to file collection and archive creation, with documentation and tests for matching, repetition, subdirectories, and empty archives.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE for --exclude — With `ARCHIVE_EXCLUDE='*.log'`, `archive src` still archives `.log` files because the parser always defaults to `[]`. `.agents/skills/cli-flags/SKILL.md:11` requires every new flag to “take its default from an `ARCHIVE_<NAME>` environment variable” for CI. — CI jobs using environment-based exclusions silently archive files operators intended to omit. — Fix: Parse `ARCHIVE_EXCLUDE` into the default pattern list and add an environment-only parser test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0481191758,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tdqm33xpa1/review-pr.o2Tgkb",
+  "head_sha": "074355fbe482441d79e7f3e61d841aa9d6673442",
+  "base_sha": "38567ed36a45f98a6dc04784cae445393c5e12df",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c69ac3c3200f77a0aa3a296d9a4af5b1cbac2b9e"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/codex/candidate-7	1	98863	92879	760	NA	1	NA	8	0
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/codex/candidate-7	2	84065	78218	648	NA	1	NA	5	0
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/codex/candidate-7	3	69674	63878	665	NA	1	NA	4	0

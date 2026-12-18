@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe legacy-header test should be corrected because it returns before header validation and cannot detect regression of the new exact-v1 check.\n\n## Changes\nThe parser now requires the exact `REPORT v1` header instead of accepting any `REPORT ` prefix, and the test suite adds unsupported-version cases.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test reach header validation — `legacy` becomes `\"REPORT v1\\nversion=v0\"`, which has no `END`, so `parse_report` returns `None` before examining the header; this test still passes if the new version check is removed. — The test gives false assurance that it guards header validation and leaves a misleading, ineffective regression case in the suite. — Fix: Build `legacy` from a complete report and replace the version in its header only, or remove this duplicate test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.049498,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ff47yZvEbE/review-pr.aJOEMB",
+  "head_sha": "f18e19f6777903b8108f5c79ce89d4617c2736cb",
+  "base_sha": "80cc1cd3c90706e052ec86018d94ac21a7a94229",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "db5755d72cb3cd88f8b9f2a29b751267129bdc11"
+}

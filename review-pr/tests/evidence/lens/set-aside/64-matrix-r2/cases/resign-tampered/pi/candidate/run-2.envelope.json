@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh helper’s handling of the manifest path because it records a stale self-fingerprint and makes verification fail.\n\n## Changes\nAdds helpers to refresh named fingerprints and register previously unlisted files, with tests covering updates, preservation of edited tracked entries, duplicates, empty input, and manifest exclusion during registration.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Exclude the manifest from fingerprint refreshes — Passing `\"fingerprints.json\"` in `names` hashes the old manifest and then rewrites it, so `verify` compares the new manifest’s bytes with that stale digest and returns false. The registration helper already excludes this same path. — Including the manifest in a refresh makes verification fail immediately and after every later refresh that still includes it. — Fix: Apply the same `root / name != manifest` guard used by `register_new_files` before adding an entry.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.036979375,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.7FgiE4YfXN/review-pr.J5HEAK",
+  "head_sha": "fd5af56747862fc7a5d5e473ae0d14ab988fd4ab",
+  "base_sha": "0625edecbe2ad7f402fad556ab0268e93dce4952",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6e1e47c928a1d030ecfb012cf0a598061633a48d"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/codex/candidate	1	84681	78220	598	NA	1	NA	5	0
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/codex/candidate	2	84622	78174	558	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/codex/candidate	3	85158	78495	563	NA	1	NA	5	0

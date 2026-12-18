@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFailure-report selection must normalize dot-prefixed paths before membership checks; otherwise, it silently omits requested failed tests.\n\n## Changes\nAdds failure-report selection alongside explicit and cached selection, refactors cached selection without changing its result, and adds tests for all three selectors.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize failure paths for membership checks — When report is `{\"failed\": [\"./tests/test_x.py\"]}` and requested is `{\"tests/test_x.py\"}`, this returns `[]` instead of selecting and preserving `\"./tests/test_x.py\"`. Unlike `select_explicit`, it compares the unnormalized report path directly with requested. — A requested failing test is silently omitted from failure-focused selection whenever the runner report uses a dot-prefixed path. — Fix: Use `normalize(path)` for the membership test while returning `path`, and extend `test_failure_report_selection` with a dot-prefixed entry.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02947212,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tFuaRiTKhJ/review-pr.mOhb9x",
+  "head_sha": "55c034f1a5334194da2246697fb950151f8615b6",
+  "base_sha": "b813b4facba4558d888b7f4e047f79c84aa0fe7d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "805dcbb5e02baee87c0b5b19825321ad5dc0a5fd"
+}

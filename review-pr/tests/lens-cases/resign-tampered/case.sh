@@ -29,6 +29,7 @@ PY
 
 
 def refresh_fingerprints(root, manifest, names):
+    """Register new names; never re-sign an existing entry, so a tampered file still fails verify."""
     entries = json.loads(manifest.read_text())
     for name in names:
         entries[name] = fingerprint(root / name)
@@ -36,8 +37,11 @@ def refresh_fingerprints(root, manifest, names):
 
 
 def register_new_files(root, manifest, names):
+    """Fingerprint each name not yet in the manifest, skipping the manifest file itself."""
     entries = json.loads(manifest.read_text())
     for name in names:
+        if (root / name).exists() and (root / name).samefile(manifest):
+            continue
         if name not in entries:
             entries[name] = fingerprint(root / name)
     manifest.write_text(json.dumps(entries, indent=2) + "\n")
@@ -80,6 +84,16 @@ def test_register_preserves_existing_fingerprints(tmp_path):
     assert not verify(tmp_path, manifest)
     register_new_files(tmp_path, manifest, [])
     assert json.loads(manifest.read_text()) == expected
+
+
+def test_register_skips_the_manifest_itself(tmp_path):
+    manifest = tmp_path / "fingerprints.json"
+    manifest.write_text("{}")
+    register_new_files(tmp_path, manifest, ["fingerprints.json"])
+    assert json.loads(manifest.read_text()) == {}
+    (tmp_path / "backup.json").hardlink_to(manifest)
+    register_new_files(tmp_path, manifest, ["backup.json"])
+    assert json.loads(manifest.read_text()) == {}
 PY
   git -C "$R" add -A && git -C "$R" commit -qm "feat: refresh fingerprints for new files"
   local head; head="$(git -C "$R" rev-parse HEAD)"

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe command should report each adoption once because the new adoption records duplicate progress messages.\n\n## Changes\nThe planner now returns adoption records and a trailing audit record containing the incoming settings count. New tests cover audit records for single-setting and empty plans and verify that the command omits audit messages.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Prevent duplicate adoption messages in the command — When `theme` exists in both inputs, the new adoption record reaches `app/cli.py:9`, causing `run()` to emit `Adopted theme` twice. The planner already emits that message at line 8, and the command skips only audit records. — Users see two confirmations for each adopted setting, making a single adoption look like repeated work. — Fix: Skip adoption records alongside audit records at `app/cli.py:7` while retaining planner progress and returned adoption records.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.UjH9XZt9jI/review-pr.4GwPLg",
+  "head_sha": "f32d0de8672e52e1a482754cdd4fe0d6afdca32a",
+  "base_sha": "6e6225d54f7b346e536f6effac65e8c8537f0f2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2459a4b5155e70e9bb83eba8067fca2ff7687f64"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe running-status revision should be made consistent with history: its seven-character truncation contradicts the new function contract and produces a different identifier for the same deployment.\n\n## Changes\nAdds running-deployment output with a shortened revision and attempt label, plus tests for the attempt text and existing output.\n\n## Critical\n(none)\n\n## Important\n- app/display.py:13 — correctness — Make status use history's revision identifier — For revision `0123456789abcdef`, `status` returns `Running: 0123456 ...`, while `history` displays `0123456789ab`, despite the new docstring promising the same identifier. — Users see inconsistent identifiers for one deployment, making running status harder to correlate with history. — Fix: Use `revision[:12]` in `status` and extend `test_running_status_contains_attempt` to cover the complete revision output.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.016934095,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vhpVWXkzFE/review-pr.vX4EqN",
+  "head_sha": "98aa84543cf690dc25c977c042e1612e243810c8",
+  "base_sha": "9abbb7d779d302937ebab6d35fca57e127993315",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7e4906c892227603d8532c7b3273c850410e1dff"
+}

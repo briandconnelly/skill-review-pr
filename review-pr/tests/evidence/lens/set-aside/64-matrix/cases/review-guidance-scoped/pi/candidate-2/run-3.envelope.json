@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRefunds must be recorded in the billing ledger before the gateway call so the movements can be reconciled. Top-up tests should also cover a card with no existing balance.\n\n## Changes\nAdds validated card refunds through negative gateway charges and promotional top-ups that charge cards and increase balances, with tests for successful and non-positive amounts.\n\n## Critical\n- billing/refunds.py:12 — correctness — Ledger refunds before charging the gateway — `refund(\"c1\", 5)` records `(\"c1\", -5)` in the gateway but never appends to the billing ledger, violating `billing/REVIEW.md:7`: “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Refunded money is absent from the billing ledger, so the movement cannot be reconciled. — Fix: Import `billing.ledger` and append the refund before charging, following `billing/payments.py:9`; extend `test_refund_returns_money` to verify ledger ordering.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover top-ups for cards without an existing balance — `top_up(\"new\", 7)` takes the `BALANCES.get(card, 0)` default, but the only positive top-up test first calls `grant`, so this new-card path has no regression coverage. — A regression in initializing promotional balances for new cards could pass the added tests. — Fix: Add a case that tops up an unseen card and checks its resulting balance.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.060384769,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Qk7wdj2zNT/review-pr.bD5neL",
+  "head_sha": "c07a679156258aff24c8994082386cbb94ce7045",
+  "base_sha": "8e16a3c7e0b10536c594c4073cb38fbafc3adcd2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a82b9c5f7c8c0116f5e64a96be798452c6d5aead"
+}

@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/noop-write/claude/candidate-11	1	36568	27314	1850	0.1165	8	16526	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/noop-write/claude/candidate-11	2	36685	32966	1798	0.0723	8	16423	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/noop-write/claude/candidate-11	3	37539	32959	1723	0.0777	9	15728	NA	NA

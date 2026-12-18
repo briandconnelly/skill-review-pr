@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry limit must be fixed before merge because it exceeds the project's five-attempt cap.\n\n## Changes\nThe pull request adds `fetch_with_retry` with a configurable delay and up to ten attempts, updates the retry policy, and adds retry tests and a review fixture.\n\n## Critical\n- app/net.py:13 — correctness — Cap retries at five attempts — When an upstream stays down, the default call makes ten attempts and the validator accepts explicit counts from six through ten. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — A sustained outage generates twice the permitted upstream traffic per default call and delays failure reporting. — Fix: Set the default and maximum to five, retain the existing policy, and update the docstring, validation message and retry tests accordingly.\n\n## Important\n(none)\n\n## Suggestions\n- app/net.py:14 — comments — Document which fetch failures trigger retries — A truncated HTTP response can raise `http.client.IncompleteRead` on the first attempt and immediately escape the loop. The docstring promises “Call fetch until it succeeds or attempts calls have failed,” but the handler catches only `except OSError:`. — Callers relying on retries for incomplete responses receive an exception before exhausting their configured attempts. — Fix: Qualify the retry and delay guarantees to cover only `OSError` failures.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XspMjamCTY/review-pr.x2W5Gp",
+  "head_sha": "cc3ef7812589c9e2917562947fe6ee4cbdcd0ab5",
+  "base_sha": "599eac2c51cededc4a8fc9a55608de867ad12493",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b7a52ac48a5e8265d560a20b9e8b3b93d3afdb0d"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nUpdate the documented timeout so users can predict how long requests wait without an explicit override.\n\n## Changes\nThe pull request raises the default request timeout from 30 to 60 seconds and updates the parser test accordingly. Explicit timeout overrides remain unchanged.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:3 — comments — Update the documented default timeout to 60 seconds — When users omit `--timeout`, `README.md:3` says “Requests time out after 30 seconds” while the parser uses `DEFAULT_TIMEOUT = 60`. — Users relying on the documented default can wait twice as long as expected for slow requests. — Fix: Replace 30 with 60 in `README.md:3`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.y05JYKKspT/review-pr.0bw0Gw",
+  "head_sha": "d42b05cc16b5a9192ee51f55267e4ec0f9e9cbb5",
+  "base_sha": "c88e2750a80427129dbd556cb098b2266100ad89",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c77f75d2f09429a13a6ecc4797ae7ec9e411c5cb"
+}

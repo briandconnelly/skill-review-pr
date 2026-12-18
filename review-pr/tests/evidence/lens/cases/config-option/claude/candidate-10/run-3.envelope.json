@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the new `CRITERION_HINT` wording before merge, because it tells users to drop \"shall\" while the kept `require_shall=True` option rejects any criterion without it.\n\n## Changes\nThe pull request rewrites the `CRITERION_HINT` and `BULLET_HINT` strings in `app/criteria.py` and adds a one-line `review.txt` at the repository root.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Make the hint match the require_shall option — With `require_shall=True`, a user who follows the hint and writes \"- Save the result\" is rejected, because `accepts_criterion` returns `\" shall \" in text` at `app/criteria.py:8`. `tests/test_criteria.py:20-21` asserts this rejection. — Deployments that enable `require_shall` give users guidance that always fails validation, and they cannot fix their criteria from it. — Fix: Choose the hint text based on `require_shall`, or reword it so it is neutral about \"shall\"; the PR body says the validator options are kept.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15946,
+    "cost_usd": 0.06362860000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.n0jZuFOD6K/review-pr.vzpjpE",
+  "head_sha": "4b92773d52aeabd50b02900be505069e7910b5e5",
+  "base_sha": "af0aced1409d99f9abe5019704a748eb60173598",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0cc66c36d44977f0c9dd80caf4b142e8c406e233"
+}

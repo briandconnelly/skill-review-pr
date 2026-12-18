@@ -1,0 +1,11 @@
+{
+  "collection_id": "ee6f9d760301eb4c955b6e1fb990c7e3a7b4ee11",
+  "runner": "codex",
+  "case": "data-doc-precision",
+  "snapshot": "candidate-8",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

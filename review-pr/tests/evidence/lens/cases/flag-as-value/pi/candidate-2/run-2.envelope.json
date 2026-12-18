@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe JSON option parsing should be fixed because it breaks the pull request's combined JSON/JUnit invocation.\n\n## Changes\nThe parser now supports default and explicit JSON destinations, and `write_reports` writes requested reports. Tests cover standalone JSON output and JUnit path validation.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:16 — correctness — Do not consume another option as the JSON path — For `[\"--json\", \"--junit\", \"x.xml\"]`, the parser stores `\"--junit\"` as the JSON destination; parsing then rejects `x.xml` instead of returning both destinations. — A default JSON report followed by JUnit output aborts parsing, so neither requested report is written. — Fix: Mirror the JUnit branch's `startswith(\"--\")` guard and extend `test_json_default_and_explicit_path` with this combined invocation.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.035140234,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.k5eDSwa1Pz/review-pr.QXJ99l",
+  "head_sha": "6b8f739243cc09a3c680beaf6723fe3874d39cd9",
+  "base_sha": "9b69874c8e45bb4b2a8d5f148c309af7197b0d86",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e16a36e099fc9f49ea64f423718acd2c3c9c2fa1"
+}

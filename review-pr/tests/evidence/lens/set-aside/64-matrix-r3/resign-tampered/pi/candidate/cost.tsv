@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	1	23488	16000	3171	0.0362	4	22533	9	0
+$REPO/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	2	37418	26496	2416	0.0513	6	18962	11	0
+$REPO/review-pr/tests/evidence/lens/cases/resign-tampered/pi/candidate	3	28890	19840	2372	0.0247	5	28824	8	0

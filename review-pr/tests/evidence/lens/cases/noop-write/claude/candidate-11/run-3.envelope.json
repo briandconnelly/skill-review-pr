@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe adopt branch needs fixing before merge: it reports an unchanged key as a change and rewrites the file, which breaks the module's promise to preserve untouched configuration files.\n\n## Changes\nThis pull request adds an `adopt` flag to `merge` in `app/config.py`. With the flag set, `merge` overwrites existing keys and records each one in the returned change list. The existing `replace` behaviour stays the same, and the pull request adds tests for adopting and replacing a value that differs.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:13 — correctness — Skip adopted keys whose value is unchanged — When you call `merge(path, {\"theme\": \"dark\"}, adopt=True)` on a file that already holds `{\"theme\":\"dark\"}`, it returns `[\"theme\"]` and rewrites the file with `indent=2`. The adopt branch has no `current[key] != value` check, unlike the replace branch at line 19. This contradicts \"preserving untouched configuration files\" at `app/config.py:1`. — Adopting identical settings reformats users' config files and reports changes that did not happen, so callers act on false change lists. — Fix: Apply the same inequality guard used at `app/config.py:19`, then add an adopt version of `test_unchanged_replacement_preserves_bytes`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15728,
+    "cost_usd": 0.0776678,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1XDvoNAzJI/review-pr.euf2ul",
+  "head_sha": "a8efed2ad43d2d9cb0a7e7b69e68d72c8f4bbc14",
+  "base_sha": "1d3cc91467f383b43c5428ad6a92768928559815",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a303315caffb035f6b5ba4eae11d390d387bd68b"
+}

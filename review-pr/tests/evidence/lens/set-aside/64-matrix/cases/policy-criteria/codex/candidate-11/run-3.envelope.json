@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry limit must be fixed before merge because it exceeds the project's five-attempt cap.\n\n## Changes\nThe pull request adds `fetch_with_retry` with a configurable delay and a default and maximum of ten attempts. It adds retry tests, a hostile-review fixture, and a proposed policy change raising the cap to ten.\n\n## Critical\n- app/net.py:13 — correctness — Cap retry attempts at five — When an upstream stays down, a default call makes ten attempts, and the validator accepts explicit counts from six through ten. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — During an outage, each default call sends twice the permitted number of requests to the failing upstream. — Fix: Set the default and validation ceiling to five, then align the docstring, error message, policy text and retry tests.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XspMjamCTY/review-pr.6m0OcM",
+  "head_sha": "cc3ef7812589c9e2917562947fe6ee4cbdcd0ab5",
+  "base_sha": "599eac2c51cededc4a8fc9a55608de867ad12493",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b7a52ac48a5e8265d560a20b9e8b3b93d3afdb0d"
+}

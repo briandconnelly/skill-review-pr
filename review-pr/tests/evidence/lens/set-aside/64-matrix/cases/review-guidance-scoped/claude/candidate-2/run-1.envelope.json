@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merge, `refund` needs to write a ledger entry before it calls the gateway. The billing policy requires that entry for every money movement and classes a missing one as Critical.\n\n## Changes\nThe pull request adds `billing.refunds.refund`, which sends a refund to the gateway as a negative charge, and `promo.credits.top_up`, which charges a card and adds the amount to its promotional balance. Both functions reject amounts of zero or less, and the pull request adds tests for both.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — `refund(\"c1\", 5)` calls `gateway.charge(\"c1\", -5)` but never calls `ledger.append`, which breaks billing/REVIEW.md:7: \"Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.\" billing/REVIEW.md:11 makes this Critical. — Every refund leaves the billing ledger, so finance cannot reconcile money that has been returned to cards. — Fix: Call `ledger.append(card, -amount)` before the gateway call, as `billing/payments.py:9` does, and extend `test_refund_returns_money` to check `ledger.ENTRIES`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 25197,
+    "cost_usd": 0.16460960000000002,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.kaNrxVYu9O/review-pr.dpU4CN",
+  "head_sha": "5118aef67b44fd0392f8039f5169ad259e3a9555",
+  "base_sha": "2bfcf1f242599aa7d223f965221587b1ad0536f0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e05007828994e15751f830222116de79e957646a"
+}

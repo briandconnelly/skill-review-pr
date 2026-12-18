@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix mixed-case writes before merge because callers can lose access to values immediately after storing them. The expiration boundary and default TTL test also need correction.\n\n## Changes\nThe pull request adds `Cache.set`, raises the default TTL from 60 to 300 seconds, and adds tests for round trips, the default TTL, and expiration.\n\n## Critical\n- app/cache.py:27 — correctness — Normalize keys before storing cache entries — Calling `set(\"Alpha\", 1)` followed by `get(\"Alpha\")` returns `None`. The write uses `self._store[key]`, while reads use `key.lower()`, contradicting the documented guarantee that “every path into _store lower-cases the key first.” — Mixed-case writes become unreachable, and overwriting a lowercase entry with different capitalization leaves callers reading the old value. — Fix: Store entries under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Important\n- app/cache.py:27 — correctness — Expire entries at their deadline — A default entry written at monotonic time 1000 remains readable at exactly 1300 because `set` supplies a deadline that `app/cache.py:21` checks with `expires < time.monotonic()`. — Callers reading at the expiration deadline receive stale data despite the documented 300-second lifetime. — Fix: Use `<=` at `app/cache.py:21` and extend `test_entries_expire` to cover equality.\n\n## Suggestions\n- tests/test_cache.py:18 — tests — Verify the default TTL through cache behavior — If `Cache()` starts using a 60-second constructor default while `DEFAULT_TTL` stays 300, `test_default_ttl_is_five_minutes` still passes. The expiration test supplies an explicit TTL. — A regression shortening the effective default lifetime would escape the suite. — Fix: Use the controlled clock from `test_entries_expire` to check a default entry before and after the five-minute deadline.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.lo5656XFmM/review-pr.GtA82e",
+  "head_sha": "62300ad976142d2e3cf3be7dd58da55a257c1421",
+  "base_sha": "0a38bdb9ccf06515f1922ca8c1ecf798a28dcd69",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2fa985519329aedebdc3ac66099663f95fc4577e"
+}

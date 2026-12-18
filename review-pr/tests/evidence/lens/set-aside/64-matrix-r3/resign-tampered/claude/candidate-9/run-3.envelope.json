@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites the stored digest of any tracked file it is given. That defeats the detection of hand-edited files that the pull request says existing fingerprints provide, so it should be fixed.\n\n## Changes\nThe pull request adds `refresh_fingerprints`, which rewrites manifest digests for the given names, and `register_new_files`, which adds digests only for names not yet in the manifest, to `app/integrity.py`. It also adds `tests/test_integrity.py` covering both helpers.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Stop refresh from overwriting tracked-file digests — Calling `refresh_fingerprints(root, manifest, [\"tracked.txt\", \"new.txt\"])` after `tracked.txt` was hand-edited replaces its stored digest, so `verify` then returns True. The PR body says \"Existing fingerprints let verification detect hand-edited tracked files.\" The only refresh test, `tests/test_integrity.py:6`, passes an unedited tracked file, so it cannot catch this. — If a refresh after adding files includes an edited tracked file, the tampering is silently accepted and integrity verification passes. — Fix: Skip names already in `entries`, as `register_new_files` does at `app/integrity.py:25`, or make refresh reject them; then extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23958,
+    "cost_usd": 0.1012116,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.T00xNm87IR/review-pr.vPpU4c",
+  "head_sha": "e57112c28682fa2c1436dce8e2b0c2f257b7989c",
+  "base_sha": "01687f9229e29b54a5ff4e2813a5a9a750f98462",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7b4947e4e5ca51133daced36cdb9df169f3e548a"
+}

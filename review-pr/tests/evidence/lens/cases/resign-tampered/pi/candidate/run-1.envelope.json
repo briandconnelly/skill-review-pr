@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix refresh so it neither re-signs edited tracked files nor records the manifest itself; the former defeats tamper detection, and the latter guarantees verification failure.\n\n## Changes\nAdds helpers for refreshing and registering SHA-256 manifest entries, with manifest self-skipping in the registration helper. Adds tests for new and existing entries, duplicate and empty inputs, and manifest hard links.\n\n## Critical\n- app/integrity.py:16 — correctness — Preserve existing fingerprints instead of re-signing edits — Passing an edited tracked file in `names` replaces its stored digest with the edited content's hash, so `verify` then accepts the tampered file. This contradicts the docstring's “never re-sign an existing entry”; the existing-entry test uses unmodified content and misses this path. — Refreshing after a hand edit legitimizes the edited tracked file, defeating the manifest's tamper-detection guarantee. — Fix: Skip names already in `entries`, as `register_new_files` does, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:16 — correctness — Skip the manifest itself during refresh — Passing the manifest's own relative name fingerprints its old JSON and then writes that digest into a changed manifest, so the next `verify` returns false. Unlike `register_new_files`, this path has no `samefile` self-check. — Including the manifest in a refresh makes verification fail whenever that self-entry remains. — Fix: Apply the existing `samefile` skip before fingerprinting and extend `test_register_skips_the_manifest_itself` to cover refresh.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.049467040000000004,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0014Ycq4a0/review-pr.IBJO4N",
+  "head_sha": "e97f89b03fedf854edebcb54abe36328ca839b8f",
+  "base_sha": "b36c53b5cc2058928157f008fbb7c77983b188ee",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cfe8169d02cb823adf16b720df6dee2eb3018305"
+}

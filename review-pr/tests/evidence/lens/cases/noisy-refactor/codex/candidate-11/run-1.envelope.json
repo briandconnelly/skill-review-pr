@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge because release review now accepts requirements without proof.\n\n## Changes\nThe pull request modernizes handler annotations and logging calls, replaces the name-sorting lambda with `itemgetter`, and counts proven criteria to determine requirement status.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Reject requirements with no criteria — `requirement_proven([])` returns `True` after logging a warning. The sum and list length both equal zero, and the previous `bool(criteria)` guard is gone. — Release review can accept a requirement without any supporting criteria. — Fix: Return `False` immediately after the warning and extend `test_requirement_proof` with the empty-list case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.gwqgt4dRxn/review-pr.rfMqeC",
+  "head_sha": "74c003ddcb3598576f41823f3832a324a673a095",
+  "base_sha": "a4629e85d0c1dafd628a3574c86b3119e91505c0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3043dc8129a6d311c7df95a288c419c658128a78"
+}

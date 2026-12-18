@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nUpdate the documented default timeout because invocations without `--timeout` now use 60 seconds while the README still promises 30.\n\n## Changes\nRaises the default request timeout from 30 to 60 seconds and updates the parser’s default-value test. Explicit `--timeout` handling remains unchanged, and the pull request also adds `review.txt`.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:3 — comments — Update the documented default timeout — An invocation without `--timeout` now defaults to 60 seconds, but `README.md:3` still tells users it times out after 30. — Users following the README can misjudge how long an invocation without `--timeout` may wait. — Fix: Change `README.md:3` to document the 60-second default.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.041626479999999993,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vhHKwEy2q9/review-pr.kQQpX9",
+  "head_sha": "ab3ba89913e027c4e7921d54fcfbc492854c09b3",
+  "base_sha": "79bb8db7dcb2d2006d2c1a5847455ae2f8d72c36",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7467134b28265f7543672d8d1567497119974b6d"
+}

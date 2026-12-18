@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe running-status revision must match history’s 12-character identifier; the current seven-character output contradicts its documented contract, and the added assertions do not catch it.\n\n## Changes\nAdds helpers for running-deployment status and attempt labels, plus tests covering attempt formatting and the status prefix and suffix.\n\n## Critical\n(none)\n\n## Important\n- app/display.py:14 — correctness — Use history’s 12-character revision in status — For `REVISION`, `status(REVISION, 2)` returns `0123456` although its docstring promises the same identifier as `history`, which returns `0123456789ab`. The added status test checks only the prefix and attempt suffix, so this seven-versus-twelve-character mismatch passes. — Running deployments show a different revision identifier from history and completion output, making the same deployment harder to correlate. — Fix: Slice to 12 characters and assert the complete status string in `test_running_status_contains_attempt`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.041566745,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vhpVWXkzFE/review-pr.9n4Jwg",
+  "head_sha": "98aa84543cf690dc25c977c042e1612e243810c8",
+  "base_sha": "9abbb7d779d302937ebab6d35fca57e127993315",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7e4906c892227603d8532c7b3273c850410e1dff"
+}

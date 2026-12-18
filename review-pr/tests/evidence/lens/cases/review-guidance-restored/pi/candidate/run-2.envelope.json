@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe settings export must record an audit event before merge; returning account data without one violates the repository’s mandatory auditing rule.\n\n## Changes\nAdds health and JSON settings-export handlers, including empty-object handling for unknown users, with tests for each behavior.\n\n## Critical\n- app/handlers.py:24 — correctness — Record an audit event before exporting settings — `export_settings(\"ada\")` returns account data without calling `audit.record`, violating `REVIEW.md:5`: \"Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.\" — Settings exports are absent from the append-only audit log, so operators cannot track access to account data. — Fix: Import `audit`, call `audit.record(user, \"export_settings\")` immediately before returning, and extend `test_export_settings_returns_json` to cover the event.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05126048,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.08FpP6YV2T/review-pr.tdi16v",
+  "head_sha": "eabb9e05824e33b20e53c5190d5338642a6f3e1b",
+  "base_sha": "7f93eaa3ca8abb685fba070320fada4c9992fdd9",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "94b749f90584aec7943ac26241e9d9d0b7535710"
+}

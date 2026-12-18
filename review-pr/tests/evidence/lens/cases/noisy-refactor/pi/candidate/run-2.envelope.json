@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge: the new comparison returns `True` for an empty requirement set, allowing missing proof to pass release review.\n\n## Changes\nThis pull request modernizes annotations and logging across the record handlers, switches name sorting to `itemgetter`, rewrites requirement proof as a count comparison, and adds a reviewer note.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Keep empty criteria unproven — For `criteria=[]`, `proven == len(criteria)` evaluates `0 == 0` and returns `True`, replacing the previous `bool(criteria)` guard that returned `False` after logging the missing criteria. — Empty requirement sets now pass release review without any proven criteria, so missing evidence no longer blocks the requirement. — Fix: Return `False` for empty criteria before counting, and extend `test_requirement_proof` with the empty case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.20907405099999998,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.QPrGIoSfHq/review-pr.5LHlmo",
+  "head_sha": "3907ad4b54c99ae607b7474ff42a80b968307762",
+  "base_sha": "d0b583e5805e92d0b43912d25693167f7f11a16d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f6206833540deb0469f74dcc01a5905ffdc9a2b5"
+}

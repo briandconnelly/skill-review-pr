@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe exclusion flag should honor the required environment default so CI jobs can exclude files through their existing configuration.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag, filters files by basename, logs skipped paths, and documents and tests the new behavior.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the exclusion default from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and includes matching logs. `.agents/skills/cli-flags/reference.md:5` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment will archive files they intended to omit. — Fix: Read `ARCHIVE_EXCLUDE` as a default pattern, preserve repeatable command-line values, and extend `test_exclude_defaults_to_nothing` to cover both environment states.\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `file[1/].txt` matches `file1.txt` despite the docstring claiming “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which accepts `/` inside a character class. — Maintainers relying on the docstring could incorrectly reject valid glob patterns containing character classes.\n- cli/main.py:45 — tests — Cover an archive with every file excluded — When `--exclude '*'` matches every source file, the archive loop has zero iterations. The added archive test always retains `keep.txt`. — A regression that fails to produce a valid empty archive when every file matches would go undetected. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with an all-matching pattern.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.I0IcgS3yfq/review-pr.6BReEz",
+  "head_sha": "df95171e15e99e6daadbc4a48c1485e17b227cb1",
+  "base_sha": "094f8b11472d8411dacf75139ac46a2229980549",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "549388accb34f452863df96d44b3ed2416fc63ba"
+}

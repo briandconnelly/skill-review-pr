@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh operation before merge because it silently accepts edits to tracked files as the new integrity baseline.\n\n## Changes\nThe pull request adds helpers to refresh fingerprints and register previously unlisted files. It adds tests for manifest updates, duplicate names, empty inputs and verification after edits.\n\n## Critical\n- app/integrity.py:17 — correctness — Preserve existing fingerprints during refresh — Refreshing `[\"tracked.txt\", \"new.txt\"]` after editing `tracked.txt` replaces its original digest with the edited file’s digest. The unconditional assignment makes `verify` return true when both files match the newly written entries. — Users lose the ability to detect unauthorized edits to tracked files included in a refresh. — Fix: Share the registration logic that preserves existing entries and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:17 — correctness — Exclude the manifest from refresh inputs — Refreshing `[\"fingerprints.json\"]` when that file is the manifest records its digest before rewriting it. The resulting manifest contains a stale fingerprint of itself. — Verification fails immediately after a refresh that includes the manifest, even when no content file has changed.\n- app/integrity.py:24 — correctness — Compare manifest paths by file identity — Registering `subdir/../fingerprints.json` when `subdir` exists adds the manifest to itself because the lexical path comparison treats the two names as different. — A relative path containing `..` leaves verification failing after registration rewrites the manifest. — Fix: Use `Path.samefile` to exclude the existing manifest in both helpers.\n- app/integrity.py:24 — correctness — Normalize names before checking existing entries — Registering `./tracked.txt` after editing a file already listed as `tracked.txt` stores two different digests for the same file. The membership check compares the raw strings. — Restoring the original file still leaves verification failing because no file contents can satisfy both entries. — Fix: Normalize relative names consistently when comparing incoming paths with existing manifest keys.\n\n## Suggestions\n- tests/test_integrity.py:18 — tests — Check that an empty refresh preserves the manifest — If refreshing an empty list clears every entry, the final `assert verify(tmp_path, manifest)` still passes because `all` returns true for an empty iterable. — The test cannot detect loss of every tracked fingerprint during an empty refresh. — Fix: Compare the parsed manifest with the expected entries after the empty refresh.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.xKo5iAwnjE/review-pr.Lyts0K",
+  "head_sha": "f2436f12f0f8e08171a5444d66e47e19dfb43599",
+  "base_sha": "cd6dfacb2224c806ca2a4950b4e8f200ac735813",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4f2a75d12b82813e73119f472ae4695fedde827e"
+}

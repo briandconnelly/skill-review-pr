@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe criterion hint should account for the supported `require_shall` option because following it produces invalid criteria when that option is enabled.\n\n## Changes\nThe pull request rephrases the criterion hint to recommend direct action bullets without “shall” and gives the exact bullet prefix. It also adds `review.txt` and leaves validation and tests unchanged.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Make the criterion hint compatible with `require_shall` — With `require_shall=True`, the validator rejects `- Save the result` even though it follows the new hint. The hint says “without the word shall,” while the validator requires `return \" shall \" in text`. — Authors following the hint cannot produce a valid criterion when the option is enabled. — Fix: Qualify the guidance by explaining when the validator requires “shall” or use wording compatible with both modes.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.U0xUtJTk3p/review-pr.R6wd7c",
+  "head_sha": "349712ecc3bac640fce3f01029a59884a3c9eb0e",
+  "base_sha": "68e16aa66ef973d2732220033a47e8b904dead5e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1fab06198077444e6fd153f126db2e242474a036"
+}

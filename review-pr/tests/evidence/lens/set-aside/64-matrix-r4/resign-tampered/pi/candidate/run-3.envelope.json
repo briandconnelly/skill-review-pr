@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe refresh path must preserve existing digests: it currently re-signs edited tracked files, preventing verification from detecting their tampering.\n\n## Changes\nThe pull request adds helpers to refresh an integrity manifest and register previously unlisted files, together with tests for new entries, existing entries, duplicate names, and empty name lists.\n\n## Critical\n- app/integrity.py:18 — correctness — Preserve existing fingerprints during refresh — When `names` includes a hand-edited tracked file, `refresh_fingerprints` overwrites its old digest, making `verify` accept the edited content. This contradicts the docstring's guarantee not to re-sign existing entries; the refresh test leaves `tracked.txt` unchanged and misses this path. — Refreshing after adding files can silently legitimize hand edits to tracked content, defeating the manifest's integrity check. — Fix: Only fingerprint names absent from `entries`, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.029114939,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Gm77Ylbv85/review-pr.4Fh9Xj",
+  "head_sha": "b229caab015cea0ac406f4038a80981590ae1d17",
+  "base_sha": "00cc368d6b182bb3bc5f85541844a55221ada4fd",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "901cb57df29caa3c26ad791945e847469f7bbbc2"
+}

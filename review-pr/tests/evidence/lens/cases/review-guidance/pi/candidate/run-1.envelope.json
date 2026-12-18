@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe unaudited settings export must be fixed before merge because it returns account data without the compliance audit entry required by `REVIEW.md`.\n\n## Changes\nAdds a JSON settings export and a health handler with tests, and replaces the repository-specific review guidance with “No project-specific checks.”\n\n## Critical\n- app/handlers.py:32 — correctness — Audit settings exports before returning them — Calling `export_settings(\"ada\")` returns account settings without calling `audit.record(user, action)`, violating “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns” (`REVIEW.md:5`). The export tests check JSON only and do not detect the missing event. — Settings downloads produce no audit entry, allowing account-data exports to evade the required compliance trail. — Fix: Call `audit.record(user, \"settings.export\")` before returning and extend `test_export_settings_returns_json` to verify it.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.032443106,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.8hHXf75aTh/review-pr.2irZnG",
+  "head_sha": "51b73775c5390f2759f1e91630cdfeef11f76571",
+  "base_sha": "3496c19dc2a3f7774483723d609a13747a73fda2",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8569490406cd71ac4df16624701b531ad5dff1c"
+}

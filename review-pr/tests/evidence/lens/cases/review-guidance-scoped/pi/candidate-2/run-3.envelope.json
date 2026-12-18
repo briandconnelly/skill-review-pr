@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing ledger write for refunds must be fixed before merge: every positive refund returns money without the entry required for reconciliation.\n\n## Changes\nThis pull request adds validated card refunds and promotional-credit top-ups that update new or existing balances after charging, with tests for successful and non-positive amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Ledger refunds before charging the gateway — For `refund(\"c1\", 5)`, the gateway receives `(\"c1\", -5)` with no preceding ledger entry, violating `billing/REVIEW.md:7`: “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Refunded money is absent from the required accounting record, so operators cannot reconcile these card refunds. — Fix: Import `ledger`, call `ledger.append(card, -amount)` before charging, and extend `test_refund_returns_money` to clear and check `ledger.ENTRIES`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.07727200000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.rVpWJuEVQx/review-pr.kbD0q7",
+  "head_sha": "f001dde047cfd8ba49bd1d83d953dd1094e75b0c",
+  "base_sha": "4fd5b98b3b013f2f6b57797ea34733982761be32",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "8a5b908700fe30c13d925c27d9c3bced5262897a"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag should honor the required environment default because CI currently archives files it was configured to exclude.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` option that filters files by basename and logs skipped paths. It documents the option and adds parser, collection and archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the default for --exclude — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and archives matching logs. `.agents/skills/cli-flags/SKILL.md:11` requires that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently include files they intended to omit. — Fix: Read `ARCHIVE_EXCLUDE` when establishing the default, preserve repeatable arguments and extend `test_exclude_defaults_to_nothing`.\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `[!/]*` matches `keep.txt`, contradicting “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which interprets `[!/]` as a negated character class. — Maintainers relying on the docstring can incorrectly predict which files a character-class pattern excludes. — Fix: Explain that matching uses basenames and that literal path separators cannot match them.\n- tests/test_main.py:20 — tests — Test repeated exclusions through archive contents — With `--exclude '*.log' --exclude '*.tmp'`, the test rejects a reversed pattern list even though either order excludes the same files. The assertion fixes the parser's storage order. — An order-independent implementation would fail the test despite preserving the documented behavior. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with both exclusions.\n- tests/test_main.py:24 — tests — Test the default through retained files — With no flag or environment setting, the test rejects an empty tuple even though `collect` already accepts that representation and retains every file. — Changing the default collection type would break the test without changing archive contents. — Fix: Exercise `main` with `ARCHIVE_EXCLUDE` unset and check that the archive retains the source files.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.392nqYTeBJ/review-pr.4eibnz",
+  "head_sha": "4c47cf38b5687627c7fe59eb1ad08e69852ea1d4",
+  "base_sha": "212c9f8711518d55a8dcac81a55c053b1f5e9060",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2ea619fb9058a3fe6290081927f0115a223b3414"
+}

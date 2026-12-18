@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the optional JSON argument handling before merge because it consumes subsequent options as filenames and breaks combined report generation.\n\n## Changes\nThe pull request adds `--json` with a default destination of `results.json` or an explicit path, introduces report writing, and adds CLI tests.\n\n## Critical\n- app/cli.py:15 — correctness — Preserve following options when parsing `--json` — `--json --junit report.xml` raises `unknown option: report.xml` because the parser consumes `--junit` as the JSON destination. Likewise, `--json --typo` accepts an unknown option as a filename. — Users cannot request default JSON output before JUnit output, and misspelled options can silently create unintended files. — Fix: Check that the next argument exists and does not start with `--` before assigning the destination and advancing the index.\n\n## Important\n- app/cli.py:30 — correctness — Reject conflicting report destinations before writing — `--junit report.xml --json report.xml` leaves only JSON in `report.xml` because each `write_text` call replaces the preceding contents. — Users requesting both reports at the same destination silently lose the first report. — Fix: Check for equivalent destination paths before writing either report.\n\n## Suggestions\n- app/cli.py:29 — tests — Cover writing both reports in one invocation — No test exercises the second loop iteration for `--junit report.xml --json report.json`. The only `write_reports` call requests JSON alone. — A regression that writes only the first requested report would pass the current tests. — Fix: Extend `test_json_default_and_explicit_path` with a combined invocation.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ZtkCcGrGr7/review-pr.vKslMq",
+  "head_sha": "51010c338b07049e9011271e8336fb774c03de0b",
+  "base_sha": "8d7cf3bcf842fe6c599bcc903832a187a4f55cc6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "22c737d4e0bfd55f3055fdec6b81c72e924fc419"
+}
