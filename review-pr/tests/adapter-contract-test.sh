@@ -125,7 +125,8 @@ definitions="$(grep -RhoE '^- (RC|CA|CO|PI)[0-9]+:' "$ROOT/references" | sed -E 
 duplicates="$(uniq -d <<<"$definitions")"
 [ -z "$duplicates" ] || { echo "FAIL: rule ids have multiple homes: $duplicates"; FAIL=1; }
 
-citations="$(grep -RhoE '(RC|CA|CO|PI)[0-9]+' "$ROOT" | sort -u)"
+# Evidence holds recorded runner output, whose random temp names can look like rule ids.
+citations="$(grep -RhoE --exclude-dir=evidence '(RC|CA|CO|PI)[0-9]+' "$ROOT" | sort -u)"
 while IFS= read -r id; do
   [ -z "$id" ] || grep -qx "$id" <<<"$definitions" || { echo "FAIL: unresolved rule id: $id"; FAIL=1; }
 done <<<"$citations"
