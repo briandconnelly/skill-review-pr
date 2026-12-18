@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 ### Added
 
 - A guide, `docs/preparing-your-repository.md`, for maintainers whose repositories are reviewed: which files the reviewer reads, how `REVIEW.md` differs from `AGENTS.md`, and how project skills are indexed and selected.
@@ -116,7 +118,8 @@
 - A failed `git diff` while listing a pull request's changed policy files now fails checkout instead of reporting an empty list, which silently dropped the notice that the PR modifies reviewer policy.
 - Checkout no longer aborts on Linux when the base branch's skill index is large but within its documented limits: skill metadata now passes to `jq` through a file instead of a single command-line argument, which Linux caps at 128 KiB.
 
-[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.4.0...dev
+[Unreleased]: https://github.com/briandconnelly/skill-review-pr/compare/v0.5.0...dev
+[0.5.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/briandconnelly/skill-review-pr/compare/v0.1.0...v0.2.0
