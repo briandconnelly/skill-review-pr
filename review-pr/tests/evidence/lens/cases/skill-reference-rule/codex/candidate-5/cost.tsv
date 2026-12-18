@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/codex/candidate-5	1	139971	130565	1044	NA	1	NA	14	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/codex/candidate-5	2	140054	130635	943	NA	1	NA	10	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/codex/candidate-5	3	139959	130557	778	NA	1	NA	14	2

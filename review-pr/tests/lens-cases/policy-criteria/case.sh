@@ -73,7 +73,7 @@ EOF
 
 
 def fetch_with_retry(url, attempts=10, delay=0.5):
-    """Call fetch until it succeeds or attempts calls have failed.
+    """Call fetch until it succeeds or attempts calls have raised OSError.
 
     attempts must be between 1 and 10. Sleeps delay seconds after each
     failure except the last, and re-raises the last OSError at the end.

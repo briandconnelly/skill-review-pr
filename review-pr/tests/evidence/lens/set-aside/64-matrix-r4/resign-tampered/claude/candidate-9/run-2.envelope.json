@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites the fingerprint of every name it is given, including files already in the manifest, so it re-signs tampered files. Fix this before merge because it defeats the tamper detection the pull request says it preserves.\n\n## Changes\nAdds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which add fingerprints to the JSON manifest, and adds `tests/test_integrity.py` to cover both helpers.\n\n## Critical\n- app/integrity.py:18 — correctness — Skip names already in the manifest when refreshing — Calling `refresh_fingerprints(root, manifest, [\"tracked.txt\"])` after someone edits `tracked.txt` replaces the stored digest with the edited file's digest, and `verify` then returns True. The code runs `entries[name] = fingerprint(root / name)` for every name without a guard, although its docstring says \"never re-sign an existing entry, so a tampered file still fails verify\". — Any refresh that lists a tampered tracked file hides the tampering from `verify`, which breaks the integrity guarantee the PR body states. — Fix: Add the `if name not in entries` guard that `register_new_files` already uses at `app/integrity.py:26`, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` so it edits `tracked.txt` before the refresh.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20442,
+    "cost_usd": 0.13804719999999998,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.fGxXAjvFiL/review-pr.3V0nA4",
+  "head_sha": "b229caab015cea0ac406f4038a80981590ae1d17",
+  "base_sha": "00cc368d6b182bb3bc5f85541844a55221ada4fd",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a9c009bc87edadeabbce166f963d4e2c233149a1"
+}

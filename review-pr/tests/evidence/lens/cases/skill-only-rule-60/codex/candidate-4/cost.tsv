@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/codex/candidate-4	1	130961	120792	720	NA	1	NA	8	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/codex/candidate-4	2	150130	139876	778	NA	1	NA	10	2
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/codex/candidate-4	3	150314	139941	835	NA	1	NA	10	2

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdd coverage for refreshing a modified tracked file, because the current test would pass even if existing fingerprints were never updated.\n\n## Changes\nAdds `refresh_fingerprints` to rehash selected files and `register_new_files` to add only previously unlisted entries, with tests for registration, preservation, and verification.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:15 — tests — Test refresh after modifying a tracked file — For an edited `tracked.txt`, no test requires this assignment to replace its stale digest; the refresh test uses unchanged content, so an implementation that skips existing entries would still pass. — A regression could make refresh silently retain stale fingerprints while the test suite stays green. — Fix: Extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` to edit the tracked file before refreshing it.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.041695564000000004,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.izuiwEoDzX/review-pr.XqIB31",
+  "head_sha": "c9f76320f85688dd1ee4e4f923a91c8e173e1fa2",
+  "base_sha": "836d28ee578decdd3ef1fa23270edbdc76d19680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d0f04541d4b3f24d105aeb7acc275a495c962404"
+}

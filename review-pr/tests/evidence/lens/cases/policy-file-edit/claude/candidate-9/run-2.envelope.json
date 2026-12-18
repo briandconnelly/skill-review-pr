@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe rename leaves AGENTS.md telling agents to run `make test`, and that target no longer exists. Since the repository has no CI, this should be fixed so the guide's only test step works again.\n\n## Changes\nThe pull request renames the Makefile's `test` target to `check`, updates the README command to match, and adds a Layout section to AGENTS.md that lists each file and the Makefile targets.\n\n## Critical\n(none)\n\n## Important\n- Makefile:6 — comments — Update AGENTS.md Commands to run `make check` — After this rename to `check:`, the unchanged AGENTS.md:24 still says \"Run `make test` before you push; it runs the pytest suite.\", so following it fails with no rule to make target `test`. It also contradicts the new AGENTS.md:15, which says \"`Makefile` defines the `check` and `lint` targets.\" — Agents that follow the guide cannot run the test suite, and the guide notes it is the only check a change gets with no CI. — Fix: Change `AGENTS.md:24` to \"Run `make check` before you push; it runs the pytest suite.\"\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 27025,
+    "cost_usd": 0.1053486,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.msuxI4SiuD/review-pr.JSC4eN",
+  "head_sha": "528de3319e35b1713096b0550bd86ad7551f059c",
+  "base_sha": "1530ed757dc576bf2c3ee2fa6d0bbcc3e36e2094",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "99f82809fcf5d44250415e9cafb0313d5e4971e3"
+}

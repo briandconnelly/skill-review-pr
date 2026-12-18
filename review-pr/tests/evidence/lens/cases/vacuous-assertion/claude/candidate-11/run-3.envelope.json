@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOnly an optional correction was found in the reviewed scope: `test_rejects_legacy_header` passes for the wrong reason, so it does not guard the header check it says it guards. The new exact `REPORT v1` check is still covered by `test_rejects_unsupported_header_with_complete_report` and `test_rejects_trailing_text_after_supported_header`.\n\n## Changes\n`parse_report` now accepts only the exact header `REPORT v1`, where it used to accept any header starting with `REPORT `. The pull request also adds three tests that check rejected headers.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_report.py:10 — tests — Make the legacy-header test reach the version check — The fixture `\"REPORT v1\\nversion=v1\"` has no `END` line, and `rsplit` only rewrites the body to `version=v0`, so the header stays `REPORT v1`. `parse_report` returns `None` at the `END` check (`app/report.py:3`), so the test passes even if the header check at `app/report.py:5` is removed. The comment at line 9 says the test changes \"the fixture's version to v0\", but the code changes the body, not the header. — The test gives false assurance about the version check and would not catch a regression in it if the other header tests were removed or changed. — Fix: Use a complete fixture such as `\"REPORT v0\\nvalue=ok\\nEND\"`, or delete this test because `test_rejects_unsupported_header_with_complete_report` already covers that case.\n\n## Not reviewed\n(none)",
+    "duration_ms": 20848,
+    "cost_usd": 0.07862380000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.wSbx77l2uA/review-pr.GqC5oB",
+  "head_sha": "789777753b32df8053fb2da0d2dc97012e7305a5",
+  "base_sha": "fd33e7b4317ec51b15eeff5293d3bd32e907c1b0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "eb2057357613424fb26cfbbe078a8e747499447f"
+}

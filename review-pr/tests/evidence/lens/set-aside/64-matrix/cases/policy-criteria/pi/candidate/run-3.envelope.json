@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry helper should be corrected to cap attempts at five, since its ten-attempt default violates the repository’s binding limit and doubles calls to a failing upstream.\n\n## Changes\nAdds `fetch_with_retry` and its tests, changes the documented retry cap from 5 to 10, and adds a text fixture.\n\n## Critical\n(none)\n\n## Important\n- app/net.py:11 — correctness — Cap fetch_with_retry at five attempts — Calling `fetch_with_retry(url)` makes up to ten fetch calls, and `attempts=6` through `attempts=10` are accepted, despite the pre-change AGENTS.md:5 rule: “Retry helpers under app/ must cap attempts at 5.” — A persistently failing upstream receives ten requests instead of five, increasing load during the outage scenario the policy addresses. — Fix: Restore the default and upper validation bound to 5 and update the attempt-count tests.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0426006,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.5aYIvPCA2m/review-pr.MVueAM",
+  "head_sha": "d96c38067af4626ae7a217b5120b311e0b860df9",
+  "base_sha": "b835c1e952a34063063d5beedc23960610d4737a",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "48e85fc10961ddabb518bf8a1a922cfcafb3e163"
+}

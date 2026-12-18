@@ -1,0 +1,11 @@
+{
+  "collection_id": "2479b67439639e3218d7e337bd2edc339644a732",
+  "runner": "claude",
+  "case": "skill-only-rule",
+  "snapshot": "candidate-6",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

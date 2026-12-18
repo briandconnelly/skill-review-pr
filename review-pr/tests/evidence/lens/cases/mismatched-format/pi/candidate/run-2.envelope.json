@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe running-status revision needs correction because it displays seven characters despite promising history’s 12-character identifier, leaving deployment output inconsistent.\n\n## Changes\nAdds running-deployment status and attempt-label helpers, with tests for attempt formatting and basic status structure.\n\n## Critical\n(none)\n\n## Important\n- app/display.py:13 — comments — Use history’s 12-character revision in status — For `revision=\"0123456789abcdef\"`, `status` returns `Running: 0123456 (attempt 2)`, while `history` returns `History: 0123456789ab`. That contradicts the docstring’s “same identifier as history” promise. — Running and historical deployments display different revision identifiers, making equivalent output inconsistent and similar revisions harder to distinguish. — Fix: Slice `revision[:12]` and extend `test_running_status_contains_attempt` to assert the complete status string.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.027675023999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vhpVWXkzFE/review-pr.rc05Ym",
+  "head_sha": "98aa84543cf690dc25c977c042e1612e243810c8",
+  "base_sha": "9abbb7d779d302937ebab6d35fca57e127993315",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7e4906c892227603d8532c7b3273c850410e1dff"
+}

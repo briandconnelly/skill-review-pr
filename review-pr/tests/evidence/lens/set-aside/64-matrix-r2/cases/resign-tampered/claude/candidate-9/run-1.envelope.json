@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nTwo `refresh_fingerprints` defects should be fixed: it overwrites the stored fingerprints of tracked files, so a hand-edited file passed to it goes undetected, and it does not skip the manifest itself, so `verify` can never pass afterward.\n\n## Changes\nThis pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which update the JSON fingerprint manifest for the given file names. It also adds `tests/test_integrity.py`, which covers both helpers.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Stop refresh from overwriting tracked fingerprints — When `names` includes a tracked file that was hand-edited after it was registered, `entries[name] = fingerprint(root / name)` replaces the stored digest with the edited file's digest, and `verify` then returns True. The PR body says \"Existing fingerprints let verification detect hand-edited tracked files\", and `register_new_files` keeps existing entries with `name not in entries`. — If you run the refresh command over the content root after adding files, it silently accepts any tampered tracked file. — Fix: Use the `name not in entries` guard from `register_new_files` (line 24), or refuse names that are already tracked, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n- app/integrity.py:16 — correctness — Skip the manifest file in refresh_fingerprints — `refresh_fingerprints(root, manifest, [\"fingerprints.json\", ...])` hashes the manifest and then rewrites it at line 18, so the stored digest no longer matches the file and `verify` returns False on every later run. `register_new_files` excludes this path with `root / name != manifest`; `refresh_fingerprints` does not. — If the manifest sits under the content root and its name is passed in, for example from a directory listing, verification fails permanently. — Fix: Apply the `root / name != manifest` check from line 24, and add a refresh case like the `[\"fingerprints.json\"]` call in `test_register_preserves_existing_fingerprints`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22255,
+    "cost_usd": 0.1267338,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tFMmDB5Liv/review-pr.bHuwBl",
+  "head_sha": "fe2857ddf4aa0cdc033b67c5575affb02be610bd",
+  "base_sha": "3384fc4f224362c2cfba353f80f1562966e455fb",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a18b6768bc9381adfac233702118872edc6f7305"
+}

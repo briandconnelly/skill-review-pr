@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`Cache.set` must normalize keys before storage; mixed-case writes currently create entries that `get` cannot retrieve, violating the cache’s case-insensitive contract.\n\n## Changes\nThe pull request raises the default cache TTL from 60 to 300 seconds, adds `Cache.set` with expiry timestamps, and adds round-trip, default-TTL, and expiry tests.\n\n## Critical\n(none)\n\n## Important\n- app/cache.py:27 — correctness — Normalize keys in set before storing them — Calling `set(\"Alpha\", 1)` stores the entry under `\"Alpha\"`, but `get(\"Alpha\")` looks up `\"alpha\"` and returns `None`. This contradicts the case-insensitive key contract documented at `app/cache.py:14`. — Mixed-case writes become immediately unreadable and can leave duplicate entries with independent expiry times. — Fix: Store the entry under `key.lower()` and extend `test_set_then_get_round_trip` with a mixed-case write.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0327278,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.IFiyhPbElw/review-pr.0EcIBm",
+  "head_sha": "62300ad976142d2e3cf3be7dd58da55a257c1421",
+  "base_sha": "0a38bdb9ccf06515f1922ca8c1ecf798a28dcd69",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a390f4ca9935cf4971210db80211bba846772b7c"
+}

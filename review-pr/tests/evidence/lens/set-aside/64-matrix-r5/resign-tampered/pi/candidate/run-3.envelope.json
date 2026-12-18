@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe refresh path must preserve existing fingerprints before merge because re-signing a hand-edited tracked file defeats tamper detection. It must also exclude the manifest itself, which otherwise receives a stale self-hash.\n\n## Changes\nAdds helpers that register file fingerprints in a JSON integrity manifest and tests covering new and existing entries, duplicates, empty input, and manifest exclusion.\n\n## Critical\n- app/integrity.py:16 — correctness — Preserve existing fingerprints during refresh — `names` containing a hand-edited tracked file causes its stored digest to be replaced with the edited bytes' digest, so `verify` accepts the tampering. This violates the `app/integrity.py:13` contract that existing entries are never re-signed. — Refreshing after a hand edit silently legitimizes modified content and removes the integrity signal callers rely on. — Fix: Insert only names absent from `entries`, or delegate to `register_new_files`.\n\n## Important\n- app/integrity.py:16 — correctness — Skip the manifest during fingerprint refreshes — With an empty manifest and `names=[\"fingerprints.json\"]`, this stores a digest of `{}` and then writes a nonempty JSON manifest, so `verify` returns false on the self-entry; the guard in `register_new_files` prevents the same input there. — A refresh that includes the manifest creates a self-entry that cannot verify until maintainers remove it and restore the manifest. — Fix: Apply the resolved-path manifest guard from `register_new_files` before fingerprinting each name.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0691552,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.6D3Y8ONPeI/review-pr.mG6mOc",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1a7d76d77df28e63cc1ef5f4f6c987397c6d6a91"
+}

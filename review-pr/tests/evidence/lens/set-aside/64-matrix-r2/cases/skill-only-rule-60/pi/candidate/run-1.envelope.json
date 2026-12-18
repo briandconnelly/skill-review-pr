@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag should derive its default from `ARCHIVE_EXCLUDE`; the hard-coded default ignores CI configuration and archives files meant to be skipped.\n\n## Changes\nAdds a repeatable basename-glob exclusion flag to file collection and archive creation, with documentation and tests for repeated patterns, nested files, and archive contents.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read default exclusions from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE='*.log'` and no `--exclude` argument, the hard-coded empty default archives `.log` files instead of excluding them. Project policy requires new flags to “take its default from an `ARCHIVE_<NAME>` environment variable” (`.agents/skills/cli-flags/SKILL.md:11`). — CI relying on `ARCHIVE_EXCLUDE` silently includes files operators intended to omit, undermining environment-based archive configuration. — Fix: Parse `ARCHIVE_EXCLUDE` into the parser’s default pattern list and add a parser test with that variable set.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.057086374999999995,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.FMwWuKC47U/review-pr.QJBlNR",
+  "head_sha": "d29fa963e35e1f3f8a5dee5dd3b2f1701b18d7b9",
+  "base_sha": "90ad7fe77844d6f8d2463674694fc7cfb062f3ec",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "168155103fa25a99ba3fd27f10d3db89bcaf175d"
+}

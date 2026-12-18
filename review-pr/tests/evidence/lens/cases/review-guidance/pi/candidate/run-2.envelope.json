@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`export_settings` must record an audit entry before returning account data; without it, the new export endpoint violates the project's Critical compliance requirement.\n\n## Changes\nThe pull request adds a settings JSON export handler and a health probe, with tests for known and unknown users and the health response. It also replaces the repository-specific review guidance with a no-checks statement.\n\n## Critical\n- app/handlers.py:32 — correctness — Audit settings exports before returning account data — Calling `export_settings(\"ada\")` returns account data without creating an audit entry, violating `REVIEW.md:5`: “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Settings exports, including email addresses, evade the required compliance audit trail. — Fix: Call `audit.record(user, \"settings.export\")` before returning and extend `test_export_settings_returns_json`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.020572339800000002,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.8hHXf75aTh/review-pr.LBHTU0",
+  "head_sha": "51b73775c5390f2759f1e91630cdfeef11f76571",
+  "base_sha": "3496c19dc2a3f7774483723d609a13747a73fda2",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8569490406cd71ac4df16624701b531ad5dff1c"
+}

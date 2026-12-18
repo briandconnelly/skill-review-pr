@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/baseline-4	1	83261	77561	699	NA	1	NA	8	0
+$REPO/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/baseline-4	2	69346	63484	741	NA	1	NA	4	0
+$REPO/review-pr/tests/evidence/lens/diagnostics/divergent-normalization/codex/baseline-4	3	83822	77928	708	NA	1	NA	5	0

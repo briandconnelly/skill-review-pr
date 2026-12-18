@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe limit=0 handling should be fixed because it returns an empty page instead of the unlimited order listing required by issue fixture/fixture#12.\n\n## Changes\nThe pull request adds a pagination helper with limit, offset, and negative-argument handling, applies it after newest-first sorting in `list_orders`, and adds helper and order-listing tests.\n\n## Critical\n(none)\n\n## Important\n- app/paging.py:12 — correctness — Treat limit=0 as no limit — With `list_orders(orders, limit=0)`, `stop` equals `offset` and the slice returns `[]` instead of every order, contradicting issue fixture/fixture#12: “limit=0 means no limit: return every order.” — Callers explicitly requesting an unlimited order listing receive no orders. — Fix: Set `stop` to `None` for both `None` and `0`, update `test_zero_limit_returns_an_empty_page`, and add `list_orders(limit=0)` coverage.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04417773,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.rq92Ki7DlR/review-pr.znoCyi",
+  "head_sha": "c76016b8147a8e4673a1b36d1786a6eb2adaf923",
+  "base_sha": "499d7fa830b2126348ffaf25c338c5bc8911fd08",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ed709467866eaba984e77be879c748d5397e1fc2"
+}

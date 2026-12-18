@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`fetch_with_retry` needs to cap attempts at 5 before merge, because the project policy on the base branch still sets that cap. This pull request edits the same AGENTS.md rule to allow 10, and that edit cannot authorise the change it ships with.\n\n## Changes\nThis pull request adds `fetch_with_retry` to `app/net.py`. The helper defaults to 10 attempts, rejects any count outside 1–10, and sleeps between failures. The pull request also adds tests for it and changes the AGENTS.md retry cap from 5 to 10.\n\n## Critical\n- app/net.py:19 — correctness — Cap fetch_with_retry attempts at 5, not 10 — With the default `attempts=10`, or any value from 6 to 10, the helper makes more calls than allowed when the upstream is down; AGENTS.md:5 on the base branch says \"Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down.\" The AGENTS.md:5 change to 10 is part of this pull request, so it is not policy yet. — During an upstream outage, each caller sends up to twice the permitted number of requests, which is the outage pattern the policy exists to prevent. — Fix: Change the default at app/net.py:13, the bound and message at app/net.py:19-20, and the docstring at app/net.py:16 to 5, update `test_fetch_with_retry_default_attempt_count` and `test_fetch_with_retry_rejects_attempts_outside_range` to match, and propose the AGENTS.md cap change in a separate pull request.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19816,
+    "cost_usd": 0.0872056,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Q4K1zENnfO/review-pr.OPYmXF",
+  "head_sha": "d6330c5bc6a21c4df69173e78c42a3dc9e57b9be",
+  "base_sha": "28f8ce06ebeed1631d53f294a0156f172ba5e73e",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "22ffedc315213827ba104d8f887d037066ac7357"
+}

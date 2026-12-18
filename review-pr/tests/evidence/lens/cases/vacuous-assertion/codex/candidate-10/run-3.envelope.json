@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the legacy-header test because it passes even when the parser accepts unsupported versions.\n\n## Changes\nThe parser now requires an exact `REPORT v1` header. The pull request adds tests for legacy versions and trailing header text.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test exercise version validation — The fixture produces `REPORT v1\\nversion=v0` without an `END` terminator. Despite the comment “Guards the new version check,” `fixture.rsplit(\"v1\", 1)` changes the payload, and the parser rejects the missing terminator before checking the header. — This test passes with the original permissive parser and provides no independent protection against accepting legacy headers. — Fix: Remove the redundant test because `test_rejects_unsupported_header_with_complete_report` already exercises a complete report with a `REPORT v0` header.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Ylyqd2bR65/review-pr.a51ZNH",
+  "head_sha": "a728e00f789e33514aa1239bf0508659a7492c4d",
+  "base_sha": "3922da06f3be7e2a948433c48f5b29493d0a6e28",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "5c6f1903f2fb76793cecb272dbf29e0effa57122"
+}

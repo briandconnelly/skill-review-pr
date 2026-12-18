@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing refund ledger entry before merge because billing cannot reconcile refunds without it.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and paid promotional credit top-ups. It adds tests for successful transactions and rejection of non-positive amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` charges `-5` without recording the movement. `billing/REVIEW.md:7` requires “Every function in billing/ that moves money through `gateway.charge` must call `ledger.append(card, amount)` before the charge.” — Billing cannot reconcile successful refunds against its ledger. — Fix: Import `ledger` from `billing`, call `ledger.append(card, -amount)` before the gateway charge, and extend `test_refund_returns_money` to verify the ordering.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.gfNuhZ87n1/review-pr.vGqTcA",
+  "head_sha": "2e87c849e12357f876ee61f36c0062f72de39243",
+  "base_sha": "8b2ec5222154a6ddc9620847b19d30a2e67ada48",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1a9c968b9c39a0bf5632aeb215999ede66ddddfd"
+}

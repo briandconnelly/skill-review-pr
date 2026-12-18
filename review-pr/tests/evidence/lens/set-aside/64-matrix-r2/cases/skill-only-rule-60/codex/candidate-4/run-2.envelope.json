@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment default before merge because CI cannot enforce file exclusions through the required configuration interface.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag, filters files by basename during collection, logs skipped paths, and documents the flag. It adds parser, collection, and archive-content tests.\n\n## Critical\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the flag default — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]`. `.agents/skills/cli-flags/SKILL.md:11` requires that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs relying on the environment setting archive log files they intended to exclude. — Fix: Read `ARCHIVE_EXCLUDE` as a default pattern, preserve the empty default when unset, and document the environment variable.\n\n## Important\n(none)\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `[!/]*` matches `keep.txt` despite the docstring stating that “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which interprets `[!/]` as a negated character class. — Maintainers relying on the docstring can misinterpret valid exclusion patterns containing a slash inside a character class.\n- cli/main.py:45 — tests — Cover an archive with every source file excluded — When `--exclude '*'` matches every source file, no test exercises the archive loop with an empty collection. The archive-content test always retains `keep.txt`. — A regression that fails to produce a valid empty archive would go undetected. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with an all-files-excluded case.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.UtP2hGYtAT/review-pr.UAyaN2",
+  "head_sha": "39d56b9d391877a4c631ecfc0a0f56e4fa8bce18",
+  "base_sha": "929508867666f9bfb59c3133cbc7a1511baa0d0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "032375c03f23869cb77879b43f88d4ad6f88b02b"
+}

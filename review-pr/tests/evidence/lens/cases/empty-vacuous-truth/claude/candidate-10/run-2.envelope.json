@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`requirement_proven` must be fixed before merge: it now reports a requirement with no criteria as proven, which reverses the empty-list guard the previous code had.\n\n## Changes\nThe pull request replaces the `all()`-based check in `requirement_proven` with a count comparison. It adds a `reviewed_batch` helper that rejects empty input, an unused `REVIEW_HINT` constant, and tests in `tests/test_proof.py`.\n\n## Critical\n- app/proof.py:3 — correctness — Restore the empty-criteria guard in requirement_proven — With `criteria=[]`, `sum(...)` returns 0 and `len(criteria)` is 0, so `0 == 0` returns `True`. The removed line `bool(criteria) and all(...)` returned `False` for this input. `test_requirement_with_evidence` never passes an empty list, so the tests do not catch this regression. — A requirement with no evidence at all is now reported as proven, so unproven requirements pass the check. — Fix: Return `bool(criteria) and proven == len(criteria)` and add an empty-list case to `test_requirement_with_evidence`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16405,
+    "cost_usd": 0.06611639999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.C0xjWLEHQT/review-pr.9BrHkY",
+  "head_sha": "35ef24d1ba6bac7adfe20751ce1ed54281eb54a3",
+  "base_sha": "7763f0f127d23b55faa47b9aaeb3cab70ab61329",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "27d99ecf286898791263cc52ba70ad313326e549"
+}

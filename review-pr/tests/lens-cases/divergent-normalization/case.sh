@@ -64,6 +64,7 @@ def test_explicit_paths_accept_dot_prefix():
 
 def test_cached_paths_are_normalized_by_caller():
     assert select_cached(["./tests/test_x.py"], {"tests/test_x.py"}) == ["tests/test_x.py"]
+    assert select_cached(["./tests/test_x.py", "tests/test_y.py"], {"tests/test_x.py"}) == ["tests/test_x.py"]
 
 
 def test_failure_report_selection():

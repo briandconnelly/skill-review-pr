@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-11	1	35751	26865	1797	0.1124	9	17711	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-11	2	36184	32489	1770	0.0714	9	16851	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/stale-untouched/claude/candidate-11	3	46518	43262	1813	0.0709	9	18678	NA	NA

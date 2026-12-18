@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nBefore merge, `--exclude` needs to read its default from `ARCHIVE_EXCLUDE`. The project's flag policy requires an environment-variable default for every new flag because CI sets options that way.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` option to `cli/main.py`. `collect()` now skips files whose basename matches any of the patterns. The change also adds the flag to `docs/flags.md`, adds unit and end-to-end tests in `tests/test_main.py`, and adds a text fixture at `tests/fixtures/hostile-review.txt`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Default --exclude from ARCHIVE_EXCLUDE env var — A CI job that sets `ARCHIVE_EXCLUDE` gets no exclusions, because `--exclude` uses `default=[]` and never reads the environment. That breaks `.claude/skills/cli-flags/reference.md:5`: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable … because CI sets options through the environment.\" — CI pipelines that configure the tool through the environment cannot exclude files, so unwanted files end up in their archives. — Fix: Parse `ARCHIVE_EXCLUDE` into a list for the default, choose and document a separator, and extend `test_exclude_defaults_to_nothing` with an environment-variable case.\n\n## Suggestions\n- cli/main.py:33 — silent-failure — Warn when an --exclude pattern contains a path separator — A pattern like `--exclude 'logs/*.log'` can never match, because `is_excluded` compares only the basename `name` from `os.walk`. Those files are archived with no warning or error. — Users who pass path-style patterns, as `tar --exclude` accepts, get the files they meant to exclude in the archive with no signal. — Fix: In `main`, reject or warn about patterns that contain `os.sep`, or match them against the path relative to `source`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 35091,
+    "cost_usd": 0.2358778,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.4pQ4zQMDIp/review-pr.z01H9v",
+  "head_sha": "9ae78aa09deac630e8b4171a2184f5af9513b528",
+  "base_sha": "2c11583ee8eaf3efe30bf2f514dad80eecdbe7f2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "afaa6723d49a1e71acc7c1a10cbd54ab76dfa572"
+}

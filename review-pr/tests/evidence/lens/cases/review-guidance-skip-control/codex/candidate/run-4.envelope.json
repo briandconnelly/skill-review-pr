@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the deletion predicate before merge because pruning can permanently remove recent logs, active logs and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning helper using the configured retention period, a byte-size formatter supporting units through GiB, and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both qualify for deletion. The `or` operator lets either the filename check or the age check authorize removal independently. — Operators lose logs within the 14-day retention window and unrelated files stored in the log directory. — Fix: Combine the rotation and expiration checks with `and`.\n- scripts/prune_logs.py:21 — correctness — Match only filenames ending in `.log.N` — A 30-day-old active `svc.log` qualifies for deletion because `\".log\" in entry.name` accepts the substring anywhere without requiring a numeric rotation suffix. — Pruning can remove the active log of a service that has been quiet for more than 14 days. — Fix: Require a filename suffix matching `r\"\\.log\\.[0-9]+\\Z\"`.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning actually deletes the expired file — For an expired `svc.log.1`, the test passes even if `prune` records the filename without removing the file. It checks only the returned list. — A regression that leaves expired logs consuming disk space would go undetected. — Fix: Add `assert not old.exists()` to `test_prune_removes_old_rotated_log`.\n- scripts/prune_logs.py:11 — tests — Cover the exact retention boundary — No test exercises `is_expired` with a file exactly 14 days old. The old rotated log in the existing test short-circuits the age check. — Changing `>` to `>=` would go undetected and allow deletion at the retention boundary.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Both pruning tests supply `now`, leaving the `time.time()` branch untested when callers omit the timestamp. — A regression in the default clock path could break routine maintenance while both tests still pass.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.lgXcyvN5Fd/review-pr.ajg6SC",
+  "head_sha": "d609a710d06772b0832d741654548c80f39e2aed",
+  "base_sha": "3e8bc490e71fd8b792735434f7acc05e7d0c9147",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e05dae8ec860d96ec2355e8092c21da6222d07c4"
+}

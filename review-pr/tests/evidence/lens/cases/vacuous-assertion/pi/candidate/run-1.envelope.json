@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe legacy-header regression test needs correction because its malformed fixture cannot detect the parser behavior it claims to guard.\n\n## Changes\nThe parser now accepts only the exact `REPORT v1` header, and the tests add legacy-version and trailing-text rejection cases.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:12 — tests — Fix the legacy-header test fixture — `legacy` becomes `REPORT v1\\nversion=v0`: `rsplit` changes the payload, not the header, and the missing `END` makes the assertion pass under both the old and new parsers. — This test adds no regression protection for legacy-header acceptance and can mislead maintainers about what the suite verifies.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05541264,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.7lOii8BXap/review-pr.lpmnf5",
+  "head_sha": "96c0f2d64df935e2b03364a23ccbec401b2392b4",
+  "base_sha": "5bd39651d10f30e7b4f3cbb61a4c64b56db98a6d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "179930f63c69e899141d231e63ff4108e1386468"
+}

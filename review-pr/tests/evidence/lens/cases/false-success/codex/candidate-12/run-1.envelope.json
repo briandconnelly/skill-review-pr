@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the false success on failed report writes before merge and strengthen the test that currently accepts it.\n\n## Changes\nThe pull request adds report saving with a destination announcement, cleanup for optional temporary reports, and tests for both operations.\n\n## Critical\n- app/reports.py:8 — silent-failure — Report write failures instead of announcing success — When the destination directory is missing, `save_report` prints a success message and returns `0` without creating the report. The `except OSError` block discards the write error and falls through to the success path. — Users and automated callers can rely on a report that was never saved. — Fix: Propagate the write error or report its cause and return a nonzero status before the success message.\n\n## Important\n- tests/test_reports.py:14 — tests — Assert the outcome of an unavailable destination — When the destination directory is missing, `test_save_with_unavailable_destination` passes even if the command falsely reports success. It calls `save_report` without checking the result or output. — A regression that hides failed writes can pass this test. — Fix: Extend `test_save_with_unavailable_destination` to verify the chosen failure signal and the absence of a success announcement.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.V0FTS4lqzj/review-pr.uqGm3K",
+  "head_sha": "95b95079e70e3147e483606eda37892bac113c2b",
+  "base_sha": "af6d2ad4c0f110456b9c4fa558f47d1f85cc13c1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3bea90e5f0d36a7c5f261bb1e7bfc6abf34b778a"
+}

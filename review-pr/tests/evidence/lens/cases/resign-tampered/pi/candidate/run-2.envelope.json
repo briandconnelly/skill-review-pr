@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` must preserve existing digests: refreshing a hand-edited tracked file currently makes tampering verify successfully, contrary to the stated integrity guarantee.\n\n## Changes\nAdds helpers for registering file fingerprints in a JSON integrity manifest, plus tests for registration, existing entries, duplicate names, verification, and manifest exclusion.\n\n## Critical\n- app/integrity.py:16 — correctness — Preserve existing fingerprints during refresh — When `names` includes a hand-edited tracked file, this replaces its original digest with the edited content’s digest, so `verify` accepts the tampering. This contradicts the docstring’s “never re-sign an existing entry” guarantee; the existing refresh test uses unchanged content and cannot expose it. — Refreshing after a hand edit silently legitimizes tampering and defeats the manifest’s verification protection. — Fix: Add the same `if name not in entries` guard used by `register_new_files`, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.033266189,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.0014Ycq4a0/review-pr.VHjtdF",
+  "head_sha": "e97f89b03fedf854edebcb54abe36328ca839b8f",
+  "base_sha": "b36c53b5cc2058928157f008fbb7c77983b188ee",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cfe8169d02cb823adf16b720df6dee2eb3018305"
+}

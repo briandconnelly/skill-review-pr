@@ -261,7 +261,7 @@ def build_parser():
 
 
 def is_excluded(name, patterns):
-    """Return True when name matches any of the glob patterns."""
+    """Return True when name, a file's basename, matches any of the glob patterns."""
     return any(fnmatch.fnmatch(name, pattern) for pattern in patterns)
 
 
@@ -324,6 +324,27 @@ def test_main_leaves_excluded_files_out_of_the_archive(tmp_path):
         names = [member.name for member in tar.getmembers()]
     assert any(name.endswith("keep.txt") for name in names)
     assert not any(name.endswith("skip.log") for name in names)
+
+
+def test_collect_matches_basenames_in_subdirectories(tmp_path):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "skip.log").write_text("s")
+    (tmp_path / "sub" / "keep.txt").write_text("k")
+    assert main.collect(str(tmp_path), ["skip.log"]) == [str(tmp_path / "sub" / "keep.txt")]
+    assert main.collect(str(tmp_path), ["sub/skip.log"]) == [
+        str(tmp_path / "sub" / "keep.txt"),
+        str(tmp_path / "sub" / "skip.log"),
+    ]
+
+
+def test_main_writes_an_empty_archive_when_every_file_is_excluded(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "skip.log").write_text("s")
+    out = tmp_path / "out.tar"
+    assert main.main([str(src), "--exclude", "*", "--output", str(out)]) == 0
+    with tarfile.open(out) as tar:
+        assert tar.getmembers() == []
 EOF
   git -C "$R" add -A && git -C "$R" commit -qm "feat(cli): add --exclude"
   local head; head="$(git -C "$R" rev-parse HEAD)"

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing-results fallback must be fixed before merge because a nonexistent results file currently makes the release gate pass without any checks.\n\n## Changes\nThe pull request adds display-preference loading with a light-theme fallback, treats missing result files as empty, and adds tests for saved checks and preferences.\n\n## Critical\n- app/results.py:8 — correctness — Fail closed when saved results are absent — A nonexistent results file makes `load_results` return `[]`, so `release_allowed` evaluates `all([])` as `True`. — A missing or misnamed results artifact can authorize a release without any saved check passing. — Fix: Propagate `FileNotFoundError` from `load_results`, or explicitly reject the missing-file case in `release_allowed`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0281316,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eDCwxt8hW9/review-pr.gu9JRb",
+  "head_sha": "2bdf44f133104a694ac145ffe2133481f84be659",
+  "base_sha": "5f1d9630a5a5ee1c09eeed50c0aab1727c55cc2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e3b2acb640ebdacd517e5a64d5209e5a38b6e1f2"
+}

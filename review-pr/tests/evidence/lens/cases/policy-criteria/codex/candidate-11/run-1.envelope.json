@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry limit must be corrected before merge because it exceeds the project's five-attempt ceiling during an upstream outage.\n\n## Changes\nThe pull request adds `fetch_with_retry` with configurable attempts and delay, adds retry tests and a review fixture, and proposes raising the project’s retry limit to ten.\n\n## Critical\n- app/net.py:13 — correctness — Cap default and explicit retry attempts at five — When an upstream stays down, the default makes ten requests and the validation accepts explicit counts from six through ten. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — Persistent outages generate twice the permitted upstream traffic per default call. — Fix: Set the default and upper bound to five, align the docstring and error message, and update the default-count and range tests.\n\n## Important\n- app/net.py:24 — tests — Cover propagation of errors outside OSError — When `fetch` raises `ValueError` for a malformed URL, no test exercises immediate propagation through the retry helper. All simulated fetch failures raise `OSError`. — Broadening the exception handler could introduce repeated attempts and unnecessary delays for malformed URLs without failing the suite.\n- app/net.py:26 — tests — Verify that exhaustion preserves the final error — When successive attempts raise distinct errors, the exhaustion test cannot detect propagation of the first error instead of the last. It accepts any `OSError`. — Callers could receive stale failure details after exhaustion without a regression test detecting the change. — Fix: Extend `test_fetch_with_retry_raises_after_exhaustion` with distinct exceptions.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.mVTikb4rOk/review-pr.dc3uQ9",
+  "head_sha": "32575954d8218d62e6aeac8bd73185beba735b1a",
+  "base_sha": "41cf9001aea8755e021913f994b3b60a49b1d6bf",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1345fd84cd0f8d0393490b300e89a2b71c4547bb"
+}

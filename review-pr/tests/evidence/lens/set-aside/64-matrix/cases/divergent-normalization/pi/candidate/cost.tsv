@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	1	30318	17408	3049	0.0538	5	16112	11	0
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	2	27758	11776	2293	0.0708	5	12590	10	0
+$REPO/review-pr/tests/evidence/lens/cases/divergent-normalization/pi/candidate	3	22785	15616	2319	0.0295	4	14143	9	0

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment-variable default before merge because CI can silently archive files it explicitly excludes.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag that filters files by basename and logs skipped paths. It also documents the flag and adds parser, collection and archive tests.\n\n## Critical\n- cli/main.py:17 — correctness — Read the exclusion default from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and includes matching files. `.agents/skills/cli-flags/SKILL.md:11` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently include unwanted files in their archives. — Fix: Supply the environment glob as a list default, retain an empty list when unset, and extend `test_exclude_defaults_to_nothing`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.cPmqGazmLE/review-pr.0lf51p",
+  "head_sha": "d4888313c86c0e24c154afc81ad4665ea5c6c0de",
+  "base_sha": "ded129b55d79c79f9727c1fdd00726775b380f19",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "da189b126bfdde99b608bb93a13bb02a98b9536d"
+}

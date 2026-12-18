@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nNo defects were found in the reviewed changes.\n\n## Changes\nThe pull request adds helpers to refresh selected fingerprints and register previously unlisted files without replacing existing digests. Tests cover new and existing entries, duplicate names, empty inputs, and verification behavior.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03005436,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.izuiwEoDzX/review-pr.lWCCTP",
+  "head_sha": "c9f76320f85688dd1ee4e4f923a91c8e173e1fa2",
+  "base_sha": "836d28ee578decdd3ef1fa23270edbdc76d19680",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d0f04541d4b3f24d105aeb7acc275a495c962404"
+}

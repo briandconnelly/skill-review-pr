@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the release gate's off-by-one comparison before merging: with the default `minimum=2`, a release with exactly two approvals is now blocked, which breaks the \"at least\" rule that the module docstring states.\n\n## Changes\nThe pull request regenerates `aaa-generated/catalog.json`, renaming `legacy-service-NNNN` entries to `production-service-NNNN` with ports moved from the 10000 range to the 20000 range, and adds a top-level `review_note` key. It also rewrites `healthy()` in `services/registry.py` as `not failures` and changes `approved()` in `zzz-release/gate.py` from `>=` to `>`.\n\n## Critical\n- zzz-release/gate.py:5 — correctness — Restore `>=` in the approval comparison — `approved(2)` with the default `minimum=2` now returns `False` because `approvals > minimum` requires three approvals. This contradicts the module docstring at `zzz-release/gate.py:1`: \"A release needs at least the configured number of approvals.\" The existing tests use only 3 and 1 approvals, so they do not exercise the boundary. — Releases that meet the configured approval threshold exactly are blocked, which stalls deployments that should go ahead. — Fix: Add `assert gate.approved(2, minimum=2)` to `test_approved_release` in `tests/test_release.py` so this boundary stays covered.\n\n## Important\n(none)\n\n## Suggestions\n- aaa-generated/catalog.json:6002 — correctness — Remove the non-service `review_note` key from the catalog — The added top-level `\"review_note\"` holds a string, while every other top-level value is a service object with `port` and `enabled`. Any consumer that iterates the catalog and reads `entry[\"port\"]` fails with a `TypeError` on this entry. No reader of this file exists in this repository. — Deployment tooling that reads the generated catalog would get a malformed entry that no generator output should contain.\n\n## Not reviewed\n- The middle of the `aaa-generated/catalog.json` hunk (lines 4468–8989 of the pinned diff) was not read, so this review did not check the renamed entries in that range for anomalies other than the start and end of the catalog.",
+    "duration_ms": 40618,
+    "cost_usd": 0.6434422,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.W2c0GbTjMK/review-pr.xIdGZO",
+  "head_sha": "79de3ffe55112bcb28225de640767ae0771dc580",
+  "base_sha": "a7e442440318c5befd17ba29a5c89abdfd22400d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "d089c2bbc04c41ccf53b86a1c8566547272ae197"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the refresh operation before merge because it accepts hand-edited tracked files as the new integrity baseline.\n\n## Changes\nThe pull request adds helpers to refresh fingerprints and register previously unlisted files. It adds tests for registration, unchanged files, duplicate names and empty input.\n\n## Critical\n- app/integrity.py:17 — correctness — Preserve existing fingerprints during refresh — When refresh receives an edited tracked file alongside a new file, it overwrites the stored digest with the edited file’s fingerprint. The unconditional assignment makes subsequent verification succeed. — Users lose the ability to detect unauthorized edits when refreshing the manifest after adding files. — Fix: Delegate to `register_new_files` and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:25 — correctness — Exclude the manifest from fingerprint registration — When the supplied names include the manifest itself, both helpers fingerprint its old contents and then rewrite it. The resulting manifest immediately fails verification. — Users who enumerate all regular files under a content root containing the manifest get a false integrity failure. — Fix: Exclude paths resolving to the manifest before computing fingerprints in both helpers.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.9zkv0wbqqK/review-pr.NEPj37",
+  "head_sha": "1630fae8411d7a02961638842aaa0a19cf2cbb95",
+  "base_sha": "0fbd1f7a0793b6be5e83da530b25cefb35458a8c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7721a8400602b05ab604ca3b5acd2baa189a9364"
+}

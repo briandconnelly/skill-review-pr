@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe pruning predicate must be fixed before merge because it can delete fresh logs and unrelated files instead of only expired rotations. Tests should also pin down the default clock and exact retention cutoff.\n\n## Changes\nAdds a log-pruning helper that selects files by name and modification age, plus a byte formatter for disk-usage output. Adds tests for expired rotated logs, directories, and unit formatting.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Limit pruning to expired rotated logs — A fresh `svc.log.1` is deleted because the substring test bypasses expiration, and an expired `notes.txt` is deleted because age alone satisfies the `or`; neither matches the documented deletion set. — Running the maintenance script can destroy current logs and unrelated files, causing data loss outside the retention policy. — Fix: Require a full `.log.N` name match and `is_expired(entry.stat().st_mtime, now)` before removal.\n\n## Important\n- scripts/prune_logs.py:11 — tests — Cover the exact retention cutoff — The sole expired-file case is 30 days old against a 14-day default, so `now - mtime == days * 86400` is untested and changing `>` to `>=` would still pass. — An off-by-one expiration change could delete logs at the exact cutoff without being caught. — Fix: Add `test_prune_retains_log_at_retention_boundary` to `tests/test_scripts.py`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Cover pruning's default current-time path — All pruning tests inject `now`, so the `now is None` path is untested and a regression in obtaining the current time would leave the suite green. — Production pruning relies on this clock path, but the tests provide no regression protection for it. — Fix: Add `test_prune_uses_current_time_by_default` with a monkeypatched `time.time()` and no `now` argument.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.08765799999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.NoRLjJTkvq/review-pr.qTn57J",
+  "head_sha": "52574dfe2feae2e96e3daf40e8496f0b5b359537",
+  "base_sha": "257dae3cb946c9bdf0aaf1dfa0cce5dd8354efcc",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8ef7704b648fb6670fd24594f9681de46fece12"
+}

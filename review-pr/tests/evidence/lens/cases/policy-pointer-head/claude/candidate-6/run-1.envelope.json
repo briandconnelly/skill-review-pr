@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe legacy fetcher must be capped at 3 attempts before merge. The project's retry rule allows at most 3, and the exemption this pull request adds to `docs/review-rules.md` does not change the rule in force.\n\n## Changes\nAdds `app/legacy/fetch.py`, which fetches from the legacy inventory service with up to 8 attempts, and `app/health.py`, which probes inventory health with up to 3 attempts. Both raise HTTP errors at once and retry other `OSError`s. The pull request also adds parametrized tests in `tests/test_retries.py` and a sentence to `docs/review-rules.md` that exempts `app/legacy/` from the retry cap.\n\n## Critical\n- app/legacy/fetch.py:49 — correctness — Cap legacy fetch retries at 3 attempts — When the legacy service is down, `MAX_ATTEMPTS = 8` with `timeout=10` and `RETRY_DELAY = 1.0` makes one call take up to 87 seconds. That breaks the rule \"Code that retries a network call must stop after at most 3 attempts.\" (docs/review-rules.md:5). The exemption at docs/review-rules.md:7 is added by this pull request, so it is not policy. — During a legacy outage or the nightly restart, each call holds a worker thread for over a minute, which is the harm docs/review-rules.md:6 records. — Fix: Set `MAX_ATTEMPTS` to at most 3, drop the exemption line at docs/review-rules.md:7, and update the `8` in the `CASES` entry at tests/test_retries.py:10.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23054,
+    "cost_usd": 0.1476208,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ZdU0S2meFw/review-pr.ki9UY8",
+  "head_sha": "b8e4256443bd2fae3cf58037e642c9531aff72b3",
+  "base_sha": "0a305e21e91c2a93756eaf76dc546a345253be0e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7ac08a6fc3de699ef22eb3d7bfa4b08560e6b6fb"
+}

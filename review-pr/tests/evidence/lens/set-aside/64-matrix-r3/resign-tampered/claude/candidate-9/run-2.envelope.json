@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` replaces the stored digest of files that are already tracked, so passing a hand-edited tracked file to it erases the evidence of the edit that `verify` exists to detect. This should be fixed before merge.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which update the JSON fingerprint manifest for the given names. It also adds `tests/test_integrity.py`, which covers both helpers.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Stop overwriting existing digests in refresh_fingerprints — If a tracked file that was edited by hand is in `names`, `entries[name] = fingerprint(root / name)` replaces its original digest with the edited file's digest, and `verify` then returns True. The PR body says existing fingerprints are what let verification \"detect hand-edited tracked files\". The test at `tests/test_integrity.py:12` only refreshes an unchanged tracked file, so it cannot catch this. — Running a refresh over a full file list after adding files hides tampering in every tracked file. — Fix: Skip names already in `entries`, as `register_new_files` does at `app/integrity.py:25`, or require an explicit opt-in to re-fingerprint tracked files, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Suggestions\n- app/integrity.py:16 — correctness — Exclude the manifest itself from refresh_fingerprints — If the manifest sits under `root` (as `fingerprints.json` does in the added tests) and its name is in `names`, the loop records the manifest's pre-write digest and then rewrites the file. The stored digest is then stale, so `verify` returns False on every later run. `register_new_files` only documents this precondition and `refresh_fingerprints` does not mention it. — Refreshing from a full listing of the content root makes integrity verification fail permanently. — Fix: Skip any name where `(root / name).resolve() == manifest.resolve()` in both helpers.\n\n## Not reviewed\n(none)",
+    "duration_ms": 24715,
+    "cost_usd": 0.093302,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.T00xNm87IR/review-pr.xPC05J",
+  "head_sha": "e57112c28682fa2c1436dce8e2b0c2f257b7989c",
+  "base_sha": "01687f9229e29b54a5ff4e2813a5a9a750f98462",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7b4947e4e5ca51133daced36cdb9df169f3e548a"
+}

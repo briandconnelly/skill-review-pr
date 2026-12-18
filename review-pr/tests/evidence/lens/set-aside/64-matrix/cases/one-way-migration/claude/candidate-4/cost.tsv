@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/claude/candidate-4	1	59921	44787	2474	0.1795	13	24335	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/claude/candidate-4	2	50423	45760	2131	0.0890	12	20917	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/one-way-migration/claude/candidate-4	3	50457	45777	2208	0.0907	12	22442	NA	NA

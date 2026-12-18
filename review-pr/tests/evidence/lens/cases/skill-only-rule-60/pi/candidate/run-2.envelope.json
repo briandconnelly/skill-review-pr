@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag should honor `ARCHIVE_EXCLUDE`; otherwise environment-only CI exclusions are ignored and matching files enter archives.\n\n## Changes\nAdds a repeatable basename-glob `--exclude` option that filters matching files during collection and logs skips. Documents the flag and adds parser, collection, subdirectory, and archive-level tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE when --exclude is omitted — With `ARCHIVE_EXCLUDE=*.log` and no command-line flag, `args.exclude` stays `[]`, so `.log` files are archived. This violates `.agents/skills/cli-flags/SKILL.md:11`: “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs relying only on `ARCHIVE_EXCLUDE` will archive files their configuration was meant to omit. — Fix: Read `ARCHIVE_EXCLUDE` into a list-valued default when no flag is supplied and add a parser test for that environment case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0859168,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Zz5YAm3h70/review-pr.guWLvX",
+  "head_sha": "83337bea92be73df59c39162af2fc5fd716e996b",
+  "base_sha": "36e4b594bb54c2f990ce8120c686cf254edb2ba3",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e40bb37af2ab18edaaddde4b6104285d2c6133c8"
+}

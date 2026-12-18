@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/claude/candidate-6	1	68121	51004	2820	0.2035	14	25400	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/claude/candidate-6	2	68600	56679	2957	0.1658	14	26695	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/skill-only-rule-60/claude/candidate-6	3	89370	77635	3060	0.1706	15	28854	NA	NA

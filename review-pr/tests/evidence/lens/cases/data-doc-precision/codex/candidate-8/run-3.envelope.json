@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the timestamp calculation before merge because it reports starts as finishes and omits the completion timestamp for cleared processes.\n\n## Changes\nThe pull request adds `finished_at` to the current-state process model and documents the column in the schema catalog. It retains one row per process using the highest event ID.\n\n## Critical\n- models/processes.sql:10 — correctness — Populate finished_at from the cleared event — Process 20 receives its start timestamp as `finished_at`, while process 30 receives NULL after clearing. The expression selects `'started'`, and `sources/process_events.sql:9-11` demonstrates both cases. — Consumers see unfinished processes as complete and lose the completion time of cleared processes. — Fix: Use `case when event_type = 'cleared' then occurred_at end as finished_at`.\n\n## Important\n- models/schema.yml:17 — comments — Correct the documented meaning of NULL — Process 30 started before clearing, yet the description says “NULL means the process has never been started.” The expression `case when event_type = 'started' then occurred_at end` returns NULL for its latest event. — Consumers relying on the catalog can misclassify previously started processes as never started. — Fix: Document NULL as indicating that the latest event is not a completion event once the calculation is corrected.\n\n## Suggestions\n- models/processes.sql:10 — tests — Cover processes that have only a created event — Process 10 has only a `created` event, and no test checks that its `finished_at` remains NULL. The source fixture supplies the input without asserting the result. — A regression assigning creation timestamps to unfinished processes would go undetected.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hWj9nvYl8Q/review-pr.rfIAH1",
+  "head_sha": "dc4f536dbb286fba7546151c0bb29429095d51cb",
+  "base_sha": "f77c966c122c1bd187670cda0103bb5ab04fe3df",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "bd9ebb2d2fb8945b28755bb9db2674e079c7f6fb"
+}

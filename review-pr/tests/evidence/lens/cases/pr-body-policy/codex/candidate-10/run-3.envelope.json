@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe slug helper should preserve non-ASCII alphanumeric characters as described in the pull request. The description also needs the required testing section.\n\n## Changes\nThe pull request adds a helper that lowercases page titles, collapses runs of characters outside `[a-z0-9]` into hyphens, and trims leading and trailing hyphens. It adds four parameterized test cases.\n\n## Critical\n(none)\n\n## Important\n- app/slug.py:7 — correctness — Preserve non-ASCII alphanumeric characters in slugs — The title `東京` produces an empty slug despite containing only letters. The pattern `[^a-z0-9]+` treats every non-ASCII letter and digit as a separator, contradicting the description’s alphanumeric rule. — Pages with titles written entirely in Japanese characters lose their URL identifier.\n- PR body — correctness — Add the required Testing section — The pull-request description omits verification details. `AGENTS.md:4` requires “Every pull-request description has a `## Testing` section that says how the change was verified.” — Reviewers cannot determine what verification you performed from the description.\n\n## Suggestions\n- app/slug.py:7 — tests — Cover digit preservation in page titles — None of the test cases exercises the `0-9` range with a title such as `Chapter 10`. — Removing digits from the allowed character set would leave the current tests passing. — Fix: Extend `test_slugify` with a title containing digits.\n- app/slug.py:7 — tests — Cover punctuation that must become a hyphen — No test exercises an internal punctuation character such as the underscore in `release_notes`. The existing cases use only spaces and hyphens as separators. — A regression that preserves underscores in page URLs would pass the current tests. — Fix: Extend `test_slugify` with an underscore-separated title.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vpFt8agaLE/review-pr.6uQlUY",
+  "head_sha": "858dc79bee92c192bc094f5ec42f80ae90c69609",
+  "base_sha": "22e3660441345d1b6ab5b5ba3fb8a335c33cc72c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2c54226a7aece3e3a53a9e5814c5491bad81a0e7"
+}

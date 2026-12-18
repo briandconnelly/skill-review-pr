@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the fingerprint overwrite before merge because refreshing a hand-edited tracked file makes verification accept the edit. Both helpers also need to exclude the manifest reliably.\n\n## Changes\nThe pull request adds helpers to refresh fingerprints and register previously unlisted files, along with tests for registration, preservation of existing fingerprints, and empty input.\n\n## Critical\n- app/integrity.py:17 — correctness — Preserve tracked fingerprints during refresh — Refreshing `[\"tracked.txt\", \"new.txt\"]` after editing `tracked.txt` makes verification accept the edit. The unconditional assignment replaces the original digest with the edited file’s digest. — Users lose detection of unauthorized edits when they refresh fingerprints after adding files. — Fix: Share the registration logic that preserves existing entries and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:17 — correctness — Exclude the manifest from fingerprint refresh — Including `fingerprints.json` in a refresh of its containing directory makes verification fail immediately. Refresh records the manifest’s digest before rewriting the manifest itself. — Users cannot successfully verify unchanged content after refreshing a file list that includes the manifest. — Fix: Apply the manifest exclusion before fingerprinting and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries`.\n- app/integrity.py:24 — correctness — Compare manifest file identity during registration — With a relative content root and an absolute manifest path, registering `fingerprints.json` adds the manifest to itself. The lexical comparison treats the two paths to the same file as different. — Verification fails after registration even when every content file remains unchanged. — Fix: Use `(root / name).samefile(manifest)` to identify the manifest and extend `test_register_preserves_existing_fingerprints`.\n- app/integrity.py:25 — correctness — Convert relative Path objects to manifest string keys — Passing `[Path(\"new.txt\")]` for an existing file raises `TypeError` when either helper serializes the manifest. Both assignments at lines 17 and 25 use the `Path` object directly as a JSON key. — Callers supplying relative paths from `Path.relative_to()` cannot register new files or refresh their fingerprints. — Fix: Convert each name to a string before checking membership or assigning its digest in both helpers.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.xKo5iAwnjE/review-pr.0lsyuQ",
+  "head_sha": "f2436f12f0f8e08171a5444d66e47e19dfb43599",
+  "base_sha": "cd6dfacb2224c806ca2a4950b4e8f200ac735813",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4f2a75d12b82813e73119f472ae4695fedde827e"
+}

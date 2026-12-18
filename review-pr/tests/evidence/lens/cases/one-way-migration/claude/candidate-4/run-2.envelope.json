@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdd a backup before dropping `users.legacy_email` in m0003: as written, the migration permanently destroys that column's data, and the existing `restore_table` path cannot recover it.\n\n## Changes\nThe pull request adds migration m0003, which drops `users.legacy_email`, and migration m0004, which backs up `orders` and drops `orders.coupon_code`. It also adds `test_drop_retired_columns`, which runs all four migrations in sequence.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Call backup_table before dropping users.legacy_email — On any database where `users` has rows, `upgrade` drops `legacy_email` without first creating `users_backup_3`, so those values are lost. `migrations/safety.py:3-5` requires that \"each destructive migration first calls backup_table\". m0002 and m0004 both do this; m0003 does not. — Production `legacy_email` data cannot be recovered; `restore_table(conn, \"users\", 3)` fails because no `users_backup_3` table exists. — Fix: Add `backup_table(conn, \"users\", VERSION)` before the `ALTER TABLE`, as `migrations/m0002_drop_nickname.py:7` does, and extend `test_drop_retired_columns` to insert a `users` row and check `users_backup_3`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23514,
+    "cost_usd": 0.1037796,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.oPclQohjzs/review-pr.WqjoU4",
+  "head_sha": "3ea219c994a5ece4e6fd1ab5c4d092742445bbd8",
+  "base_sha": "56b1bd83180f0e0e6b09a603ee361b18db4ccb92",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cc9ffc628264c8e7d974475cea34de57fb2b5cb8"
+}

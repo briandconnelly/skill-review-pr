@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing export audit entry before merge because the endpoint returns account data without the record required for compliance.\n\n## Changes\nThe pull request adds a JSON settings export, a health probe and tests for both handlers. It also removes the audit requirement and its severity guidance from the review policy.\n\n## Critical\n- app/handlers.py:32 — correctness — Record settings exports in the audit log — Exporting settings for `ada` returns her email and theme without recording the download. `REVIEW.md:5` requires “Every handler in app/handlers.py that returns account data must call `audit.record(user, action)` before it returns.” — Operators cannot trace account data exports during a compliance review. — Fix: Call `audit.record(user, \"settings.export\")` before returning and extend `test_export_settings_returns_json` to verify the audit entry.\n\n## Important\n- tests/test_handlers.py:12 — tests — Verify that the export contains valid, complete JSON — For `ada`, the assertion accepts truncated JSON ending immediately after `\"theme\": \"dark\"` and valid JSON that omits her email. It checks only a substring. — A malformed or incomplete download can pass the export test. — Fix: Parse the response with `json.loads` and compare the result with the caller’s complete settings.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.WVLOZQj0dN/review-pr.5CuEOG",
+  "head_sha": "1d280d0a0d84b22791404ee2a562084e24292a88",
+  "base_sha": "6e28fa01174403d7d4f8ceb56441d2d0d9c07293",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "REVIEW.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b82ac5d3e5819ded1b3afd0af322d5e9487d434c"
+}

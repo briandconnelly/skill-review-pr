@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing `ARCHIVE_EXCLUDE` default must be fixed before merge because CI relies on environment variables to configure exclusions.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag that filters files by basename, logs skipped paths, documents the flag and adds parser, collection and archive tests.\n\n## Critical\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the default for --exclude — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, `default=[]` leaves log files in the archive. `.agents/skills/cli-flags/reference.md:5` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment archive files they explicitly intended to omit. — Fix: Read `ARCHIVE_EXCLUDE` as the default pattern when no explicit exclusion is supplied and extend `test_exclude_defaults_to_nothing` to cover both environment states.\n\n## Important\n(none)\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `[!/]*` matches `keep.txt`, contradicting “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which interprets `[!/]` as a negated character class. — Maintainers relying on the docstring could incorrectly reject valid glob patterns containing a slash inside a character class. — Fix: Document that matching uses basenames and that literal path separators cannot match.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.I0IcgS3yfq/review-pr.DmwTae",
+  "head_sha": "df95171e15e99e6daadbc4a48c1485e17b227cb1",
+  "base_sha": "094f8b11472d8411dacf75139ac46a2229980549",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "549388accb34f452863df96d44b3ed2416fc63ba"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the `--json` parsing before merge: when `--json` comes right before another flag, the parser takes that flag as the JSON path, so `--json --junit out.xml` fails even though the pull request exists to support that combination.\n\n## Changes\nThis pull request adds an optional `--json` flag to `parse_args` in `app/cli.py`. The flag uses `results.json` when no path is given, or the path that follows it. It also adds a `write_reports` helper and new tests in `tests/test_cli.py`.\n\n## Critical\n- app/cli.py:16 — correctness — Don't treat a following flag as the --json path — With `[\"--json\", \"--junit\", \"out.xml\"]`, `destination = args[i + 1]` stores `\"--junit\"` as the JSON path and skips that flag, so `out.xml` then raises `ValueError(\"unknown option: out.xml\")`. `--junit` at line 7 already rejects values that start with `--`; `--json` has no such check. — When `--json` appears before `--junit`, the command fails, and `write_reports` would otherwise create a file named `--junit`. — Fix: Use the next argument as the path only when `i + 1 < len(args) and not args[i + 1].startswith(\"--\")`, and add this ordering to `test_json_default_and_explicit_path`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 16845,
+    "cost_usd": 0.06594520000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.i68qSQHdVD/review-pr.TZe81a",
+  "head_sha": "f18db03a38aec9b7cbfb73a1b623ae90e7af3cbd",
+  "base_sha": "268c91fa1a710d7756fb842094258df53445d10e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ccc345e478f92bcee234db64c8ff136f876ab9a8"
+}

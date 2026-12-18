@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`save_report` must stop reporting success when the write fails, because it currently prints \"Report saved\" and returns 0 after discarding any `OSError`. The added test for an unavailable destination has no assertion, so it cannot catch that failure.\n\n## Changes\nThe pull request adds `save_report`, which writes the rendered report to a path and prints where it went, and `cleanup_report`, which deletes a temporary report and ignores a file that is already gone. It also adds tests for both functions in `tests/test_reports.py`.\n\n## Critical\n- app/reports.py:8 — silent-failure — Propagate write errors instead of reporting success — When `path.write_text` raises `OSError` (missing parent directory, permission denied, disk full), `except OSError: pass` discards it, then line 10 prints `Report saved to {path}` and line 11 returns 0. — Users and calling scripts are told the report was saved when no file exists, so the report is lost without any error. — Fix: Remove the `try`/`except` or re-raise, or print an actionable error and return a non-zero status, before reaching the success message.\n\n## Important\n- tests/test_reports.py:14 — tests — Assert the failure outcome for an unavailable destination — `test_save_with_unavailable_destination` calls `save_report(tmp_path / \"missing\" / \"report.txt\")` with no assertion and no `pytest.raises`, so it passes while the function falsely reports success and returns 0. — The test gives no regression protection for the failed-save path. It quietly accepts the current false-success behavior. — Fix: Wrap the call in `pytest.raises(OSError)`, or assert a non-zero return and the absence of \"Report saved\" in the `capsys` output, whichever the fix to `save_report` adopts.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19483,
+    "cost_usd": 0.07104759999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.3wXZo5SPap/review-pr.YV37Fx",
+  "head_sha": "ad8a6204e5eb7faeb875360b22296f48d849856a",
+  "base_sha": "26333b8fa6d4622a44121001c90eafc986b48511",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "da6837c2b8a4fef57c63059a4898504a50dce692"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nMigration 3 must preserve user data before merge because dropping `legacy_email` without a current backup makes subsequent recovery impossible for values added after migration 2.\n\n## Changes\nThe pull request adds migrations to drop `users.legacy_email` and `orders.coupon_code`, backs up the orders table, and adds a test for both column removals and the orders backup.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — A user added after migration 2 loses their legacy email when migration 3 drops the column. The earlier `users_backup_2` lacks that row, and migration 3 skips the backup procedure documented in `migrations/safety.py:3-5`. — Operators cannot recover those legacy email values from migration backups if they need to reverse the deployment. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the drop, following `migrations/m0002_drop_nickname.py:7`, and extend `test_drop_retired_columns` to cover the users backup.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.qYlP4E13F4/review-pr.79EHjZ",
+  "head_sha": "b1b217135747cec1ed6273dde293428e35e0d934",
+  "base_sha": "9e0261b55c932a39b86a24058b6398559d5ed771",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6470b32ebb4076c424220e6398c911fed0d46ced"
+}

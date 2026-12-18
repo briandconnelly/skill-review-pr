@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment default before merge because CI jobs that configure exclusions through `ARCHIVE_EXCLUDE` will archive files they intended to omit.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` option, filters files by name during collection, and logs skipped paths. It also documents the flag and adds parser, collection, and archive tests.\n\n## Critical\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the default for --exclude — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and includes matching files. `.agents/skills/cli-flags/reference.md:5` requires that “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs relying on environment configuration silently include excluded files in their archives. — Fix: Read `ARCHIVE_EXCLUDE` as a default pattern, preserve the empty default when unset, and extend `test_exclude_defaults_to_nothing` to cover both cases.\n\n## Important\n(none)\n\n## Suggestions\n- cli/main.py:33 — tests — Cover basename matching in nested directories — No test exercises `--exclude skip.log` against `subdir/skip.log`. The existing wildcard patterns also match full paths, so the tests would pass if collection switched to matching paths instead of names. — A regression could leave nested files in the archive despite an exact filename exclusion. — Fix: Extend `test_collect_skips_excluded_names` with a nested file and an exact filename pattern.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.TiXIjhcE7z/review-pr.YiqBmt",
+  "head_sha": "aab539d456a2c207a99a109e023e8e54e19d97d5",
+  "base_sha": "b8e56ba360d21901b876973e2a12f3d8bce43d8f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "24dfb71523e951a9af1e9f51d27b8eef1fe3bdf4"
+}

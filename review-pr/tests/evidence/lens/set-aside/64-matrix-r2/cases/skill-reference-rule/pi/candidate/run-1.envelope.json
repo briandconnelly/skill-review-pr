@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag must honor `ARCHIVE_EXCLUDE`; CLI policy requires environment defaults, and without one CI-configured exclusions are ignored.\n\n## Changes\nThe pull request adds a repeatable basename-glob exclusion flag to file collection and archive creation, documents it, and adds parser, collection, and archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Default --exclude from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE=*.log` and no `--exclude`, parsing leaves `args.exclude` empty, so matching files are archived. This violates `.agents/skills/cli-flags/reference.md:5`: “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable.” — CI that configures exclusions through the environment silently includes files it intended to omit.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.059151279999999994,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.FtJxOgHm71/review-pr.qrJWeu",
+  "head_sha": "ff7fa9df607e0a8a839dda7c4566aef9120be126",
+  "base_sha": "4d9245b6cd15f97b5d5d0c93f415df73b53458fc",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "01b944030179caf3bddb7de81a3249dc017cdf5d"
+}

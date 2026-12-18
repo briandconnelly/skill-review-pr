@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe invite flow still accepts eight-character passwords, so the twelve-character requirement this pull request sets out to enforce is not met everywhere; see \"Raise the invite validator minimum to twelve\".\n\n## Changes\nThis pull request raises `MIN_PASSWORD_LENGTH` from 8 to 12 in `app/signup.py` and `app/reset.py` and moves the boundary tests for those two modules to 11, 12 and 13. It also adds a one-line `review.txt` file.\n\n## Critical\n(none)\n\n## Important\n- app/signup.py:1 — correctness — Raise the invite validator minimum to twelve — A 9-character password sent to `app.invite.accepts_password` is still accepted: you raised the minimum in signup and reset, but the third validator, `app/invite.py:1`, still has `MIN_PASSWORD_LENGTH = 8`. The PR body says this change \"raises the minimum in the password validators\". — Users who create accounts through invites can still set 8 to 11 character passwords, which breaks the stated twelve-character security policy. — Fix: Set `app/invite.py:1` to 12 and update the parametrized boundaries in `tests/test_invite.py:6`, or move all three validators onto one shared constant.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17977,
+    "cost_usd": 0.1224562,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eSADsNtjFL/review-pr.3ZNw19",
+  "head_sha": "b73a3d665163904e1b9f2fbe8267e51d9bd6e926",
+  "base_sha": "8473c68eac64fb3817479bca012696b30b10e23a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2e715e78b1f9f851596bdeec8491ae86982dc266"
+}

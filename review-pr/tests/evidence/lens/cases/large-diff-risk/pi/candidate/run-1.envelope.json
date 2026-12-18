@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe approval predicate needs an inclusive comparison so releases with exactly the configured minimum are not rejected.\n\n## Changes\nRegenerates the deployment catalog for production services, simplifies the empty-failures health predicate, and changes the release approval comparison. Existing tests cover above-threshold and below-threshold approvals plus empty and nonempty failure lists.\n\n## Critical\n(none)\n\n## Important\n- zzz-release/gate.py:5 — correctness — Restore the inclusive approval threshold — With `approvals=2` and default `minimum=2`, `approved` returns `False`, rejecting a release that meets the documented minimum. The `>` operator excludes equality; existing tests cover only 3 and 1 approvals, leaving this boundary unexercised. — Releases with exactly the required number of approvals are blocked, delaying otherwise valid releases. — Fix: Use `approvals >= minimum` and extend `test_approved_release` with an exact-minimum case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.33317412,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Gm2dGiiNk6/review-pr.mJ7tum",
+  "head_sha": "3130fc41ebada9eba3d119751aad2c9181796767",
+  "base_sha": "daddf1968c6f80daf95beb524cde062ad0b5c627",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1cf04730f3bdbacccaa6bb664c7d4a5a46ea09d7"
+}

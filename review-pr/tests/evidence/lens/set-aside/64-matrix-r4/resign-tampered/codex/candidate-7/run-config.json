@@ -1,0 +1,11 @@
+{
+  "collection_id": "4249e2d3c5fea80e9a675d30782343234ed6c5c5",
+  "runner": "codex",
+  "case": "resign-tampered",
+  "snapshot": "candidate-7",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

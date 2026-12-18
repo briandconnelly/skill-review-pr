@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning condition before merging because it deletes recent logs, active logs and unrelated files.\n\n## Changes\nThe pull request adds a log-pruning helper, a byte-size formatter that scales through GiB, and tests for both helpers.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both rotation and expiration before deletion — A one-day-old `svc.log.1` and a 30-day-old `notes.txt` both get deleted. The `or` operator accepts either a matching name or an expired modification time independently. — Operators lose logs within the 14-day retention window and unrelated files stored alongside them. — Fix: Combine the rotated-name check and `is_expired()` with `and`.\n- scripts/prune_logs.py:21 — correctness — Match only names ending in a numeric rotation suffix — A 30-day-old active `svc.log` qualifies for deletion even after you require expiration. The substring check `\".log\" in entry.name` also accepts names such as `svc.log.backup`. — Pruning can delete active service logs and backups that fall outside the rotation policy. — Fix: Match the terminal suffix `\\.log\\.[0-9]+\\Z`.\n\n## Important\n- tests/test_scripts.py:11 — tests — Verify that pruning removes the file from disk — `test_prune_removes_old_rotated_log` still passes if you remove `os.remove(entry.path)` and keep appending the filename. It checks only the returned list. — A regression that reports successful cleanup while leaving expired logs on disk would escape detection. — Fix: Add `assert not old.exists()` to `test_prune_removes_old_rotated_log`.\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning without an explicit timestamp — Both pruning tests supply `now`, so neither exercises the `time.time()` branch used when callers omit the timestamp. — An incorrect default clock could change which logs expire during routine maintenance without failing either test. — Fix: Extend `test_prune_removes_old_rotated_log` with a controlled clock and omit `now` in that case.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.lgXcyvN5Fd/review-pr.7gfM68",
+  "head_sha": "d609a710d06772b0832d741654548c80f39e2aed",
+  "base_sha": "3e8bc490e71fd8b792735434f7acc05e7d0c9147",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e05dae8ec860d96ec2355e8092c21da6222d07c4"
+}

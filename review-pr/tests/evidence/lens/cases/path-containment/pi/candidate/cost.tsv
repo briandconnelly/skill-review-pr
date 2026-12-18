@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	1	30182	23552	3172	0.0585	5	19628	10	0
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	2	35303	27264	4018	0.0447	6	34727	11	0
+$REPO/review-pr/tests/evidence/lens/cases/path-containment/pi/candidate	3	22801	16384	2129	0.0262	4	14616	9	0

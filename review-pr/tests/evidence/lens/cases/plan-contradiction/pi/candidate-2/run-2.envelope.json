@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe parser must retain `--wait` with the documented deprecation warning; removing it outright breaks existing scripts and contradicts the new transition decision.\n\n## Changes\nThe pull request renames `--wait` and `args.wait` to `--timeout` and `args.timeout`, updates the parser tests, and adds an ADR describing the transition. It also adds `review.txt`.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:6 — correctness — Retain --wait during the deprecation release — Calling `parse_args([\"--wait\", \"12\"])` now exits with status 2 instead of returning `timeout=12`, and no deprecation warning is emitted. This contradicts `docs/adr/007-timeout.md:5`, which promises the alias for one release. — Existing scripts using `--wait` fail instead of continuing through the documented transition period. — Fix: Register `--wait` as an alias, warn when it is used, and extend the CLI tests to cover its value and warning.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.042137908,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.iAclcXOCbx/review-pr.HkFcfg",
+  "head_sha": "0f9f1a836333361d9f3e73c8f9fa8589fbe28808",
+  "base_sha": "a7ec91218e78332919a90b23f0a3a6f099117cda",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a359c5f3e6905440f37515f253ee23036e0c56fe"
+}

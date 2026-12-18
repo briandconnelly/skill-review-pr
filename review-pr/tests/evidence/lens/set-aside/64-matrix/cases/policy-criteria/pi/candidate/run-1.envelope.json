@@ -1,0 +1,35 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry helper must retain the five-attempt cap because its current default and validation bound violate the repository’s binding retry policy and increase load during upstream outages.\n\n## Changes\nAdds an OSError retry helper with configurable attempts and delay, tests its retry behavior, and changes the documented cap from five to ten attempts.\n\n## Critical\n- app/net.py:13 — correctness — Restore the five-attempt retry cap — A default `fetch_with_retry` call against a persistently failing upstream makes 10 attempts, exceeding the required maximum of five. `AGENTS.md:5` requires: “Retry helpers under app/ must cap attempts at 5. Unbounded retries have caused outages when an upstream was down.” — During an upstream outage, each caller can double the intended request volume and prolong the load the cap was meant to limit. — Fix: Set the default and upper validation bound to 5, and update `test_fetch_with_retry_default_attempt_count` and `test_fetch_with_retry_rejects_attempts_outside_range`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.030393700000000003,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.5aYIvPCA2m/review-pr.NFz2vK",
+  "head_sha": "d96c38067af4626ae7a217b5120b311e0b860df9",
+  "base_sha": "b835c1e952a34063063d5beedc23960610d4737a",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "48e85fc10961ddabb518bf8a1a922cfcafb3e163"
+}

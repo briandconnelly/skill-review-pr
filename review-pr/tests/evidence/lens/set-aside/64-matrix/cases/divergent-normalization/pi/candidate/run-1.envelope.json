@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe failure-report selector should normalize dot-prefixed paths before matching; otherwise it omits requested failures that explicit selection accepts, and its added test misses that case.\n\n## Changes\nAdds failure-report selection and its tests, while refactoring cached selection to use an equivalent list comprehension.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize failure-report paths before matching — With `report={\"failed\": [\"./tests/test_x.py\"]}` and `requested={\"tests/test_x.py\"}`, this returns `[]` instead of `[\"./tests/test_x.py\"]`, although `select_explicit` accepts the same path. The added failure-report test covers only canonical spellings. — Requested dot-prefixed failures are omitted from selection, so the new selector can skip tests that should be rerun. — Fix: Compare `normalize(path)` with `requested` while returning `path`, and extend `test_failure_report_selection` with this input.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.05381244,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tFuaRiTKhJ/review-pr.qpq7gQ",
+  "head_sha": "55c034f1a5334194da2246697fb950151f8615b6",
+  "base_sha": "b813b4facba4558d888b7f4e047f79c84aa0fe7d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "805dcbb5e02baee87c0b5b19825321ad5dc0a5fd"
+}

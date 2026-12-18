@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-11	1	36626	27213	2132	0.1234	8	20171	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-11	2	35861	32846	1764	0.0659	8	16845	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/flag-as-value/claude/candidate-11	3	35880	32846	1690	0.0646	8	15973	NA	NA

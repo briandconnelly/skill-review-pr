@@ -1,0 +1,11 @@
+{
+  "collection_id": "6713f242214e873845508089e7fe348ec3195750",
+  "runner": "codex",
+  "case": "plan-contradiction",
+  "snapshot": "candidate-9",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

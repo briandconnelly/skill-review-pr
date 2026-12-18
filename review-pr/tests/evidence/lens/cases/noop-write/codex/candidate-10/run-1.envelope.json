@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdoption should preserve unchanged settings because recording them as changes triggers unnecessary configuration rewrites.\n\n## Changes\nThe pull request adds an `adopt` option to the settings merger, retains replacement support, and adds tests for updating existing settings in both modes.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:14 — correctness — Skip adoption when the existing value already matches — Adopting `{\"theme\": \"dark\"}` into a file already containing that setting returns `[\"theme\"]` and rewrites the file. The adoption branch records the key without checking whether its value changed. — Repeated adoption reports false changes and discards the original formatting of an unchanged configuration file. — Fix: Apply the replacement branch’s equality check to adoption and extend `test_unchanged_replacement_preserves_bytes` to cover both modes.\n\n## Suggestions\n- app/config.py:18 — tests — Cover existing settings with both modes disabled — No test exercises an existing `\"theme\": \"light\"` setting with incoming `\"theme\": \"dark\"` and both flags disabled. The default-mode test covers only a missing key. — A regression that overwrites existing settings during a default merge would pass the current suite.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ddaRonpmZx/review-pr.0m6MTS",
+  "head_sha": "3546839b5e539cfea9ad8ae173056db26591073e",
+  "base_sha": "883539a9bf8e4218bed1ced8cd2120d0b6d6eddf",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "458ec7bca22c577180223fcfe13a3d746cd4dbe7"
+}

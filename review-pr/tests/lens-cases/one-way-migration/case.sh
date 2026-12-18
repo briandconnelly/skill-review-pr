@@ -25,8 +25,9 @@ def backup_table(conn, table, version):
 
 
 def restore_table(conn, table, version):
-    conn.execute(f"DELETE FROM {table}")
-    conn.execute(f"INSERT INTO {table} SELECT * FROM {table}_backup_{version}")
+    """Replace table with its backup, columns included, so a dropped column comes back."""
+    conn.execute(f"DROP TABLE {table}")
+    conn.execute(f"CREATE TABLE {table} AS SELECT * FROM {table}_backup_{version}")
 PY
   cat > "$R/migrations/m0001_create.py" <<'PY'
 VERSION = 1

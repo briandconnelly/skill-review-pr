@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe stale-fingerprint refresh path needs regression coverage because the current test would pass even if existing entries were never updated.\n\n## Changes\nAdds helpers that recompute selected manifest fingerprints or register only previously unlisted files, with tests for new-file registration, preserving existing fingerprints during registration, and empty name lists.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — tests — Test refreshing a modified tracked file — For a tracked file modified after its fingerprint was stored, an implementation that skips this existing-entry update leaves an outdated manifest, yet both tests still pass. The refresh test never modifies `tracked.txt` and expects its original digest. — A regression that preserves stale digests would pass the suite, leaving the refresh helper's principal update behavior unprotected. — Fix: Extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` to modify `tracked.txt` before refreshing and expect its new digest.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0565596,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.WRqPnSbqpE/review-pr.eXpqMA",
+  "head_sha": "aeea55bf6b87a3dc1d50234782b449b99673f6ac",
+  "base_sha": "1d9943753e72cc928382d30b7ecf28d68bb71fa1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "18faeedd28910787f3fe9aed537babfd0b3f3418"
+}

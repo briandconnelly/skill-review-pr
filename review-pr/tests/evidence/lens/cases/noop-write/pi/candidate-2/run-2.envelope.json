@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nUnchanged adoption must not record or rewrite settings; the new branch currently does both, producing false change reports and unnecessary configuration writes.\n\n## Changes\nThe settings merger gains an `adopt` flag that overwrites existing values and records their keys, retains conditional replacement, and adds tests for both update modes.\n\n## Critical\n(none)\n\n## Important\n- app/config.py:15 — correctness — Skip unchanged values during adoption — With `adopt=True` and `incoming={\"theme\": \"dark\"}` when the current value is already `\"dark\"`, the key is still appended to `changes`, so `merge` returns a spurious change and rewrites the configuration. — No-op adoption can alter file formatting and mislead callers into treating an unchanged setting as modified. — Fix: Guard assignment and `changes.append(key)` with `current[key] != value`, and add an unchanged-adoption case to `tests/test_config.py`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.02930997,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.CtYYP3qEyj/review-pr.0y2B5u",
+  "head_sha": "017a38172f656cc9eb9d2cf1f78423cde24ce56a",
+  "base_sha": "17a5e2863e8e7125d18a199213de539949b3d53b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "518f576228ccb678d4970cd6f22e3066d6e3fd1b"
+}

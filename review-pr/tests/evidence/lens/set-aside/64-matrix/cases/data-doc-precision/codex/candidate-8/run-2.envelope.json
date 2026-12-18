@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the timestamp calculation before merge because it reports a start time as a finish time. The schema also misstates what a null timestamp means and guarantees UTC without enforcing it.\n\n## Changes\nThe pull request adds a nullable `finished_at` column to the current-state model and documents it in the schema catalog. It retains one row per process based on the highest event ID.\n\n## Critical\n- models/processes.sql:10 — correctness — Stop reporting start times as finish times — Process 20 has only a `started` event, yet the model reports `2026-01-01T00:01:00Z` as its finish time. The expression `case when event_type = 'started' then occurred_at end` contradicts “Timestamp when the process finished.” — Consumers using `finished_at` to identify completed processes will count a process that has only started. — Fix: Establish which event represents completion and use its timestamp, or rename the column and document it as a start timestamp.\n\n## Important\n- models/schema.yml:17 — comments — Correct the meaning of a null timestamp — Process 30 started and then cleared, so its null timestamp contradicts “NULL means the process has never been started.” The filter `where recency = 1` excludes its earlier start event. — Consumers following the catalog will misclassify previously started processes as never started. — Fix: Describe nullability in terms of the latest event and the chosen timestamp condition.\n- models/schema.yml:12 — comments — Qualify the UTC guarantee — A `started` event with `occurred_at` equal to `2026-01-01T02:00:00+02:00` retains its offset despite “Stored in UTC using the source event timestamp.” The source accepts `occurred_at text not null`, and the model returns `then occurred_at` unchanged. — Consumers relying on UTC text ordering can misorder events with different offsets. — Fix: Normalize timestamps to UTC or document that the model preserves the source representation.\n\n## Suggestions\n- models/processes.sql:10 — tests — Cover the created-only timestamp case — No test checks that a process with only a `created` event, such as process 10, receives a null timestamp. The source fixture supplies the event without checking the model output. — A regression that assigns creation time to this column would go undetected.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.jjWlZBh9al/review-pr.Bgt6sZ",
+  "head_sha": "88f8acc6c652c5251348a3dd7562c3eb87abcc06",
+  "base_sha": "5ef11f4acf37460b304d8ba0414d95d22930f0a4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ee6f9d760301eb4c955b6e1fb990c7e3a7b4ee11"
+}

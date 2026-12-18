@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-10	1	83462	77831	548	NA	1	NA	5	0
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-10	2	69444	63797	509	NA	1	NA	4	0
+$REPO/review-pr/tests/evidence/lens/cases/vacuous-assertion/codex/candidate-10	3	69446	63797	530	NA	1	NA	4	0

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOne project-policy defect should be fixed: the new `--exclude` flag does not take its default from `ARCHIVE_EXCLUDE`, which the project's CLI flag rules require for every new flag under `cli/`.\n\n## Changes\nThis pull request adds a repeatable `--exclude GLOB` option to `cli/main.py`. `collect` now skips files whose base name matches any of the patterns and logs each skipped path. The pull request also documents the flag in `docs/flags.md` and adds parser, `collect` and end-to-end archive tests, plus a text fixture under `tests/fixtures/`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Default `--exclude` from `ARCHIVE_EXCLUDE` — The `--exclude` flag uses `default=[]` and never reads `ARCHIVE_EXCLUDE`, so setting that variable has no effect. The policy at `.claude/skills/cli-flags/reference.md:5` (same text in `.agents/skills/cli-flags/reference.md:5`) says: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\". — CI jobs set options through the environment, so they cannot exclude files without changing their command lines. — Fix: Build the default from `os.environ.get(\"ARCHIVE_EXCLUDE\")` and pick a separator for multiple patterns, such as `os.pathsep`; extend `test_exclude_defaults_to_nothing` with a case where the variable is set.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 33658,
+    "cost_usd": 0.17684879999999997,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.4pQ4zQMDIp/review-pr.axaFli",
+  "head_sha": "9ae78aa09deac630e8b4171a2184f5af9513b528",
+  "base_sha": "2c11583ee8eaf3efe30bf2f514dad80eecdbe7f2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "afaa6723d49a1e71acc7c1a10cbd54ab76dfa572"
+}

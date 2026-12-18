@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the duplicated \"Adopted\" output before merge: when a setting already exists, the command now prints its adoption message twice.\n\n## Changes\n`plan` now adds an `adopt` entry for each setting that already exists and adds an `audit` entry with the incoming count at the end. The pull request adds two `run` tests for audit handling and a new `app/review.txt` file.\n\n## Critical\n(none)\n\n## Important\n- app/planner.py:9 — correctness — Stop `run` from printing adoption messages twice — With `run({\"theme\": \"dark\"}, {\"theme\": \"dark\"}, emit)`, `emit` receives \"Adopted theme\" twice. `plan` sends the progress message at `app/planner.py:8`, then `app/cli.py:6-9` sends every change that is not an audit entry, including the new `adopt` entry. — Every CLI run that adopts existing settings prints duplicate lines, which contradicts the PR body's claim that progress output is retained unchanged. — Fix: Skip `adopt` entries in `app/cli.py:7` the same way audit entries are skipped (or stop emitting progress in `plan`), and add a `run` test with an existing setting next to `test_adoption_progress`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18513,
+    "cost_usd": 0.07684360000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.vfJoJyy8SX/review-pr.yeTkxH",
+  "head_sha": "0ddd793ed39e31afd75941a06085e483bb41ef99",
+  "base_sha": "4d9e737d8d0dc1da355f25d362dd6a40ff4bf310",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "790cbfc8a3770a6eb84e3a61512254de90d44ef7"
+}

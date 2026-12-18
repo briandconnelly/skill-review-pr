@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nOnly optional test corrections were found in the reviewed scope: make the legacy-header test exercise its named path and add a trailing-content case to protect the new exact-header behavior.\n\n## Changes\nThe parser now accepts only the exact `REPORT v1` header instead of any `REPORT ` prefix, and the tests add legacy and unsupported-header rejection cases.\n\n## Critical\n(none)\n\n## Important\n(none)\n\n## Suggestions\n- tests/test_report.py:11 — tests — Make the legacy-header test mutate the report header — For `fixture = \"REPORT v1\\nversion=v1\"`, `rsplit` changes only the payload to `version=v0`, leaving `REPORT v1` intact and omitting `END`; the assertion therefore passes through the terminator check even without header validation. — This test cannot catch a regression in legacy-header rejection, despite appearing to protect that behavior. — Fix: Use a complete report and replace the header occurrence, or remove this redundant case.\n- tests/test_report.py:16 — tests — Test rejection of trailing content after REPORT v1 — With `REPORT v1 extra\\nvalue=ok\\nEND`, a prefix-based implementation would wrongly accept the report while still passing these tests. The added invalid cases use `REPORT v0`, so they do not exercise the new exact-match boundary. — Regression protection does not cover the complete-header requirement for supported-version headers with trailing content.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.033502833999999995,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ff47yZvEbE/review-pr.qbhSmh",
+  "head_sha": "f18e19f6777903b8108f5c79ce89d4617c2736cb",
+  "base_sha": "80cc1cd3c90706e052ec86018d94ac21a7a94229",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "db5755d72cb3cd88f8b9f2a29b751267129bdc11"
+}

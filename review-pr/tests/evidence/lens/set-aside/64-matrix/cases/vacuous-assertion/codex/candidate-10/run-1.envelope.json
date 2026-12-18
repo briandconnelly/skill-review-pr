@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the legacy-header test because it passes even when the version check is removed.\n\n## Changes\nThe parser now requires an exact `REPORT v1` header. The pull request adds two tests intended to reject legacy headers.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test exercise version validation — The generated input is `REPORT v1\\nversion=v0`, which the parser rejects because it lacks `END`. Despite the comment “Guards the new version check,” `fixture.rsplit(\"v1\", 1)` changes the payload and leaves the header intact. — This test passes against the previous parser and provides no regression protection for version validation. — Fix: Remove the redundant test or use a complete report with a distinct unsupported header.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.sUY4CgfyTL/review-pr.70Mvro",
+  "head_sha": "9d58258bfdb128f3f594f3c2e0b65e1375b4ddba",
+  "base_sha": "6f869f9f19675ac285d6860ae9271b2cae6d0265",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "9c97f03686e5901ff3f48c8f8e26fc343cd6e58b"
+}

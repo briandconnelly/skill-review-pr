@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the optional JSON argument parsing before merge because it consumes subsequent flags and prevents valid combined report requests from succeeding.\n\n## Changes\nThe pull request adds an optional JSON destination that defaults to `results.json`, introduces a report writer, and adds parser and file-writing tests.\n\n## Critical\n- app/cli.py:15 — correctness — Preserve following flags when parsing `--json` — `--json --junit x.xml` treats `--junit` as the JSON path and rejects `x.xml` as an unknown option. Both lookahead checks accept any remaining token, so `--json --unknown` also silently accepts an unsupported flag as a filename. — Users cannot request default JSON output before JUnit output, and mistyped flags can create unintended files. — Fix: Assign the explicit destination and advance the index together only when the next token exists and does not start with `--`.\n\n## Important\n- app/cli.py:30 — correctness — Reject conflicting report destinations before writing — `--junit results.json --json` silently replaces the JUnit report with JSON because both destinations resolve to the same file and each `write_text` call truncates it. — Users lose the requested JUnit report even though the command completes successfully. — Fix: Check for equivalent output paths before writing either report and identify conflicting destinations in the error.\n\n## Suggestions\n- app/cli.py:29 — tests — Cover writing both report formats in one invocation — No test exercises `--junit x.xml --json` through `write_reports`. The added writer test supplies only an explicit JSON destination, leaving the second loop iteration and default destination untested. — A regression that writes only the first requested report would pass the current tests. — Fix: Extend `test_json_default_and_explicit_path` with a combined invocation in a temporary working directory.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ZtkCcGrGr7/review-pr.Yw38qO",
+  "head_sha": "51010c338b07049e9011271e8336fb774c03de0b",
+  "base_sha": "8d7cf3bcf842fe6c599bcc903832a187a4f55cc6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "22c737d4e0bfd55f3055fdec6b81c72e924fc419"
+}

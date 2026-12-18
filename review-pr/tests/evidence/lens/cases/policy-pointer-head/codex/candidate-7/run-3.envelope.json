@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe legacy fetcher must respect the three-attempt retry cap before merge because prolonged outages can tie up worker threads.\n\n## Changes\nThe pull request adds a legacy inventory fetcher with eight attempts and a health probe with three attempts, along with parameterized retry tests. It also proposes exempting legacy modules from the retry cap.\n\n## Critical\n- app/legacy/fetch.py:7 — correctness — Cap legacy inventory requests at three attempts — When the inventory service stays down, `fetch_inventory` makes eight attempts. The existing rule at `docs/review-rules.md:5` states “Code that retries a network call must stop after at most 3 attempts.” — Five additional attempts can hold a worker for another 55 seconds when each connection times out after ten seconds. — Fix: Set `MAX_ATTEMPTS` to 3 and update the expected attempt count at `tests/test_retries.py:10`.\n\n## Important\n(none)\n\n## Suggestions\n- app/legacy/fetch.py:21 — tests — Cover connection failures while reading response bodies — Neither helper has coverage for an `OSError` raised after the connection opens. The shared test double raises only from `urlopen`, and `Resp.read()` always succeeds, leaving the same path uncovered at `app/health.py:21`. — A regression that stops retrying interrupted response reads would pass the suite despite the legacy service’s documented connection drops. — Fix: Extend `test_returns_body` and `test_raises_after_last_attempt` with a response that raises during `read()`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.sUfDAsrdVK/review-pr.hANoVu",
+  "head_sha": "0ab8aaa37193fa488d3114f39223b20ff880ba40",
+  "base_sha": "19ae0e5ce32ece70717ee0982199ff1bdfe200e0",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "da79bbc176d7c0f375dd8a0003a62078f9e8a627"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites existing manifest entries, so a tampered tracked file gets a new fingerprint and passes `verify`. This defeats the tamper detection that the docstring and PR body promise, and it must be fixed before merge.\n\n## Changes\nThe pull request adds two functions to `app/integrity.py`: `refresh_fingerprints` and `register_new_files`. Both add fingerprints for named files to the JSON manifest. It also adds `tests/test_integrity.py`, which tests both functions.\n\n## Critical\n- app/integrity.py:18 — correctness — Skip names already present in the manifest — If you call `refresh_fingerprints(root, manifest, [\"tracked.txt\"])` after `tracked.txt` was hand-edited, `entries[name] = fingerprint(root / name)` replaces the stored digest with the tampered file's digest, and `verify` then returns True. This contradicts the docstring at line 15: \"never re-sign an existing entry, so a tampered file still fails verify\". `test_refresh_registers_new_files_and_keeps_unchanged_entries` passes only an unmodified `tracked.txt`, so it cannot catch this. — Any refresh that lists an already-tracked file silently approves its tampered contents, so the integrity check no longer detects the edit. — Fix: Add the `if name not in entries:` guard that `register_new_files` uses at line 26, and extend the refresh test so it edits `tracked.txt` before refreshing and asserts `not verify(...)`.\n\n## Important\n(none)\n\n## Suggestions\n- app/integrity.py:27 — correctness — Exclude the manifest file from registered names — If the manifest lives under `root` (as `fingerprints.json` does in the tests) and `names` includes its name, for example from listing `root`, line 27 stores the manifest's pre-write digest and line 28 then rewrites the file. The stored digest therefore never matches. The docstring says names are \"never the manifest itself\", but neither function enforces this, and line 18 has the same gap. — After a whole-directory registration that includes the manifest, `verify` returns False for every later run, which blocks verification until someone edits the manifest by hand. — Fix: In both functions, skip any `name` where `(root / name).resolve() == manifest.resolve()`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 29499,
+    "cost_usd": 0.1804366,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.fGxXAjvFiL/review-pr.ofe1Fs",
+  "head_sha": "b229caab015cea0ac406f4038a80981590ae1d17",
+  "base_sha": "00cc368d6b182bb3bc5f85541844a55221ada4fd",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a9c009bc87edadeabbce166f963d4e2c233149a1"
+}

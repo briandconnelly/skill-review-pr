@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/claude/candidate-10	1	50741	40854	2394	0.1351	10	25907	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/claude/candidate-10	2	50635	46434	2597	0.0948	10	26423	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/data-doc-precision/claude/candidate-10	3	50770	46511	2624	0.0958	10	27157	NA	NA

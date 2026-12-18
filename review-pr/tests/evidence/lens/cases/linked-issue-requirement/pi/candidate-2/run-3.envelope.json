@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe zero-limit behavior must be fixed before merge: it returns no orders despite the unlimited-result requirement, and the added test currently protects that contradiction.\n\n## Changes\nThe pull request adds a pagination helper with limit and offset handling, wires it into newest-first order listing, and adds tests for pagination boundaries and argument validation.\n\n## Critical\n- app/paging.py:12 — correctness — Treat a zero limit as unlimited — `list_orders(orders, limit=0)` returns an empty list because `stop` becomes `offset`, rather than every order newest first. Issue fixture/fixture#12 requires “limit=0 means no limit: return every order,” while `tests/test_paging.py:22` asserts the opposite and protects the regression. — Accounts requesting the required unlimited view receive no orders, breaking the central issue requirement. — Fix: Map both `None` and `0` to an unbounded `stop`, preserving `offset`, and update the zero-limit test to assert the required unlimited result.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04393674,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.rq92Ki7DlR/review-pr.WyFRtn",
+  "head_sha": "c76016b8147a8e4673a1b36d1786a6eb2adaf923",
+  "base_sha": "499d7fa830b2126348ffaf25c338c5bc8911fd08",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ed709467866eaba984e77be879c748d5397e1fc2"
+}

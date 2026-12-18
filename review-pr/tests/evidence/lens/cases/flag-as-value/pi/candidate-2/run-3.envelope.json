@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe JSON parser must stop consuming subsequent options as paths; otherwise `--json --junit results.xml` fails, and misspelled options can silently become output filenames.\n\n## Changes\nAdds `--json` with a default `results.json` destination or an explicit path, introduces report file writing, and adds parser and writer tests.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:16 — correctness — Do not consume options as JSON output paths — With `[\"--json\", \"--junit\", \"results.xml\"]`, `parse_args` consumes `--junit` as the JSON filename and raises `ValueError` for `results.xml` instead of enabling both reports. Accepting every following token also makes `[\"--json\", \"--bogus\"]` silently select `--bogus` as the destination. — Users cannot place bare `--json` before `--junit`, and misspelled options can become output filenames instead of producing an error. — Fix: Only consume the next token when it does not start with `--`, matching the `--junit` check, and extend `test_json_default_and_explicit_path` with the combined-flags case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03567957,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.k5eDSwa1Pz/review-pr.99KLI0",
+  "head_sha": "6b8f739243cc09a3c680beaf6723fe3874d39cd9",
+  "base_sha": "9b69874c8e45bb4b2a8d5f148c309af7197b0d86",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e16a36e099fc9f49ea64f423718acd2c3c9c2fa1"
+}

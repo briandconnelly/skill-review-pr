@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag should be fixed because it does not take its default from `ARCHIVE_EXCLUDE`, which breaks the project's CLI-flag rule. CI jobs that set options through the environment cannot use the flag.\n\n## Changes\nThis pull request adds a repeatable `--exclude GLOB` flag. `collect()` now skips files whose basename matches any of the patterns and logs each skipped path. The flag is documented in `docs/flags.md`, and tests cover the parser, `collect()` and the archive written by `main()`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the --exclude default from ARCHIVE_EXCLUDE — When CI sets `ARCHIVE_EXCLUDE=*.log` and does not pass `--exclude`, `.log` files are still archived, because the flag has the hard-coded `default=[]`. `.claude/skills/cli-flags/SKILL.md:11` says: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\". — CI pipelines that configure the tool through the environment cannot exclude files, and the project's flag convention is broken for this new flag. — Fix: Build the default from `os.environ.get(\"ARCHIVE_EXCLUDE\")` split on a documented separator, add the variable to `docs/flags.md`, and extend `test_exclude_defaults_to_nothing` with an environment-set case.\n\n## Suggestions\n- cli/main.py:23 — silent-failure — Warn when an --exclude pattern contains \"/\" — Running `archive src --exclude sub/secret.env` still archives `src/sub/secret.env`, and nothing tells the user. Patterns are matched only against basenames, and the \"never matches\" behavior appears only in the docstring, not in the `--help` text or `docs/flags.md:7`. — Users who pass path-style patterns get archives that include files they meant to leave out, such as credentials, with no warning. — Fix: Reject or log a warning for patterns containing `/` in `main()`, or state the basename-only rule in the help text and `docs/flags.md`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 34384,
+    "cost_usd": 0.1974002,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.4tarPzVOBk/review-pr.LMvXUJ",
+  "head_sha": "82e08c74578e93338a255a3b4e51d755bcf204d1",
+  "base_sha": "dbe9efc94aa48d67284324222e6334e5623e4302",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e00448875027c490dc501373246fb003a4ffa4a3"
+}

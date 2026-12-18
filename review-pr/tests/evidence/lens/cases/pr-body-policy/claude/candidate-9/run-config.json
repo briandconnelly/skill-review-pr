@@ -1,0 +1,11 @@
+{
+  "collection_id": "bb56d6ab078e26af12a797a52d67ae982d284bd1",
+  "runner": "claude",
+  "case": "pr-body-policy",
+  "snapshot": "candidate-9",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

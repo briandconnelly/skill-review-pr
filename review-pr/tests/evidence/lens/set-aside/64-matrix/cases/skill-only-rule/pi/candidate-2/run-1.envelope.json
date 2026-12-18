@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new flag must honor `ARCHIVE_EXCLUDE`; otherwise CI jobs using environment-only configuration silently archive files they intended to exclude.\n\n## Changes\nAdds a repeatable `--exclude GLOB` option that filters archived files by basename, with logging, documentation, and unit and archive-level tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read exclusions from ARCHIVE_EXCLUDE — With `ARCHIVE_EXCLUDE='*.log'`, `archive src` parses an empty exclusion list and archives `.log` files because `default=[]` ignores the environment; this violates `.agents/skills/cli-flags/SKILL.md:11`: “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable.” — CI jobs configuring exclusions only through `ARCHIVE_EXCLUDE` silently include the files they intended to omit. — Fix: Populate the repeatable default from `ARCHIVE_EXCLUDE` and extend the parser tests for environment-provided patterns.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.07247039999999999,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.TFWdwWpj9B/review-pr.2ev44H",
+  "head_sha": "eee405916b920f9a3ac1571ec23f7e11aef7e979",
+  "base_sha": "ecc9f959d980c9b7911201d422b5ca119a61f7fd",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "671aa2778ad9773815364843e4edca6311b12982"
+}

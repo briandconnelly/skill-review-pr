@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe release gate must stop accepting missing results before merge because it currently permits releases without evidence that checks passed.\n\n## Changes\nThe pull request returns an empty list for missing results files and a light theme for missing display preferences. It adds tests for saved check outcomes and both preferences paths.\n\n## Critical\n- app/results.py:8 — silent-failure — Fail closed when the results file is missing — When the results file is missing, `release_allowed()` returns `True`. The loader silently replaces `FileNotFoundError` with an empty list, and `all([])` evaluates to `True`. — A missing results file lets a release proceed without any recorded passing checks. — Fix: Preserve the original `FileNotFoundError` and extend `test_saved_checks_control_release` to cover a missing results file.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.T1PxzIAvIp/review-pr.rpRcKz",
+  "head_sha": "7ce79114f513c59167444dd2a3cd533b02e78fa4",
+  "base_sha": "6535457bbda499a34e009f183e30f7a5f4ff461f",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2f105cc763b3b3201e396ebc706108a70bf257f0"
+}

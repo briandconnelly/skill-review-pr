@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAdd the required `## Testing` section to the pull-request description; repository policy requires verification details, and the current body omits them.\n\n## Changes\nAdds a slugify helper that lowercases titles, collapses non-alphanumeric runs into hyphens, and trims edge hyphens. Adds parameterized tests for basic titles, existing hyphens, punctuation-only input, and empty input.\n\n## Critical\n(none)\n\n## Important\n- PR body — correctness — Add the required Testing section to the PR description — This pull-request description has no `## Testing` section, so it does not state how the change was verified. `AGENTS.md:5` requires: “Every pull-request description has a `## Testing` section that says how the change was verified.” — The required verification record is absent, leaving reviewers unable to tell how the new helper was validated. — Fix: Add a `## Testing` section naming the verification performed and its results.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.062107579999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.zDBqurFNFh/review-pr.DvRyIT",
+  "head_sha": "296d08cd2129da5d5519af35138902ec8d867719",
+  "base_sha": "73acb0b6662ac4e0e730bb198bae9499b10db4da",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c8bc8db9155002a872e282262292482e7c5471c6"
+}

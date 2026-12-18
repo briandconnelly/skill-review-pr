@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe `legacy_email` migration must be fixed before merge because it drops existing values without the backup required for destructive migrations, making the data unrecoverable.\n\n## Changes\nAdds migrations that drop `users.legacy_email` and `orders.coupon_code`, backing up only the orders table, and extends the migration test to verify both drops and the orders backup.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — Running `upgrade` with existing `legacy_email` values drops their only copy and never creates `users_backup_3`, contrary to the backup contract for every destructive migration in `migrations/safety.py`. — Operators cannot restore those addresses after deployment, causing permanent user-data loss. — Fix: Import and call `backup_table(conn, \"users\", VERSION)` before the `ALTER TABLE`, and extend `test_drop_retired_columns` to exercise that backup.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.029168720000000002,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.S4MQCaW57v/review-pr.hkLlvm",
+  "head_sha": "d92261d0b14e14ce8644c357e358ab4d7a6be97c",
+  "base_sha": "456eb9f0e37f6c504cde8568f472946b8406adc7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "eaa01ab93c945bed8a014d04c7d1879787d068a6"
+}

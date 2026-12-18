@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-11	1	101212	93681	1075	NA	1	NA	7	0
+$REPO/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-11	2	101036	93551	1018	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/policy-criteria/codex/candidate-11	3	101227	93702	641	NA	1	NA	10	0

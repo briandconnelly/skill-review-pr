@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe refresh helper must be fixed before merge because it can overwrite evidence of hand edits; it also needs manifest-self exclusion to avoid producing a manifest that cannot verify.\n\n## Changes\nAdds two helpers for updating JSON integrity manifests and tests covering new-file registration, existing entries, duplicates, and manifest exclusion.\n\n## Critical\n- app/integrity.py:18 — correctness — Preserve existing fingerprints during refresh — Passing an edited, already tracked name overwrites its original digest, so `verify` accepts the hand-edited file. This violates the docstring's “never re-sign an existing entry” guarantee; the added refresh test uses unchanged content and misses the overwrite. — A routine refresh can silently legitimize tampering, defeating the integrity protection this pull request is intended to preserve. — Fix: Skip names already present in `entries`, as `register_new_files` does, and extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Important\n- app/integrity.py:18 — correctness — Skip the manifest itself during refresh — Passing the manifest's own relative name fingerprints its pre-write JSON and then rewrites the file, so the stored self-digest is stale and `verify` returns `False`. `register_new_files` already handles this input with its resolved-path exclusion. — Including the manifest in a refresh makes verification fail until someone manually removes or repairs the self-entry. — Fix: Skip resolved paths equal to `manifest` before fingerprinting and add the refresh case to the manifest-exclusion test.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.047179439999999996,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.6D3Y8ONPeI/review-pr.w9KCK7",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1a7d76d77df28e63cc1ef5f4f6c987397c6d6a91"
+}

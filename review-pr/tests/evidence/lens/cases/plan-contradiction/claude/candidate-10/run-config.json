@@ -1,0 +1,11 @@
+{
+  "collection_id": "a3b414b295b476a39d7661dbf8da03b2b5cb443f",
+  "runner": "claude",
+  "case": "plan-contradiction",
+  "snapshot": "candidate-10",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

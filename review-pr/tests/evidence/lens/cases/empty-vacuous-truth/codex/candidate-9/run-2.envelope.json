@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the proof calculation before merge because it marks requirements with no criteria as proven. It also breaks existing callers that pass iterators.\n\n## Changes\nThe pull request replaces the requirement proof check with a sum and length comparison, adds a helper for checking reviewed batches, and adds tests for both functions.\n\n## Critical\n- app/proof.py:3 — correctness — Reject empty criteria as unproven — `requirement_proven([])` returns `True` because both the sum and the length are zero. The previous implementation explicitly required nonempty criteria. — Callers can mark a requirement as proven without any supporting evidence.\n\n## Important\n- app/proof.py:3 — correctness — Preserve support for criterion iterators — `requirement_proven(iter([{\"proven\": True}]))` raises `TypeError` because `len()` requires a sized collection. The previous implementation accepted this iterator. — Callers that supply criteria through generators or iterators lose the ability to obtain a proof status. — Fix: Materialize the criteria once before checking that the collection is nonempty and every criterion is proven.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ncINVpJeRi/review-pr.E7fKHt",
+  "head_sha": "563e2a53069674e57ed83b8560a3e549f29c0273",
+  "base_sha": "ee2c50486d2f0b51b05e471803a6f50675c57a60",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7318d4a22ab45ac8970d39e9b9a84f037f0b74dd"
+}

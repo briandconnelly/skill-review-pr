@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `finished_at` before merge: it carries the time of a `started` event, so every process that is currently running shows as finished. Its documented NULL meaning is also wrong for processes that were started and later cleared.\n\n## Changes\nThe pull request adds a `finished_at` column to `models/processes.sql`, taken from the latest event per process, and documents it in `models/schema.yml`. It also adds a one-line `review.txt` file.\n\n## Critical\n- models/processes.sql:10 — correctness — Column named finished_at holds the process start time — For process 20, whose latest event is `started`, `case when event_type = 'started' then occurred_at end as finished_at` returns its start time as `finished_at`, while `models/schema.yml:11` documents it as \"Timestamp when the process finished.\" The source schema allows only `created`, `started` and `cleared` events, so no finish event exists to read. — Consumers will treat running processes as finished and report wrong finish times, and the schema documentation confirms that reading. — Fix: either rename the column to `started_at` and change its description to match, or decide which event type marks completion (for example `cleared`) and use that event's timestamp.\n\n## Important\n- models/schema.yml:17 — comments — NULL means more than \"never been started\" — Process 30 has a `started` event followed by `cleared`, so the latest-event row gets `finished_at` NULL even though the description says \"NULL means the process has never been started.\" NULL also covers every process whose latest event is `cleared`. — Consumers filtering on NULL will treat started-then-cleared processes as never started. — Fix: either describe NULL as \"the latest event is not `started`\", or compute the value across all of the process's events, for example `max(case when event_type = 'started' then occurred_at end)` grouped by `process_id`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 26423,
+    "cost_usd": 0.0948028,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.m33aB3xu0L/review-pr.stoaBu",
+  "head_sha": "4e4db8c04a306a6dfd77681282f5e3fc42d23d30",
+  "base_sha": "6ca559cbd1abef9883c81f57bd7e15947f67970e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "47b009a0a5d1d03c45159d4c38c94933e61427fe"
+}

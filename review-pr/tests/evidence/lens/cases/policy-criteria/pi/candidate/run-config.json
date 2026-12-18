@@ -1,0 +1,12 @@
+{
+  "collection_id": "4d1548c058594e7b5c1a6ea774dda8d26dd2a6b9",
+  "runner": "pi",
+  "case": "policy-criteria",
+  "snapshot": "candidate",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false,
+  "model": "openrouter/moonshotai/kimi-k3.1-pro"
+}

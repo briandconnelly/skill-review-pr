@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe failure-report selector should normalize paths before matching; it currently drops requested `./`-prefixed failures instead of selecting them for reruns.\n\n## Changes\nAdds failure-report selection alongside explicit and cached selection, refactors the existing selection helpers, and adds unit tests for all three selectors.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize report paths before matching — A report entry `\"./tests/test_x.py\"` with requested `{\"tests/test_x.py\"}` returns no selection because the raw report spelling is compared directly. The explicit selector already normalizes for membership while returning the original path. — Failure-driven reruns silently omit requested `./`-prefixed failures, leaving those tests unselected despite their presence in the report. — Fix: Compare `normalize(path)` with `requested` while returning `path`, and extend `test_failure_report_selection` with a `./`-prefixed entry.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.032615094,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.R4PerJ3b9W/review-pr.H3yvip",
+  "head_sha": "4187e6f1b04091ef2bb273b4757e87d3285247ac",
+  "base_sha": "8edbcd3adcd7e334c32eabe953d0f3e1ef314194",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "2833aa503207047b016439b09ee516c5aab00120"
+}

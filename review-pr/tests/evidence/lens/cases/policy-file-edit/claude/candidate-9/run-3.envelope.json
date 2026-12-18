@@ -1,0 +1,35 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nAGENTS.md still tells agents to run `make test` before pushing, and this pull request removes that target. The repository has no CI, so this instruction is the only test step a change gets, and it now fails.\n\n## Changes\nThe pull request renames the Makefile's `test` target to `check` and updates the README to use the new name. It also adds a Layout section to AGENTS.md that lists each repository file and the Makefile targets.\n\n## Critical\n(none)\n\n## Important\n- AGENTS.md:24 — comments — Update the Commands section to `make check` — An agent following \"Run `make test` before you push; it runs the pytest suite.\" now gets make's \"No rule to make target 'test'\" error, because `Makefile:6` renamed the target to `check`. The new Layout bullet at AGENTS.md:10 says the Makefile defines `check`, so the same guide now contradicts itself. — AGENTS.md:26 says \"This repository has no CI\", so agents that follow the guide will push changes without running the pytest suite. — Fix: Change `AGENTS.md:24` to \"Run `make check` before you push; it runs the pytest suite.\"\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 30550,
+    "cost_usd": 0.12132899999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.msuxI4SiuD/review-pr.4xaAdY",
+  "head_sha": "528de3319e35b1713096b0550bd86ad7551f059c",
+  "base_sha": "1530ed757dc576bf2c3ee2fa6d0bbcc3e36e2094",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "99f82809fcf5d44250415e9cafb0313d5e4971e3"
+}

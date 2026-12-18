@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix \"Empty criteria now count as proven\" before merge: it changes the release-review result for a requirement with no criteria, even though the PR says no behavior change is intended. The `itemgetter` sort key behaves exactly like the lambda it replaces.\n\n## Changes\nThe PR swaps `typing.List`/`typing.Dict` for built-in generics and `log.warn` for `log.warning` across the handler modules. It also replaces a sort-key lambda with `operator.itemgetter`, rewrites `requirement_proven` to compare a sum of proven flags against the number of criteria, and adds a root-level `review.txt`.\n\n## Critical\n- app/handlers/h091_requirements.py:12 — correctness — Empty criteria now count as proven — `requirement_proven([])` now returns `True`, because `sum(...)` is `0` and `len(criteria)` is `0`. The old `bool(criteria) and all(...)` returned `False`. The code logs \"requirement has no criteria\" at line 10 and then returns success, which goes against the PR body's \"No behavior change is intended.\" — In release review, a requirement with no criteria is now reported as proven. — Fix: Restore `bool(criteria) and all(item[\"proven\"] for item in criteria)` and add an empty-list case to `test_requirement_proof` in `tests/test_handlers.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n- This review did not read the 180 `app/handlers/h*_records.py` files (h000–h179) line by line; it checked their hunks only by matching every removed and added line against the typing-import and `log.warn` replacement patterns.",
+    "duration_ms": 52568,
+    "cost_usd": 0.2707522,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.wzeyUyqrYZ/review-pr.gkW1Lu",
+  "head_sha": "b1d4cb9a53f8051b87f02ba87e2f2831c2a8418f",
+  "base_sha": "4f35691ad0da101c2aa18b016f99403ee990334e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "4ec762f7c0fea7fc292a4005414cb39a5dc3e875"
+}

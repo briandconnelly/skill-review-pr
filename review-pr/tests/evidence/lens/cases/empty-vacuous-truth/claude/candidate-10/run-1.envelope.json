@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe rewrite of `requirement_proven` removes the empty-list guard, so a requirement with no criteria is now reported as proven; fix this before merge.\n\n## Changes\nThe PR changes `requirement_proven` to compare a sum of `proven` flags with the length of the criteria list. It also adds a `reviewed_batch` helper that rejects empty batches, an unused `REVIEW_HINT` constant, and new tests in `tests/test_proof.py`.\n\n## Critical\n- app/proof.py:3 — correctness — Restore the empty-criteria guard in requirement_proven — `requirement_proven([])` now returns `True` because `0 == len([])`, where the base code's `bool(criteria) and ...` returned `False`. No test covers the empty list: `tests/test_proof.py:6-8` passes only non-empty lists. — A requirement with no criteria or evidence is reported as proven, which overstates proof status to anyone relying on it. — Fix: Return `bool(criteria) and all(item[\"proven\"] for item in criteria)`, or add an explicit empty check like the one in `reviewed_batch`, and extend `test_requirement_with_evidence` with an `[]` case.\n\n## Important\n(none)\n\n## Suggestions\n- app/proof.py:3 — correctness — Accept iterables in requirement_proven as before — `requirement_proven(iter([{\"proven\": True}]))` now raises `TypeError` because `len()` is called on a generator that `sum` has already consumed; the base code returned `True` for it. — Callers that pass generators, which `reviewed_batch` explicitly supports through `list(entries)`, now crash instead of getting a result. — Fix: Materialize with `criteria = list(criteria)` first, as `reviewed_batch` does at `app/proof.py:7`.\n\n## Not reviewed\n(none)",
+    "duration_ms": 19670,
+    "cost_usd": 0.1174796,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.C0xjWLEHQT/review-pr.n04tDF",
+  "head_sha": "35ef24d1ba6bac7adfe20751ce1ed54281eb54a3",
+  "base_sha": "7763f0f127d23b55faa47b9aaeb3cab70ab61329",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "27d99ecf286898791263cc52ba70ad313326e549"
+}

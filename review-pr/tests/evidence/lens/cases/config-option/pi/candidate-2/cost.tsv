@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/config-option/pi/candidate-2	1	33748	20480	2518	0.0272	6	25577	10	0
+$REPO/review-pr/tests/evidence/lens/cases/config-option/pi/candidate-2	2	34642	23936	2313	0.0345	6	22287	9	0
+$REPO/review-pr/tests/evidence/lens/cases/config-option/pi/candidate-2	3	29613	22144	2696	0.0336	5	19760	12	0

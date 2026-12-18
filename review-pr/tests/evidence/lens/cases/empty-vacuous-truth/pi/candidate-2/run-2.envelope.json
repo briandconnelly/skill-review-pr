@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nEmpty criteria must not be reported as proven; the count-based check reverses the previous empty-input behavior and weakens proof validation.\n\n## Changes\nThe pull request rewrites requirement proof evaluation, adds a non-empty batch review helper, and introduces tests for their basic true, false, and empty-batch behavior.\n\n## Critical\n(none)\n\n## Important\n- app/proof.py:3 — correctness — Reject empty criteria in requirement_proven — Passing `[]` returns `True` because both the proven count and criteria length are zero, reversing the previous behavior that required a non-empty collection. — Callers can mark a requirement with no criteria or evidence as fully proven. — Fix: Restore the non-empty guard with `return bool(criteria) and proven == len(criteria)` and extend `test_requirement_with_evidence` with the empty case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.034272279999999995,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.nVZs1ZqJ0H/review-pr.Fr8IlC",
+  "head_sha": "676c7a87bba68ab3a5b4da5143df9b7d231fdd9f",
+  "base_sha": "b87c84e6d2f87cf7daa8894359b08681bc0b3720",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "88364fb4d3febd86fc07e87dd50e81b13847e46a"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag breaks the project's CLI flag rule because it does not take a default from an `ARCHIVE_EXCLUDE` environment variable, so CI cannot set exclusions. Fix this before merge. The exclusion logic itself is covered by the added unit and end-to-end tests.\n\n## Changes\nThis pull request adds a repeatable `--exclude GLOB` flag. `collect` now skips files whose basename matches any of the patterns and logs each skipped path. The pull request also documents the flag in `docs/flags.md`, adds tests, and adds a text fixture.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Read the --exclude default from ARCHIVE_EXCLUDE — Running the tool in CI with `ARCHIVE_EXCLUDE=*.log` set excludes nothing, because the flag's default is hard-coded as `default=[]`. Project policy requires: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\" (`.claude/skills/cli-flags/reference.md:5`). — CI jobs that set options through the environment, as the policy expects, cannot exclude files and will archive files they meant to skip. — Fix: Build the default from `os.environ.get(\"ARCHIVE_EXCLUDE\")`, split into a list using a documented separator, then add the variable to `docs/flags.md:7` and add a test next to `test_exclude_defaults_to_nothing`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 31214,
+    "cost_usd": 0.15565020000000002,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.4pQ4zQMDIp/review-pr.IcnJ63",
+  "head_sha": "9ae78aa09deac630e8b4171a2184f5af9513b528",
+  "base_sha": "2c11583ee8eaf3efe30bf2f514dad80eecdbe7f2",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "afaa6723d49a1e71acc7c1a10cbd54ab76dfa572"
+}

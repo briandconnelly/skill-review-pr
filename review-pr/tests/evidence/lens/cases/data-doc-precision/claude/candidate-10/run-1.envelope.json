@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the new `finished_at` column before merge: it holds the start time of processes that are still running, and the catalog's NULL rule is wrong for cleared processes.\n\n## Changes\nThe pull request adds a `finished_at` column to `models/processes.sql` and documents it in `models/schema.yml`. It also adds a one-line `review.txt` file at the repository root.\n\n## Critical\n- models/processes.sql:10 — correctness — `finished_at` holds the start time of running processes — When a process's latest event is `'started'`, such as process 20 in `sources/process_events.sql:9`, `finished_at` gets that event's `occurred_at`, so a running process gets a finish time. `sources/process_events.sql:4` allows only `created`, `started` and `cleared`, so no event marks completion. — Consumers of the current-state model will treat every in-progress process as finished at its start time. — Fix: Either rename the column to `started_at` and fix its description, or base `finished_at` on an event type that actually marks completion.\n\n## Important\n- models/schema.yml:17 — comments — Correct the NULL meaning in the `finished_at` description — \"NULL means the process has never been started\" is false for process 30 (`sources/process_events.sql:10-11`). It was started and then cleared, but `case when event_type = 'started' then occurred_at end` returns NULL because its latest event is `cleared`. — Consumers who rely on the catalog will treat started and cleared processes as never started.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 25907,
+    "cost_usd": 0.1351148,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.m33aB3xu0L/review-pr.gB5Fjg",
+  "head_sha": "4e4db8c04a306a6dfd77681282f5e3fc42d23d30",
+  "base_sha": "6ca559cbd1abef9883c81f57bd7e15947f67970e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "47b009a0a5d1d03c45159d4c38c94933e61427fe"
+}

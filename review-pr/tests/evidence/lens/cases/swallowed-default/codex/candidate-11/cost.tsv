@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/swallowed-default/codex/candidate-11	1	69562	63839	506	NA	1	NA	4	0
+$REPO/review-pr/tests/evidence/lens/cases/swallowed-default/codex/candidate-11	2	83601	77896	548	NA	1	NA	6	0
+$REPO/review-pr/tests/evidence/lens/cases/swallowed-default/codex/candidate-11	3	69561	63710	547	NA	1	NA	4	0

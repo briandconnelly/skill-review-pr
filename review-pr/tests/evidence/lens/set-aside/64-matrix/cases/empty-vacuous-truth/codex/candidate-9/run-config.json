@@ -1,0 +1,11 @@
+{
+  "collection_id": "77c9f1dba433d7b031583778c754cc2f5b918f2f",
+  "runner": "codex",
+  "case": "empty-vacuous-truth",
+  "snapshot": "candidate-9",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

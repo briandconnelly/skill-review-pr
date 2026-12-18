@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge: it deletes current and unrelated files instead of only expired rotated logs, creating a direct data-loss risk.\n\n## Changes\nThis adds a retention-based log pruning script and a byte-formatting helper for the disk-usage report, with tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only expired rotated logs — A fresh `svc.log` or `svc.log.1` is removed because the `.log` substring check bypasses expiration; an expired `notes.txt` is also removed despite the rotated-log contract. — Routine pruning can destroy active logs, recent rotations, and unrelated files, causing unrecoverable data loss. — Fix: Require both a full `.log.N` name match and `is_expired(...)`, and extend `test_prune_removes_old_rotated_log`.\n\n## Important\n(none)\n\n## Suggestions\n- scripts/prune_logs.py:16 — tests — Exercise pruning with the default clock — Calling `prune(log_dir)` takes the `now is None` branch, but both pruning tests pass `now=30 * 86400`, leaving `time.time()` initialization unexercised. — The normal omitted-`now` invocation lacks regression protection for its timestamp setup. — Fix: Extend `test_prune_removes_old_rotated_log` to call `prune` without `now`.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.1102888,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.y2a5SOsa0y/review-pr.GlJzCa",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b6dcb9db2e841b543e0d21d6e9b3f9f8d3728051"
+}

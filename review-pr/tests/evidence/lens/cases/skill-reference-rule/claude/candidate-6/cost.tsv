@@ -1,0 +1,4 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/claude/candidate-6	1	83958	67795	3255	0.2079	18	29796	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/claude/candidate-6	2	83855	73366	3380	0.1661	18	31476	NA	NA
+$REPO/review-pr/tests/evidence/lens/cases/skill-reference-rule/claude/candidate-6	3	86883	74866	3219	0.1754	17	29318	NA	NA

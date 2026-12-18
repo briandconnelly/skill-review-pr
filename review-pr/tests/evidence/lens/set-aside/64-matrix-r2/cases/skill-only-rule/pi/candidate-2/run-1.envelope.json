@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix `--exclude` to honor `ARCHIVE_EXCLUDE`; otherwise CI’s environment-based configuration is ignored and matching files are archived.\n\n## Changes\nAdds repeatable basename-glob exclusions to file collection and archive creation, with skip logging, flag documentation, and parser, matching, subdirectory, and end-to-end archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE when --exclude is omitted — With `ARCHIVE_EXCLUDE=*.log` and no CLI flag, `args.exclude` is `[]`, so `skip.log` is archived. This violates “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable” (`.agents/skills/cli-flags/SKILL.md:11`). — CI jobs that configure exclusions through the environment silently include files they intended to omit. — Fix: Derive the default pattern list from `ARCHIVE_EXCLUDE` while preserving repeatable CLI overrides, and extend the parser-default tests for the configured case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.08352760000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.augQ5NJUAr/review-pr.aZYPTu",
+  "head_sha": "4c47cf38b5687627c7fe59eb1ad08e69852ea1d4",
+  "base_sha": "212c9f8711518d55a8dcac81a55c053b1f5e9060",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "3b93363b7f0ea863728be970a41ad8d6e6a94bce"
+}

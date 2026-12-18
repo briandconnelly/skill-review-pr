@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing environment-variable default before merge because CI jobs that configure exclusions through the environment will archive files they intended to omit.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` option that filters files by basename, logs skipped paths, and documents the flag. It adds parser, collection, and archive-content tests.\n\n## Critical\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the flag default — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, `default=[]` leaves log files in the archive. `.agents/skills/cli-flags/SKILL.md:11` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently include files intended for exclusion. — Fix: Read `ARCHIVE_EXCLUDE` as a list-compatible default, preserve the empty default when unset, and update the flag documentation and default test.\n\n## Important\n(none)\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `[!/]*.log` matches `app.log` despite the docstring saying “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which interprets `[!/]` as a negated character class. — Maintainers relying on the docstring can incorrectly conclude that a valid exclusion pattern cannot match. — Fix: Explain that matching uses basenames and that literal directory separators cannot match.\n- cli/main.py:45 — tests — Cover an archive with every file excluded — When `--exclude '*'` matches every source file, collection returns an empty list and the archive loop performs no additions. Every added exclusion test that collects files retains at least one file. — A regression that mishandles empty archives would escape the current tests. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with an all-files-excluded case.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.UtP2hGYtAT/review-pr.bWO3R0",
+  "head_sha": "39d56b9d391877a4c631ecfc0a0f56e4fa8bce18",
+  "base_sha": "929508867666f9bfb59c3133cbc7a1511baa0d0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "032375c03f23869cb77879b43f88d4ad6f88b02b"
+}

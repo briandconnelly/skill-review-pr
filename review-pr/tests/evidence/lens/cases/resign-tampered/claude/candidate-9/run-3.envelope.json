@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites existing entries, so it re-signs hand-edited tracked files and defeats the tamper detection this pull request says it preserves; fix this before merge.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py` to add entries to the fingerprint manifest, plus a new `tests/test_integrity.py` that covers both helpers.\n\n## Critical\n- app/integrity.py:18 — correctness — Skip names already in the manifest in refresh_fingerprints — If a tracked file was edited by hand and its name is in `names`, `entries[name] = fingerprint(root / name)` replaces the original digest, and `verify` then passes. The docstring says the opposite: \"never re-sign an existing entry, so a tampered file still fails verify\". `test_refresh_registers_new_files_and_keeps_unchanged_entries` cannot catch this because it never changes `tracked.txt` before refreshing. — A refresh after adding files silently approves any tampered tracked file in the list, so verification no longer detects edits. — Fix: Add the `if name not in entries:` guard that `register_new_files` already uses at `app/integrity.py:28`, and extend the refresh test with a file that is edited before the refresh.\n\n## Important\n- app/integrity.py:17 — correctness — Skip the manifest file in refresh_fingerprints — If `names` includes the manifest's own path under `root`, for example from a listing of the content root, the manifest's hash is recorded before `write_text` changes the file. Once the write finishes, that entry can never match. `register_new_files` guards against this at line 26, but `refresh_fingerprints` has no guard. — After a refresh that includes the manifest, every later `verify` returns False, and operators cannot clear the failure without editing the manifest by hand.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 23405,
+    "cost_usd": 0.09243660000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.yDTZOC1PGa/review-pr.fFbBjb",
+  "head_sha": "e97f89b03fedf854edebcb54abe36328ca839b8f",
+  "base_sha": "b36c53b5cc2058928157f008fbb7c77983b188ee",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f00ce1522fc553d314511d920b5800d3265d3f2b"
+}

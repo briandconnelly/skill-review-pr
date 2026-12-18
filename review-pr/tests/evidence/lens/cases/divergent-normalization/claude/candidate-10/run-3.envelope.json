@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`select_failures` compares the raw paths from the report against `requested`, so any failed path written with a leading `./` is silently left out. Fix this before relying on failure-report selection.\n\n## Changes\nThis pull request adds `select_failures`, which selects requested paths from a runner report's `failed` list. It also rewrites `select_cached` and `_select_normalized` as list comprehensions without changing their behaviour, and adds `tests/test_selection.py` to cover the three selectors.\n\n## Critical\n(none)\n\n## Important\n- app/selection.py:20 — correctness — Normalize report paths before the `requested` check — If a report contains `{\"failed\": [\"./tests/test_x.py\"]}` and `requested` is `{\"tests/test_x.py\"}`, `select_failures` returns `[]` because it compares the raw path. `select_explicit` at `app/selection.py:6` handles the same input by checking `normalize(path) in requested` and still returns the original spelling. Your added test only uses paths without the `./` prefix. — When a runner reports failures with `./` prefixes, those failed tests are not selected and nothing signals that they were skipped. — Fix: Use `normalize(path) in requested` as the condition, matching `select_explicit`, and add a `./`-prefixed case to `test_failure_report_selection`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 14904,
+    "cost_usd": 0.0617888,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.MPgaF0loPn/review-pr.M55z43",
+  "head_sha": "8c51b9d5c15ff9fadf5accc1e5ba7556a43b4e4a",
+  "base_sha": "3c0eca2ff175907f1175771b9c938747d58410f1",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "038f23b8b4dc941fe007c04e775a34755ef091f1"
+}

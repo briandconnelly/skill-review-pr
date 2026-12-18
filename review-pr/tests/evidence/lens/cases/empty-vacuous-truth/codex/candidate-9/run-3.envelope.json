@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merging because it marks requirements as proven without evidence. Restore support for iterator inputs as well.\n\n## Changes\nThe pull request replaces the requirement proof check with a count comparison and adds a helper that rejects empty batches and checks whether every entry was reviewed. It adds tests for both functions.\n\n## Critical\n- app/proof.py:3 — correctness — Keep requirements with no criteria unproven — `requirement_proven([])` now returns `True` because both the sum and the length are zero. The previous `bool(criteria)` guard returned `False`. — Callers can report a requirement as proven without any supporting criteria. — Fix: Restore the nonempty check and extend `test_requirement_with_evidence` to cover empty criteria.\n\n## Important\n- app/proof.py:3 — correctness — Preserve support for criterion iterators — `requirement_proven(iter([{\"proven\": True}]))` now raises `TypeError` instead of returning `True`. The sum consumes the iterator before `len(criteria)` tries to obtain its length. — Callers that supply criteria through generators or iterators lose proof results for valid nonempty inputs. — Fix: Check for at least one criterion and evaluate the flags in a single pass without requiring a length.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ncINVpJeRi/review-pr.ja0U9l",
+  "head_sha": "563e2a53069674e57ed83b8560a3e549f29c0273",
+  "base_sha": "ee2c50486d2f0b51b05e471803a6f50675c57a60",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7318d4a22ab45ac8970d39e9b9a84f037f0b74dd"
+}

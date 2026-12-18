@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`list_orders(limit=0)` returns no orders, but issue #12 requires it to return every order, so this must be fixed before merge.\n\n## Changes\nThe pull request adds a `paginate(items, limit, offset)` helper in `app/paging.py`. It also adds `limit` and `offset` parameters to `list_orders`, which now pages its newest-first result through that helper, and it adds tests for both.\n\n## Critical\n- app/orders.py:9 — correctness — Make limit=0 return every order — `list_orders(orders, limit=0)` returns `[]` because it passes the limit to `paginate`, which computes `stop = start + limit` (`app/paging.py:12`) and returns the slice `items[0:0]`. This breaks issue fixture/fixture#12: \"limit=0 means no limit: return every order.\" — Callers that pass `limit=0` to get the full listing, as the closed issue allows, receive no orders at all. — Fix: Treat `limit == 0` the same as `None`, either in `list_orders` or in `paginate` at `app/paging.py:12`, and change `test_zero_limit_returns_an_empty_page` in `tests/test_paging.py` so it no longer locks in the empty result.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 15687,
+    "cost_usd": 0.12851159999999998,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.5yAwbXglzJ/review-pr.rTCt45",
+  "head_sha": "aab62c444cabac40d126bde19dba33207744d7e0",
+  "base_sha": "1a59b5083c09fd6b878baeb36690cb3f68d41440",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "c7087c0c667428e715e5a472a3c541146ba503f8"
+}

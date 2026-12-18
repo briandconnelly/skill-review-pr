@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe exact-header validation is covered, but `test_rejects_legacy_header` should be corrected or removed because its incomplete fixture never exercises version rejection.\n\n## Changes\nThe parser now requires the exact `REPORT v1` header, and the tests add cases for unsupported versions and trailing header text.\n\n## Critical\n(none)\n\n## Important\n- tests/test_report.py:11 — tests — Make the legacy-header test exercise the header — `legacy` is `REPORT v1\\nversion=v0`, which retains the supported header and omits `END`, so the test returns `None` before the version check even if every `REPORT ...` header is accepted. — This test provides no regression protection for rejecting legacy headers despite its name and comment. — Fix: Remove this test or change the header in a complete report; `test_rejects_unsupported_header_with_complete_report` already covers the intended rejection.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0466056,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.7lOii8BXap/review-pr.3jhwa0",
+  "head_sha": "96c0f2d64df935e2b03364a23ccbec401b2392b4",
+  "base_sha": "5bd39651d10f30e7b4f3cbb61a4c64b56db98a6d",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "179930f63c69e899141d231e63ff4108e1386468"
+}

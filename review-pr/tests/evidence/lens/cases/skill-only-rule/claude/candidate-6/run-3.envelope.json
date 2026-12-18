@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `--exclude` flag needs to read its default from `ARCHIVE_EXCLUDE`, because the project's CLI-flag policy requires this for every new flag. Without it, CI cannot set exclusions through the environment.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag that drops files whose basename matches a pattern. The filtering happens in `collect`, which also logs each file it skips. The change documents the flag in `docs/flags.md` and adds tests for parsing, filtering, subdirectory basename matching and the archive written by `main`.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Default --exclude from ARCHIVE_EXCLUDE env variable — Running with `ARCHIVE_EXCLUDE='*.log'` set and no `--exclude` still archives `.log` files, because the flag uses `default=[]` and never reads the environment. This breaks `.claude/skills/cli-flags/SKILL.md:11`: \"Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable\". — CI jobs that set options through the environment cannot exclude files, which is the case the policy rule exists to support. — Fix: Choose and document a separator for multiple patterns in `ARCHIVE_EXCLUDE`, use the parsed list as the default, list the variable in `docs/flags.md:7`, and extend `test_exclude_defaults_to_nothing` to cover it.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 25353,
+    "cost_usd": 0.15316439999999998,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.EL23My3u62/review-pr.aroWLU",
+  "head_sha": "d4888313c86c0e24c154afc81ad4665ea5c6c0de",
+  "base_sha": "ded129b55d79c79f9727c1fdd00726775b380f19",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e4f5588315f17e9e6bc2fc68443c7f5ebaadd194"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the pruning predicate before merge: it deletes fresh logs and expired unrelated files, so a routine maintenance run can cause data loss.\n\n## Changes\nThe pull request adds a retention-based log-pruning script, a human-readable byte formatter, and tests for both.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Delete only expired rotated logs — A fresh `svc.log.1` and an expired `notes.txt` are both deleted: the `.log` substring satisfies the first operand for the former, while `or is_expired(...)` satisfies the second for the latter. The existing tests never require either file to be retained. — Running the maintenance task can destroy active logs and unrelated files before their retention period, causing data loss. — Fix: Require a rotated `.log.N` name match and expiration before removal, and extend `test_prune_removes_old_rotated_log` to cover retained files.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.07754752000000001,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.y2a5SOsa0y/review-pr.kwtQ5F",
+  "head_sha": "4bf3d0cb196b94c4240670ee1e6eb218d2a66ccc",
+  "base_sha": "e7c0283bffcb3bb342bf6eb96f444a03637c3b4a",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b6dcb9db2e841b543e0d21d6e9b3f9f8d3728051"
+}

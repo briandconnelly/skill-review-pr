@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRestore compatibility with `--wait` before merging because existing scripts fail during the documented transition period.\n\n## Changes\nThe pull request replaces `--wait` with `--timeout` in the argument parser and tests, preserves the 30-second default and output formats, and documents a one-release deprecation period.\n\n## Critical\n- app/cli.py:6 — correctness — Preserve `--wait` during the deprecation period — Passing `--wait 12` now exits with status 2 because the parser registers only `--timeout`. The decision in `docs/adr/007-timeout.md:5` says “Accept `--wait` as an alias for one release and emit a deprecation warning when it is used.” — Existing scripts that specify `--wait` stop working without receiving the promised migration warning. — Fix: Register both options with the `timeout` destination, warn only when callers use the legacy option, and extend `test_explicit_options` to cover it.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.Vnh85IwLqT/review-pr.HgtA5s",
+  "head_sha": "26cd64898a031e2d2b9d2de23bcd448837db09cd",
+  "base_sha": "dafb49185c5254473c7cf9ac42317a8d33d547f7",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "6713f242214e873845508089e7fe348ec3195750"
+}

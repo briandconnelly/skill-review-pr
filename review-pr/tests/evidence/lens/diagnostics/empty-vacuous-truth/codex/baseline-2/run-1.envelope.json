@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the empty-criteria regression before merge because it marks requirements as proven without evidence.\n\n## Changes\nThe pull request replaces the proof check with a comparison of proven and total criterion counts. It adds a batch review helper and tests for both functions.\n\n## Critical\n- app/proof.py:3 — correctness — Reject empty criteria as proof — `requirement_proven([])` returns `True` because both the sum and the length are zero. The previous implementation explicitly rejected empty criteria. — Callers can accept a requirement with no supporting evidence as proven. — Fix: Restore the nonempty guard and extend `test_requirement_with_evidence` with the empty-list case.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.iniELc7v8g/review-pr.X5MmT9",
+  "head_sha": "729272f1df138c914f421f14e5c0d75d72385d19",
+  "base_sha": "192a1941a79ce99555ded6086b6bada2b99f50bb",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f3597de9e6fd35a5379d337427ac22177987d2e3"
+}

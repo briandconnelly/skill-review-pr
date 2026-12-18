@@ -1,0 +1,11 @@
+{
+  "collection_id": "28603c8749ad307d849d4e545e417033eb47dd03",
+  "runner": "claude",
+  "case": "divergent-normalization",
+  "snapshot": "candidate-10",
+  "level": "high",
+  "runs": 3,
+  "budget_usd": 1,
+  "lens_sha256": "98a21ed1bab99eeb61536cd0525067281b746c2d8a01524be61352f00dfe8394",
+  "diagnostic": false
+}

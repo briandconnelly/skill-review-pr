@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe `finished_at` derivation needs correction: it timestamps active processes and omits the finish time for the supplied cleared process, making the new current-state data misleading.\n\n## Changes\nThe pull request adds a `finished_at` column derived from each process's latest event and documents its timestamp and NULL semantics in the schema catalog.\n\n## Critical\n(none)\n\n## Important\n- models/processes.sql:10 — correctness — Derive finished_at from completion rather than start — For process 30 in `sources/process_events.sql`, whose latest event is `cleared` after `started`, this CASE returns NULL for `finished_at`; a still-running process whose latest event is `started` instead receives a finish timestamp. This contradicts the catalog's finished-process and never-started semantics. — Consumers will treat active processes as finished and miss finish times for cleared ones, corrupting downstream status and duration reporting. — Fix: Use `cleared`, the terminal event represented in the source, instead of `started`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03779412,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.CtlerTdZQd/review-pr.lz6BUm",
+  "head_sha": "654df24adc49e9c6852bafe4de678de6ed82ace3",
+  "base_sha": "4cd859b7dd8e482f78b7d5797491d0ea50eba07c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "cf3a2b0e0d85e403c8fa52236c0aff70d1e3c63e"
+}

@@ -1,0 +1,6 @@
+snapshot	run	input_tokens	cached_tokens	output_tokens	cost_usd	turns	duration_ms	commands	skill_commands
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip-control/pi/candidate	1	49556	35200	3073	0.0465	8	21269	15	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip-control/pi/candidate	2	54741	39424	6352	0.1060	8	40702	16	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip-control/pi/candidate	3	46478	34560	5691	0.0877	7	33356	14	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip-control/pi/candidate	4	39142	30720	3895	0.0434	6	24721	15	0
+$REPO/review-pr/tests/evidence/lens/cases/review-guidance-skip-control/pi/candidate	5	49665	35328	3431	0.0630	8	25534	14	0

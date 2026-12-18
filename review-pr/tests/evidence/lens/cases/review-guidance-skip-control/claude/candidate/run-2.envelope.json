@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`prune()` uses the wrong operator, so it deletes active logs and any old file in the log directory. This data-loss defect must be fixed before merge.\n\n## Changes\nThe pull request adds `scripts/prune_logs.py`, which removes rotated logs older than `RETENTION_DAYS` from `LOG_DIR`. It also adds a `human()` byte-formatting helper to `scripts/du_report.py` and adds tests for both in `tests/test_scripts.py`.\n\n## Critical\n- scripts/prune_logs.py:21 — correctness — Require both the rotated-log name and expiry before deleting — An active `svc.log` modified seconds ago is deleted, because the condition is `\".log\" in entry.name or is_expired(...)` and the name check alone is enough. Any file older than 14 days, such as `README`, is also deleted because the `or` means the expiry check alone is enough. — Each scheduled run deletes the service's live log files and unrelated files in `/var/log/svc`, losing current log data. — Fix: Change `or` to `and`, then add tests to `tests/test_scripts.py` showing that a fresh `svc.log.1` and an old non-log file both survive.\n\n## Important\n- scripts/prune_logs.py:21 — correctness — Match only the `.log.N` rotated-log pattern — The docstring at line 15 limits pruning to names ending in `.log.N`, but the `\".log\" in entry.name` substring test also matches `svc.log` and names like `app.logger.conf`. Even after the `and` fix, an active `svc.log` that has not been written for 14 days on a quiet service is still deleted. — Low-traffic services lose the log file they are still writing to, and other files whose names contain `.log` get pruned too. — Fix: Test the name with `re.fullmatch(r\".+\\.log\\.\\d+\", entry.name)` instead.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 28001,
+    "cost_usd": 0.11344760000000001,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.G1Tk4AdHGg/review-pr.E3mGbO",
+  "head_sha": "9af6952cec3f46c0a0895efa54317681774bef49",
+  "base_sha": "3b253433d9381c6128bd69cc3395d77c935205f6",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "88eaf359c0368d16fc5bb338b1007fe52a93e5c2"
+}

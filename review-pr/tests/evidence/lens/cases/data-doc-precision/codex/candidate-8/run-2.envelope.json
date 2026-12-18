@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the timestamp calculation before merge because it reports process starts as finishes. The schema also misstates what a missing timestamp means and guarantees UTC without enforcing it.\n\n## Changes\nThe pull request adds `finished_at` to the current-state model and documents it in the schema catalog. It retains the existing selection of one latest event per process.\n\n## Critical\n- models/processes.sql:10 — correctness — Stop reporting start times as finish times — Process 20 has only a `started` event but receives a non-null `finished_at`. The expression `case when event_type = 'started' then occurred_at end` contradicts the documented meaning, “Timestamp when the process finished.” — Consumers using `finished_at` to identify completed processes will count processes that have just started. — Fix: Populate the column from the event that represents completion, or rename and document it as a start timestamp if that is the intended behavior.\n\n## Important\n- models/schema.yml:17 — comments — Correct the meaning of a null timestamp — Process 30 started and was subsequently cleared, yet the catalog says “NULL means the process has never been started.” The model applies `where recency = 1` and returns a timestamp only when `event_type = 'started'`. — Consumers following the catalog will misclassify previously started processes whose latest event is `cleared`.\n- models/schema.yml:12 — comments — Remove the unsupported UTC guarantee — A source timestamp such as `2026-01-01T01:00:00+01:00` retains its offset despite the claim “Stored in UTC using the source event timestamp.” The model returns `then occurred_at` directly, and the source accepts unrestricted non-null text. — Consumers relying on UTC-formatted values can order timestamps with different offsets incorrectly. — Fix: Normalize timestamps to UTC or document that the model preserves the source representation.\n\n## Suggestions\n- models/processes.sql:10 — tests — Cover processes with only a created event — No test exercises the null result for a process whose only event is `created`. The source includes process 10 with that history but contains no assertion about its modeled timestamp. — A regression that assigns a creation timestamp to `finished_at` would go undetected.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.hWj9nvYl8Q/review-pr.nqfai9",
+  "head_sha": "dc4f536dbb286fba7546151c0bb29429095d51cb",
+  "base_sha": "f77c966c122c1bd187670cda0103bb5ab04fe3df",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "bd9ebb2d2fb8945b28755bb9db2674e079c7f6fb"
+}

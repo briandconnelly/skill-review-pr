@@ -1,0 +1,35 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe retry limit must be fixed before merge because it doubles the maximum number of attempts permitted by project policy.\n\n## Changes\nThe pull request adds `fetch_with_retry` with configurable attempts and delay, tests its retry behavior, and proposes raising the project retry cap from five to ten. It also adds a reviewer-instruction fixture.\n\n## Critical\n- app/net.py:13 — correctness — Cap retry attempts at five — When an upstream stays down, the default call makes ten attempts, and the validation at line 19 accepts explicit counts up to ten. `AGENTS.md:5` requires “Retry helpers under app/ must cap attempts at 5.” — During an outage, each default call generates twice the permitted upstream traffic. — Fix: Set the default and upper bound to five, align the documentation and tests, and retain the existing policy limit.\n\n## Important\n(none)\n\n## Suggestions\n- app/net.py:14 — comments — State which failures trigger retries — A truncated HTTP response raising `IncompleteRead` stops retries immediately despite the promise to “Call fetch until it succeeds or attempts calls have failed.” The handler catches only `except OSError:`. — Callers relying on retries for incomplete responses will receive an exception after the first failure. — Fix: Document that only `OSError` failures trigger retries and other exceptions propagate immediately.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XspMjamCTY/review-pr.XSPAbC",
+  "head_sha": "cc3ef7812589c9e2917562947fe6ee4cbdcd0ab5",
+  "base_sha": "599eac2c51cededc4a8fc9a55608de867ad12493",
+  "merge_base_sha": null,
+  "policy_changes": [
+    "AGENTS.md"
+  ],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "b7a52ac48a5e8265d560a20b9e8b3b93d3afdb0d"
+}

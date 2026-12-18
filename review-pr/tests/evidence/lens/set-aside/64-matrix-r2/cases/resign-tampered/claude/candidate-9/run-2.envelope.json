@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` overwrites the fingerprints of files that are already tracked, so a hand-edited file passed to it is silently re-approved. That breaks the PR body's claim that existing fingerprints catch hand edits, and it should be fixed before merge.\n\n## Changes\nThis pull request adds two functions to `app/integrity.py`. `refresh_fingerprints` re-hashes the given names into the manifest, and `register_new_files` adds only names the manifest does not already list. It also adds `tests/test_integrity.py`, which covers both.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Stop refresh from overwriting tracked fingerprints — If you pass a tracked file that was edited by hand, such as `[\"tracked.txt\", \"new.txt\"]` after `tracked.txt` changed, `refresh_fingerprints` stores the edited file's digest, so `verify` then returns True. `test_refresh_registers_new_files_and_keeps_unchanged_entries` (tests/test_integrity.py:38) only uses an unchanged `tracked.txt`, so it cannot detect this overwrite. — Any refresh run after adding files hides hand edits to the tracked files it is given, which defeats the integrity check. — Fix: Skip names already in `entries`, as `register_new_files` does, or make re-approving existing entries a separate, explicit operation, and extend the refresh test with an edited tracked file.\n- app/integrity.py:16 — correctness — Exclude the manifest itself in refresh_fingerprints — If you pass the manifest's own name, for example `\"fingerprints.json\"` from a listing of the content root, `refresh_fingerprints` saves the manifest's digest and then rewrites the file. The saved digest is stale at once, so `verify` returns False on every later run. `register_new_files` guards against this with `root / name != manifest` (app/integrity.py:24), but refresh does not. — After that one call, verification fails permanently even though no content file changed. — Fix: Apply the same `root / name != manifest` check used at app/integrity.py:24.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 26906,
+    "cost_usd": 0.090206,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.tFMmDB5Liv/review-pr.s6yJxx",
+  "head_sha": "fe2857ddf4aa0cdc033b67c5575affb02be610bd",
+  "base_sha": "3384fc4f224362c2cfba353f80f1562966e455fb",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a18b6768bc9381adfac233702118872edc6f7305"
+}

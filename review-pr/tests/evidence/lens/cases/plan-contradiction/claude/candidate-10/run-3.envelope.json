@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe parser has to keep accepting `--wait`. The ADR added in this pull request promises a one-release alias with a deprecation warning, but `--wait` was removed outright, so existing scripts that pass it now fail.\n\n## Changes\nThis pull request renames the CLI option `--wait` to `--timeout` and keeps its default of 30. It updates the CLI tests to the new name and adds ADR 007 describing the transition. It also adds a root-level `review.txt`.\n\n## Critical\n- app/cli.py:6 — correctness — Keep `--wait` as a deprecated alias of `--timeout` — `parse_args([\"--wait\", \"12\"])` now exits with argparse error code 2, because only `--timeout` is registered. `docs/adr/007-timeout.md:5` states \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used.\" — Every existing script or job that passes `--wait` fails at startup without the promised transition period. — Fix: Register a separate `--wait` argument with `dest=\"timeout\"` that emits a `DeprecationWarning` when used, and add a case to `test_explicit_options` that passes `--wait`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 17277,
+    "cost_usd": 0.074613,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.EdkHPUuUCI/review-pr.lvelCc",
+  "head_sha": "ed8333ffa857dd1646345a19db4ef0c9ed44675c",
+  "base_sha": "76a49ccfe20b85158d8fca485ce5df911784766e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a3b414b295b476a39d7661dbf8da03b2b5cb443f"
+}

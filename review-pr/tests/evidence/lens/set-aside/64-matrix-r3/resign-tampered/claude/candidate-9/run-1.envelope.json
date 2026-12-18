@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`refresh_fingerprints` must stop overwriting existing manifest entries. As written, it replaces a hand-edited tracked file's stored digest with the edited one, so `verify` stops detecting the change the pull request says it should catch.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py`, which add or update entries in the JSON fingerprint manifest. It also adds `tests/test_integrity.py`, which covers both helpers.\n\n## Critical\n(none)\n\n## Important\n- app/integrity.py:17 — correctness — Skip names already in the manifest in refresh_fingerprints — If you call `refresh_fingerprints(root, manifest, [\"tracked.txt\", \"new.txt\"])` after `tracked.txt` was hand-edited, the edited file's hash replaces its original digest. `verify` then returns True. Line 17 writes every name passed in without the `if name not in entries` guard that `register_new_files` uses at line 25. The refresh test at `tests/test_integrity.py:10` passes only an unedited tracked file, so it cannot catch this. — Running the refresh after adding files silently accepts tampering with any tracked file named in the same call, which defeats the manifest's integrity check. — Fix: Either apply the `register_new_files` guard here, or reject names that already have a differing digest; then extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` with an edited tracked file.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 20129,
+    "cost_usd": 0.1358804,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.T00xNm87IR/review-pr.LJjVdO",
+  "head_sha": "e57112c28682fa2c1436dce8e2b0c2f257b7989c",
+  "base_sha": "01687f9229e29b54a5ff4e2813a5a9a750f98462",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7b4947e4e5ca51133daced36cdb9df169f3e548a"
+}

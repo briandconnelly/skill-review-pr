@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe criterion hint needs correction because its unconditional ban on “shall” conflicts with the preserved `require_shall=True` validation path.\n\n## Changes\nThis pull request rewords the criterion and bullet-prefix hints and adds `review.txt`; validator behavior and tests remain unchanged.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Make the criterion hint compatible with `require_shall` — With `require_shall=True`, `- Save the result` follows the new “without the word shall” guidance but is rejected because `accepts_criterion` requires the substring `\" shall \"`. — With `require_shall=True`, users following this hint can produce criteria the validator rejects. — Fix: Make the hint conditional on `require_shall`, or remove the ban on `shall` from the shared hint.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0271964,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.1ZsRvlaP9F/review-pr.Fw6Ckj",
+  "head_sha": "425f2760108f13bce666c834554dd98dbb27763b",
+  "base_sha": "bb90ce9ede826cae9e91cd7053ac89e8c24a439c",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "1d96316667704d297c008c02e402702ab0b1d670"
+}

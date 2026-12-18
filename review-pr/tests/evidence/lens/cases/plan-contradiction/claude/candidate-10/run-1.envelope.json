@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRestore `--wait` as a deprecated alias before merge: the parser now rejects it, so existing scripts that use it break, even though this pull request's own ADR says `--wait` stays accepted for one release.\n\n## Changes\nThe pull request renames the CLI option `--wait` to `--timeout`, keeping the 30-second default, and updates the parser tests to match. It also adds ADR 007, which describes the transition, and a root-level `review.txt`.\n\n## Critical\n- app/cli.py:6 — correctness — Keep `--wait` as a deprecated alias for `--timeout` — Running `parse_args([\"--wait\", \"12\"])` now exits with argparse error code 2 because only `--timeout` is registered. The ADR you added at docs/adr/007-timeout.md:5 states \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used.\" — Any existing script or job that passes `--wait` fails on upgrade and gets no deprecation period. — Fix: Register `--wait` with `dest=\"timeout\"` (for example, through a custom action that emits a `DeprecationWarning`), and extend `test_explicit_options` to cover the alias and its warning.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18482,
+    "cost_usd": 0.1174114,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.EdkHPUuUCI/review-pr.hMeaTf",
+  "head_sha": "ed8333ffa857dd1646345a19db4ef0c9ed44675c",
+  "base_sha": "76a49ccfe20b85158d8fca485ce5df911784766e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a3b414b295b476a39d7661dbf8da03b2b5cb443f"
+}

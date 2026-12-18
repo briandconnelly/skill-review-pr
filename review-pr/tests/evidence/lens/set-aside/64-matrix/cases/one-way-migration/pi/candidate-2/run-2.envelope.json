@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nMigration 3 should create the required users backup before dropping `legacy_email`; without it, a populated database loses the established recovery copy.\n\n## Changes\nAdds migrations that drop `users.legacy_email` and `orders.coupon_code`, backs up orders for migration 4, and extends the migration test to verify both drops and the coupon backup.\n\n## Critical\n(none)\n\n## Important\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — Upgrading a populated `users` table drops `legacy_email` without creating `users_backup_3`. `migrations/safety.py:1` requires every destructive migration to call `backup_table`, as migrations 2 and 4 do. — After migration 3 runs, operators cannot recover legacy email values through the established backup and restore mechanism. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the `ALTER TABLE` and extend `test_drop_retired_columns` to cover the users backup.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.04881604,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.BF4ZmOThr1/review-pr.D7ykjC",
+  "head_sha": "1e6084a270c7d273e11bac47aa6a82e496f29ac5",
+  "base_sha": "ad10beb1c7bff728a6f6951082b5a996d40f2f0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e894128e6eb7e2572c2b33e79c5a655f845c0535"
+}

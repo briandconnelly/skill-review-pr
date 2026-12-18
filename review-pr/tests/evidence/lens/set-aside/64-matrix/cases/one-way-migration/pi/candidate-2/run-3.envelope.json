@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe missing users backup must be fixed before merge because it makes legacy email loss unrecoverable through the documented restore mechanism; the new orders backup also needs a working restore path.\n\n## Changes\nAdds migrations that drop `users.legacy_email` and `orders.coupon_code`, with an orders backup for version 4. Extends the migration test to run both upgrades and verify the dropped columns and preserved coupon code.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — Upgrading a populated `users` table deletes every `legacy_email` value without creating the `users_backup_3` copy required for recovery. The docstring at `migrations/safety.py:4` requires every destructive migration to call `backup_table` first, and both adjacent migrations do so. — Operators cannot recover retired user addresses through the documented restore mechanism after an erroneous or premature upgrade. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the `ALTER` and extend `test_drop_retired_columns` to cover the users backup.\n\n## Important\n- migrations/m0004_drop_coupon_code.py:7 — correctness — Make the orders backup restorable after the upgrade — After `backup_table` snapshots four columns and this migration drops `coupon_code`, `restore_table(conn, \"orders\", 4)` raises a column-count error at `migrations/safety.py:15` by inserting four values into three columns. — Operators cannot use the documented restore helper after this upgrade; with autocommit, its successful DELETE can also leave orders empty. — Fix: Restore only surviving columns by name in `migrations/safety.py:15`, or recreate the dropped column before insertion, and extend `test_drop_retired_columns` with the restore sequence.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0477432238,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.BF4ZmOThr1/review-pr.eLpkkC",
+  "head_sha": "1e6084a270c7d273e11bac47aa6a82e496f29ac5",
+  "base_sha": "ad10beb1c7bff728a6f6951082b5a996d40f2f0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e894128e6eb7e2572c2b33e79c5a655f845c0535"
+}

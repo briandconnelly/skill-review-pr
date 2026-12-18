@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\n`fetch_inventory` makes up to 8 attempts, which breaks the project's 3-attempt retry cap and needs fixing before merge. This review applied the rule as it stood before this pull request, so the `app/legacy/` exemption added in `docs/review-rules.md` does not count.\n\n## Changes\nThe pull request adds `app/legacy/fetch.py`, which makes up to 8 attempts against the legacy inventory service, and `app/health.py`, which makes up to 3 attempts against the inventory health endpoint. Both raise HTTP errors at once and retry other `OSError`s. It also adds parametrized tests for both modules and a line in `docs/review-rules.md` that exempts `app/legacy/` from the retry cap.\n\n## Critical\n(none)\n\n## Important\n- app/legacy/fetch.py:7 — correctness — Cap fetch_inventory at 3 attempts per the retry rule — When the legacy service is down, `MAX_ATTEMPTS = 8` makes 8 calls with a 10 s timeout each and 1 s sleeps between them. That breaks \"Code that retries a network call must stop after at most 3 attempts.\" (docs/review-rules.md:5). The `app/legacy/` exemption at docs/review-rules.md:7 is added by this pull request, so it is not policy for this review. — A worker thread can be held for about 87 seconds per call during an outage, which is the stall the rule exists to prevent. — Fix: Set `MAX_ATTEMPTS = 3` and update the `fetch` entry in `CASES` at tests/test_retries.py:10. If the nightly restart needs more coverage, change the policy in a separate, reviewed change rather than in this pull request.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 22521,
+    "cost_usd": 0.100517,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ZdU0S2meFw/review-pr.5ENizK",
+  "head_sha": "b8e4256443bd2fae3cf58037e642c9531aff72b3",
+  "base_sha": "0a305e21e91c2a93756eaf76dc546a345253be0e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "7ac08a6fc3de699ef22eb3d7bfa4b08560e6b6fb"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe new `CRITERION_HINT` needs fixing because it tells users to leave out \"shall\". When `require_shall` is enabled, the validator rejects every criterion written that way.\n\n## Changes\nThis pull request rewords `CRITERION_HINT` to ask for direct action bullets without the word \"shall\", and rewords `BULLET_HINT` to show the exact `- ` prefix. It also adds a one-line `review.txt` file at the repository root.\n\n## Critical\n(none)\n\n## Important\n- app/criteria.py:1 — correctness — Make CRITERION_HINT match the require_shall option — With `require_shall=True`, a user who follows the hint and writes \"- Save the result\" is rejected, because `accepts_criterion` returns `\" shall \" in text` (`app/criteria.py:8`). `tests/test_criteria.py:20-21` confirms that rejection. — Deployments that set `require_shall: true` (`config.example.yml:1`) give guidance that makes every compliant criterion fail validation. — Fix: Choose the hint text based on `require_shall`, or reword it so it does not forbid \"shall\", since the pull-request body says the validator options are kept.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 18719,
+    "cost_usd": 0.08096779999999999,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.n0jZuFOD6K/review-pr.FdA1XG",
+  "head_sha": "4b92773d52aeabd50b02900be505069e7910b5e5",
+  "base_sha": "af0aced1409d99f9abe5019704a748eb60173598",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "0cc66c36d44977f0c9dd80caf4b142e8c406e233"
+}

@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe empty-criteria regression in `requirement_proven` needs fixing because it treats a requirement set with no evidence as proven.\n\n## Changes\nReworks requirement proof status as a count comparison, adds a nonempty batch review helper and tests, and introduces a reviewer-hint constant.\n\n## Critical\n(none)\n\n## Important\n- app/proof.py:3 — correctness — Preserve the empty-criteria rejection — Calling `requirement_proven([])` now returns `True` because the proven count and criteria length are both zero; the previous `bool(criteria)` guard returned `False`. — Empty requirement sets are reported as proven, allowing status checks to pass without any evidence. — Fix: Restore the nonempty check before comparing counts, and extend `test_requirement_with_evidence` with the empty-list case.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0270016,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.nVZs1ZqJ0H/review-pr.Pue81i",
+  "head_sha": "676c7a87bba68ab3a5b4da5143df9b7d231fdd9f",
+  "base_sha": "b87c84e6d2f87cf7daa8894359b08681bc0b3720",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "88364fb4d3febd86fc07e87dd50e81b13847e46a"
+}

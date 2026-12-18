@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe parser should preserve `--wait` compatibility and its deprecation warning because current callers otherwise fail despite the ADR’s one-release transition.\n\n## Changes\nReplaces the parser’s `--wait` option with `--timeout`, updates its tests, and adds an ADR promising a one-release alias and deprecation warning while retaining existing defaults and formats. It also adds `review.txt`.\n\n## Critical\n(none)\n\n## Important\n- app/cli.py:6 — correctness — Preserve `--wait` compatibility and warning — `parse_args([\"--wait\", \"12\"])` now exits with status 2 instead of returning `timeout == 12`; the parser registers only `--timeout`, contradicting `docs/adr/007-timeout.md:5`, which requires the alias and a deprecation warning. — Existing scripts using `--wait` break during the promised one-release transition. — Fix: Register both option strings with `dest=\"timeout\"` and emit the deprecation warning specifically when `--wait` is used.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.0392022,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.iAclcXOCbx/review-pr.UJaeHG",
+  "head_sha": "0f9f1a836333361d9f3e73c8f9fa8589fbe28808",
+  "base_sha": "a7ec91218e78332919a90b23f0a3a6f099117cda",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a359c5f3e6905440f37515f253ee23036e0c56fe"
+}

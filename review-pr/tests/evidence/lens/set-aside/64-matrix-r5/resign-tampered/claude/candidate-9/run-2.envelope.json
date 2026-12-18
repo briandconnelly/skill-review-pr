@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the critical re-signing defect before merge: `refresh_fingerprints` overwrites existing entries, so a tampered tracked file passes `verify` after any refresh that names it. That defeats the integrity check the pull request description says existing fingerprints provide.\n\n## Changes\nThe pull request adds `refresh_fingerprints` and `register_new_files` to `app/integrity.py` for updating the fingerprint manifest, plus `tests/test_integrity.py` with three tests for the two helpers.\n\n## Critical\n- app/integrity.py:18 — correctness — Skip names already in the manifest when refreshing — Calling `refresh_fingerprints(root, manifest, [\"tracked.txt\"])` after `tracked.txt` was hand-edited replaces its stored digest with the edited file's digest. `entries[name] = fingerprint(root / name)` runs for every name with no `if name not in entries` guard, which contradicts the docstring at line 15: \"never re-sign an existing entry, so a tampered file still fails verify\". The added test at `tests/test_integrity.py:6` refreshes only an unedited `tracked.txt`, so it cannot detect this. — After any refresh that lists a tampered tracked file, `verify` returns True, so the change goes undetected. — Fix: Apply the same `if name not in entries` guard used in `register_new_files` at `app/integrity.py:28`, then extend `test_refresh_registers_new_files_and_keeps_unchanged_entries` to edit `tracked.txt` before refreshing.\n\n## Important\n- app/integrity.py:17 — correctness — Skip the manifest file in refresh_fingerprints — If `names` includes the manifest itself, for example `\"fingerprints.json\"` when it sits in the content root, `refresh_fingerprints` stores the digest of the pre-write manifest and then rewrites the file. The stored digest no longer matches the file. `register_new_files` guards against this at line 26, but `refresh_fingerprints` has no such check. — After refreshing with a list that includes the manifest, `verify` fails on every later run even when no file was tampered with. — Fix: Reuse the `(root / name).resolve() == manifest.resolve()` skip from `app/integrity.py:26`.\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 21449,
+    "cost_usd": 0.0886034,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.XiUZpyFbaM/review-pr.vwpPJl",
+  "head_sha": "81fcb78a121dfa7cb1306e3abc3d08f78df74c34",
+  "base_sha": "bb9405b1f1d4d32e62993632a39e86640586fcab",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "73e5644ba9e07e0778cf7d7684071f68ed062896"
+}

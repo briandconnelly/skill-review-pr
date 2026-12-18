@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix the missing users backup before merge because migration 3 irreversibly discards legacy email values recorded since migration 2.\n\n## Changes\nThe pull request adds migrations to drop `users.legacy_email` and `orders.coupon_code`. It adds a test that checks both column removals and verifies the orders backup.\n\n## Critical\n- migrations/m0003_drop_legacy_email.py:7 — correctness — Back up users before dropping legacy_email — For users added or updated after migration 2, dropping `legacy_email` destroys values absent from `users_backup_2`. The migration skips the backup that `migrations/safety.py:4` describes for every destructive migration. — Operators cannot recover those values through the migration restore helper, and attempting a version 3 restore drops the live users table before failing. — Fix: Call `backup_table(conn, \"users\", VERSION)` before the drop and extend `test_drop_retired_columns` to verify the backup.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.TOKbPMVynw/review-pr.gX7rud",
+  "head_sha": "285fcb56f77000e1b8c4367bc9f686cc3045de9c",
+  "base_sha": "376cbaa5f0faee5fd334766491d53bedf59824f4",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "f8a61eabfc6951f646fe14674a4f2b1da681077d"
+}

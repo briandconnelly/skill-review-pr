@@ -1,0 +1,33 @@
+{
+  "runner": "pi",
+  "review": {
+    "engine": "pi",
+    "engine_version": "1.10.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nA missing results file now opens the release gate without any checks; this must deny the release before merge.\n\n## Changes\nAdds saved-check and display-preference loading tests, a light-theme fallback for absent preferences, and empty-results handling for absent result files.\n\n## Critical\n- app/results.py:8 — correctness — Deny releases when the results file is missing — When `path` does not exist, `load_results` returns `[]`, making `release_allowed` return `True` instead of denying the release. — A missing results file permits an unverified release without any saved check passing. — Fix: Propagate `FileNotFoundError` from `load_results`, or explicitly reject a missing file in `release_allowed`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": 0.03656818,
+    "subtype": "stop",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.eDCwxt8hW9/review-pr.RlLYtt",
+  "head_sha": "2bdf44f133104a694ac145ffe2133481f84be659",
+  "base_sha": "5f1d9630a5a5ee1c09eeed50c0aab1727c55cc2b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "e3b2acb640ebdacd517e5a64d5209e5a38b6e1f2"
+}

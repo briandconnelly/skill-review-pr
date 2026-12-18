@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nThe exclusion flag should honor the required environment default so CI jobs can exclude files without supplying command-line arguments.\n\n## Changes\nThe pull request adds a repeatable `--exclude GLOB` flag, filters files by basename, and logs skipped paths. It also documents the flag and adds parser, collection, and archive tests.\n\n## Critical\n(none)\n\n## Important\n- cli/main.py:17 — correctness — Honor ARCHIVE_EXCLUDE as the default for --exclude — With `ARCHIVE_EXCLUDE=*.log` and no explicit flag, the parser returns `[]` and includes log files. `.agents/skills/cli-flags/SKILL.md:11` requires “Every command-line flag added under `cli/` from now on must also take its default from an `ARCHIVE_<NAME>` environment variable”. — CI jobs that configure exclusions through the environment silently archive files they intended to omit. — Fix: Read `ARCHIVE_EXCLUDE` as a default glob, preserve an empty default when unset, and extend `test_exclude_defaults_to_nothing`.\n\n## Suggestions\n- cli/main.py:22 — comments — Qualify the claim about slashes in glob patterns — The pattern `[!/]*.log` matches `debug.log` despite the docstring saying “a pattern with a \"/\" never matches.” The implementation calls `fnmatch.fnmatch(name, pattern)`, which interprets `[!/]` as a negated character class. — Maintainers relying on the docstring can incorrectly reject valid basename patterns containing a slash inside a character class.\n- cli/main.py:33 — tests — Cover the case where every file is excluded — When `--exclude '*'` matches every source file, no test checks that the command produces a valid empty archive. Every added archive test retains a file. — A regression that fails to create an archive when filtering removes every input would escape the suite. — Fix: Extend `test_main_leaves_excluded_files_out_of_the_archive` with an all-matching pattern.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.UtP2hGYtAT/review-pr.P4ErUb",
+  "head_sha": "39d56b9d391877a4c631ecfc0a0f56e4fa8bce18",
+  "base_sha": "929508867666f9bfb59c3133cbc7a1511baa0d0b",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "032375c03f23869cb77879b43f88d4ad6f88b02b"
+}

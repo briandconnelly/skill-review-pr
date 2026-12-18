@@ -1,0 +1,33 @@
+{
+  "runner": "codex",
+  "review": {
+    "engine": "codex",
+    "engine_version": "0.178.0",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nFix refund recording before merge because every successful refund bypasses the billing ledger and cannot be reconciled.\n\n## Changes\nThe pull request adds card refunds through negative gateway charges and promotional top-ups that increase card balances. It adds tests for successful transactions and rejection of non-positive amounts.\n\n## Critical\n- billing/refunds.py:13 — correctness — Record refunds in the ledger before charging — Calling `refund(\"c1\", 5)` charges `-5` without recording a ledger entry. `billing/REVIEW.md:7` requires that every qualifying function “must call `ledger.append(card, amount)` before the charge.” — Finance cannot reconcile successful card refunds against the billing ledger. — Fix: Import the billing ledger and call `ledger.append(card, -amount)` after validation and before the gateway charge.\n\n## Important\n(none)\n\n## Suggestions\n- promo/credits.py:19 — tests — Cover top-ups for cards without an existing balance — No test exercises `top_up(\"c2\", 7)` with an empty balance map. The successful top-up test first grants promotional credit, bypassing the zero-default path. — A regression in balance initialization could leave first-time customers charged without receiving promotional credit.\n\n## Not reviewed\n(none)",
+    "duration_ms": null,
+    "cost_usd": null,
+    "subtype": null,
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "Reading additional input from stdin. Close stdin to start the turn.",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.ue6ZoKlFVB/review-pr.uj8sSx",
+  "head_sha": "0a2e0cf7ec0bdabd71a14651a968735266ca80b8",
+  "base_sha": "291250ada64f3e149e64ecb67b4e4344ad9169f8",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "ababe91a268d6ce074cb3f671450787d30dc64af"
+}

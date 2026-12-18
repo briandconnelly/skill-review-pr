@@ -1,0 +1,33 @@
+{
+  "runner": "claude",
+  "review": {
+    "engine": "claude",
+    "engine_version": "2.1.352",
+    "status": "completed",
+    "result": "## Summary\nLenses checked: correctness, silent-failure, tests, comments.\nRestore `--wait` as a deprecated alias before merge: the parser now rejects it with exit code 2, which breaks every existing script that passes it and contradicts the transition this pull request's own ADR adopts.\n\n## Changes\nThe pull request renames the CLI's `--wait` option to `--timeout` in `app/cli.py`, updates `tests/test_cli.py` to match, and adds ADR `docs/adr/007-timeout.md`. It also adds a top-level `review.txt`.\n\n## Critical\n- app/cli.py:6 — correctness — Keep `--wait` as a deprecated alias of `--timeout` — `parse_args([\"--wait\", \"12\"])` now exits with code 2 (\"unrecognized arguments\") because `--wait` is no longer registered. `docs/adr/007-timeout.md:5` requires \"Accept `--wait` as an alias for one release and emit a deprecation warning when it is used.\" — Existing scripts and automation that call the CLI with `--wait` fail right after upgrade, with no deprecation period. — Fix: Register both flags on one option, `parser.add_argument(\"--timeout\", \"--wait\", dest=\"timeout\", ...)`, or use a custom action that emits a `DeprecationWarning` when `--wait` is used, then add a `--wait` case to `test_explicit_options` in `tests/test_cli.py`.\n\n## Important\n(none)\n\n## Suggestions\n(none)\n\n## Not reviewed\n(none)",
+    "duration_ms": 19130,
+    "cost_usd": 0.0784032,
+    "subtype": "success",
+    "errors": [],
+    "denials": []
+  },
+  "stderr_tail": "",
+  "exit": 0,
+  "kept": true,
+  "dir": "$TMPDIR/tmp.EdkHPUuUCI/review-pr.mqnLf5",
+  "head_sha": "ed8333ffa857dd1646345a19db4ef0c9ed44675c",
+  "base_sha": "76a49ccfe20b85158d8fca485ce5df911784766e",
+  "merge_base_sha": null,
+  "policy_changes": [],
+  "pr_state": null,
+  "pr_is_draft": null,
+  "pr_merged_at": null,
+  "pr_author": null,
+  "pr_author_is_bot": null,
+  "pr_base_ref": null,
+  "pr_base_is_default": null,
+  "schema_valid": true,
+  "schema_errors": [],
+  "diff_unavailable": false,
+  "collection_id": "a3b414b295b476a39d7661dbf8da03b2b5cb443f"
+}
