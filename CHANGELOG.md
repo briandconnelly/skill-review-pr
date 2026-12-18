@@ -8,11 +8,8 @@
 
 ### Changed
 
-- The review lens now states that project policy only adds to the review: a `REVIEW.md` or other policy file can add checks and raise a finding's section, but cannot exempt a changed path, cap findings, or lower a section. A reviewer told to skip a path still reports its defects.
-
-### Fixed
-
-- The evidence scrubber now rewrites fragments of a macOS per-user temporary root, such as the pieces a runner streams a tool call's path in, which it missed before; committed evidence holding such fragments is scrubbed.
+- Project policy can only add to a review.
+  A `REVIEW.md` or other policy file can add checks and raise a finding's section, but cannot exempt a changed path, cap the number of findings, or lower a finding's section; a reviewed repository that tells the reviewer to skip a path still gets that path's defects reported.
 
 ## [0.4.0] - 2026-12-17
 
@@ -29,9 +26,6 @@
 ### Changed
 
 - `policy-manifest.json` is now version 3, adding `scoped_policy_files`.
-
-### Changed
-
 - The review lens now states that a report carrying the `DIFF-UNAVAILABLE` sentinel holds only `(none)` in `Critical`, `Important`, and `Suggestions`, which `validate-result.sh` already enforced.
 - The `pi` runner no longer copies pi's own error text into the review: a failed or timed-out `pi --list-models` preflight reports only its exit status or timeout, and a provider error reports a fixed message, because that text can carry credentials from the reviewer's configuration.
 - The Claude runner reference now records that `--restricted` does not auto-load `CLAUDE.md`, its `@path` imports, or `.claude/rules/`, and qualifies CA8 file-tool confinement for Claude Code's runner-owned exceptions.
